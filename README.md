@@ -1,100 +1,92 @@
 # EEG-mamba
 
-> **核心研究问题：** 待确定：请填写核心研究问题
+> **核心研究问题：** 在 DEAP 的被试内 5 折协议下，Mamba 与 LSTM 在 EEG 情绪二分类上的性能差异如何？（RQ-001，进行中）
 
-**研究目标：** 待确定：请填写研究目标与成功标准
+**研究目标：** 在 DEAP 预处理数据（32 被试、32 导 EEG、128 Hz）上建立可复现的 valence/arousal 二分类基线，并在相同数据划分与训练预算下比较 LSTM 与 Mamba。当前阶段仅使用 EEG；外周生理信号的多模态融合留待后续协议版本。
 
-**当前阶段：** 项目初始化，尚未开展实验
-
-本仓库用于管理算法实现、实验验证、结果分析与论文撰写。初始化仅创建目录、说明文件与科研模板，算法、测试、方法和实验均按研究进度补充。
+**当前阶段：** 数据管线、LSTM/Mamba、训练与评估代码已实现并通过单测与 smoke；尚无正式实验结论。
 
 ## 1. 快速开始
 
-环境：Git、uv、Python 3.11+；本次选择的 Python 次版本为 **3.15**，记录于 `.python-version`。依赖声明见 `pyproject.toml`，锁定结果见 `uv.lock`。
-
-在项目根目录执行：
+环境：Git、uv、Python **3.10**（记录于 `.python-version`）。依赖声明见 `pyproject.toml`，锁定结果见 `uv.lock`。
 
 ```bash
 uv sync --locked
 uv lock --check
-git status --short
+uv run --locked pytest -q
 ```
 
-本机具备对应 Python 与依赖缓存时可离线恢复：
+本项目的 Python 与 PyTorch 版本由 uv 缓存中的 torch 2.13.0（cp310 ABI）决定；若本机缓存不可复用，`uv sync --locked` 会联网补齐。
+
+### 数据准备
+
+原始 DEAP 预处理版 `.mat` 放在 `data/deapdata/`（`s01.mat`–`s32.mat`，不提交）。首次运行前生成 float32 缓存：
 
 ```bash
-uv sync --locked --offline --no-python-downloads
+uv run --locked python tools/prepare_deap.py
 ```
 
-项目采用 uv 非打包应用（`[tool.uv] package = false`）。`src` 本身作为 Python 包，后续实现模块后从根目录运行 `uv run --locked python -m src.<module>`。
+输出 `data/processed/deap/`：`X_eeg.npy`、`y.npy`、`meta.json`、`source_sha256.json`。数据来源、通道、标签与校验值记录在 `data/dataset.json`。
 
-`scripts/train.sh`、`scripts/evaluate.sh` 和 `tools/plot.py` 目前仅提示尚未实现并返回非零状态；不包含演示算法、虚构数据或已完成实验。空测试目录不代表测试通过。
+### 训练与评估
 
-## 2. 项目目录结构
+```bash
+# smoke：2 被试 × 2 折 × 3 epoch
+bash scripts/train.sh --config configs/lstm.yaml --smoke
+bash scripts/train.sh --config configs/mamba.yaml --smoke
+
+# 正式运行（示例：8 个 CPU worker，按被试并行）
+bash scripts/train.sh --config configs/mamba.yaml --workers 8 --tag formal
+bash scripts/train.sh --config configs/lstm.yaml --workers 8 --tag formal
+
+# 汇总与配对统计（默认只纳入 32 被试、5 折的完整 run）
+bash scripts/evaluate.sh --min-subjects 32
+
+# TensorBoard：查看单个 run 或全部 runs
+bash scripts/tensorboard.sh runs/<run-id>/tensorboards
+bash scripts/tensorboard.sh runs
+```
+
+每次运行写入 `runs/<run-id>/`（config、env、run.log、metrics.jsonl、history.jsonl、summary.json、`tensorboards/<subject>/`）；跨运行汇总写入 `results/`。TensorBoard 记录每个 fold 的 `train_loss` 与最终 `test_loss/test_macro_f1/test_accuracy/test_roc_auc`。多 worker 模式下 worker 使用 CPU，避免共享 MPS。
+
+## 2. 项目结构
 
 ```text
 project/
-├── .agents/
-│   ├── templates/
-│   │   ├── Method.md                  # 方法设计模板
-│   │   └── Experiment.md              # 实验记录模板
-│   └── import-manifest.json           # 仅导入旧文档后生成
-├── AGENTS.md                          # 科研、工程与文档规则的唯一维护源
-├── CLAUDE.md                          # 引用 AGENTS.md
-├── README.md                          # 项目介绍、结构与使用入口
-├── pyproject.toml
-├── uv.lock
-├── .python-version
-├── .gitignore
+├── AGENTS.md / CLAUDE.md / README.md
+├── pyproject.toml / uv.lock / .python-version
 ├── docs/
 │   ├── 00_Research_Overview.md
-│   ├── 01_Benchmark_Protocol.md
+│   ├── 01_Benchmark_Protocol.md          # BP-001 v1.1
 │   ├── 02_Related_Work.md
-│   ├── 03_Methods_Experiments/         # 初始为空；按需创建 M/EXP
-│   ├── 04_Research_Findings.md
-│   └── _imports/                      # 仅导入旧文档后生成，保存原件与提取文本
+│   ├── 03_Methods_Experiments/
+│   │   ├── M-001_lstm/Method.md
+│   │   ├── M-002_mamba/Method.md
+│   │   └── EXP-001_deap_baselines.md
+│   └── 04_Research_Findings.md
 ├── src/
-│   ├── dataset/                       # 数据加载与预处理
-│   ├── models/                        # 完整模型与 Baseline
-│   ├── modules/                       # 可复用算法模块
-│   ├── training/                      # 训练流程与损失函数
-│   ├── evaluation/                    # 评估指标与流程
-│   └── utils/                         # 核心代码共用函数
-├── configs/                           # 实验配置，初始为空
-├── scripts/
-│   ├── train.sh
-│   └── evaluate.sh
-├── data/
-│   ├── raw/                           # 原始数据，初始为空
-│   └── dataset.json                    # 数据来源、版本与元信息，待填写
-├── tools/
-│   └── plot.py                        # 独立科研辅助工具，后续实现绘图
-├── runs/                              # 初始为空；实际运行后建立 <run-id>/
-│                                      # 每次运行可含 logs/、tensorboards/ 等
-├── results/
-│   └── figures/
-├── tests/
-│   ├── unit/
-│   └── integration/
+│   ├── dataset/deap.py                   # 加载、预处理、被试内折划分
+│   ├── models/{lstm,mamba}.py
+│   ├── modules/selective_scan.py         # 纯 PyTorch 分块 selective scan
+│   ├── training/{loop,run}.py
+│   ├── evaluation/{metrics,summarize}.py
+│   └── utils/{env,seed}.py
+├── configs/{lstm,mamba}.yaml
+├── scripts/{train,evaluate}.sh
+├── data/                                 # deapdata/ 与 processed/ 均不提交
+├── tools/prepare_deap.py
+├── runs/                                 # 实际运行产物
+├── results/                              # 跨运行汇总
+├── tests/unit/
 └── paper/
-    ├── manuscript/
-    ├── figures/
-    └── supplementary/
 ```
 
-基础目录（含空目录）、空 `__init__.py` 及其他静态文件直接复制自 skill 的 `assets/`；修改项目结构时直接调整模板树即可。`pyproject.toml`、`.python-version`、`uv.lock` 和 `.git/` 动态生成；可选导入产物与方法、实验、Run 目录按实际需要生成。不使用 `.gitkeep`。
+## 3. 研究约定
 
-`src/utils/` 用于算法共用函数，根目录 `tools/` 用于独立科研辅助工具。
-
-## 3. 开始研究
-
-先完善 [研究总览](docs/00_Research_Overview.md) 与 [基准协议](docs/01_Benchmark_Protocol.md)，再开展方法开发。文档职责、ID 分配、实验与证据管理统一见 [AGENTS.md](AGENTS.md)，README 不重复定义。
-
-原始数据位置与版本记录在 `data/dataset.json`，数据划分与评估协议维护在 Benchmark。每次实际运行的产物放 `runs/<run-id>/`，跨实验汇总放 `results/`，论文材料放 `paper/`。依赖通过 uv 管理，不预装大型框架。
-
-若初始化时导入旧研究文档，相关摘录已归入 `docs/` 的对应章节；原件保存在 `docs/_imports/`，文件哈希及合并位置见 `.agents/import-manifest.json`。历史结果的证据状态以导入记录为准，不视为在新环境中重新验证过。
-
-本次特殊要求与约束见 AGENTS.md；具体研究目标与后续进展以 Research Overview 为准。初始化不创建 Git 提交或远程仓库。
+- 协议、划分与指标以 [Benchmark Protocol](docs/01_Benchmark_Protocol.md) 为唯一来源；当前版本 **BP-001 v1.1**。
+- 方法与实验记录见 [Methods & Experiments](docs/03_Methods_Experiments/)；研究问题、假设与进度见 [Research Overview](docs/00_Research_Overview.md)。
+- 不做测试集调参；标准化器只在训练折拟合；不覆盖历史 Run，不删除失败记录。
+- 研究进展与结论只引用真实运行结果；尚未运行的实验不得写成已完成。
 
 ## 4. 文档导航
 

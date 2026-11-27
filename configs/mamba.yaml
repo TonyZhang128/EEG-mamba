@@ -1,0 +1,32 @@
+model:
+  name: mamba
+  n_channels: 32
+  d_model: 64
+  n_layers: 4
+  d_state: 16
+  d_conv: 4
+  expand: 2
+  dt_rank: 4
+  dropout: 0.3
+  n_classes: 2
+  conv_kernel: 16
+  conv_stride: 8
+  chunk_size: 32
+
+data:
+  cache_dir: data/processed/deap
+  tasks: [valence, arousal]
+  n_splits: 5
+  split_seed: 42
+
+training:
+  seeds: [42, 43, 44]
+  epochs: 100
+  # 每个 fold 仅 32 个训练试次：batch 8 -> 每 epoch 4 次更新。
+  # 正式运行用 8 个 CPU worker 并行，已能充分利用 M5；更大 batch 会减少更新次数。
+  batch_size: 8
+  lr: 0.001
+  weight_decay: 0.0001
+  grad_clip: 1.0
+  device: auto
+  output_root: runs

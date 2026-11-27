@@ -3,8 +3,30 @@ name = "eeg-mamba"
 version = "0.1.0"
 description = "EEG-mamba"
 readme = "README.md"
-requires-python = ">=3.11"
-dependencies = []
+requires-python = ">=3.10"
+dependencies = [
+    "torch==2.13.0",
+    "numpy==2.2.5",
+    "scipy==1.15.3",
+    "scikit-learn==1.6.1",
+    "pyyaml==6.0.2",
+    "tqdm==4.67.1",
+    "matplotlib==3.10.3",
+    "tensorboard==2.21.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==8.4.2",
+    "ruff==0.17.1",
+]
 
 [tool.uv]
 package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

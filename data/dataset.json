@@ -1,10 +1,31 @@
 {
-  "dataset_id": null,
-  "status": "to_be_defined",
-  "source": null,
-  "version": null,
-  "license": null,
-  "local_path": "data/raw/",
-  "checksum": null,
-  "protocol": "docs/01_Benchmark_Protocol.md"
+  "dataset_id": "DEAP",
+  "status": "verified_local",
+  "source": "DEAP: A Dataset for Emotion Analysis using Physiological and Audiovisual Signals",
+  "version": "preprocessed s01.mat-s32.mat",
+  "license": "TODO: 核实 DEAP 原始许可条款与使用限制",
+  "local_path": "data/deapdata/",
+  "cache_path": "data/processed/deap/",
+  "checksum": {
+    "algorithm": "sha256",
+    "aggregate": "1ee9a1d32baf60effefb167a7520288128961d80b4e7c04f0d17c79cfcd3d6df",
+    "per_file": "data/processed/deap/source_sha256.json",
+    "note": "aggregate = sha256 of sorted lines '<filename>:<sha256>\\n'"
+  },
+  "subjects": 32,
+  "trials_per_subject": 40,
+  "channels": {
+    "eeg": 32,
+    "peripheral": 8,
+    "used": 32
+  },
+  "sample_rate_hz": 128,
+  "samples_per_trial": 8064,
+  "baseline_seconds": 3,
+  "trial_seconds": 60,
+  "label_dimensions": ["valence", "arousal", "dominance", "liking"],
+  "label_scale": [1, 9],
+  "binarization": ">=5 -> 1 (high), <5 -> 0 (low)",
+  "protocol": "docs/01_Benchmark_Protocol.md",
+  "verified_on": "2026-11-27"
 }
