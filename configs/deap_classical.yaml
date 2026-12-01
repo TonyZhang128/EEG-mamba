@@ -1,0 +1,4 @@
+# EXP-002: dataset and split parameters come from the archived BP-001 runs.
+models: [majority, shuffle_de_lr, de_lr, psd_lr, de_svm, psd_svm]
+C: [0.1, 1.0]
+cv: 3

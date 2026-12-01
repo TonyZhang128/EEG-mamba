@@ -13,6 +13,7 @@ dependencies = [
     "tqdm==4.67.1",
     "matplotlib==3.10.3",
     "tensorboard==2.21.0",
+    "braindecode==1.2.0",
 ]
 
 [dependency-groups]

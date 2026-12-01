@@ -1,0 +1,63 @@
+{
+  "generated_at": "2026-11-27T17:24:39",
+  "runs_root": "runs",
+  "min_subjects": 32,
+  "tasks": {
+    "valence": {
+      "models": {
+        "lstm": {
+          "n_seeds": 1,
+          "run_ids": [
+            "20261127-162736_lstm_valence_s42_formal"
+          ],
+          "metrics": {
+            "macro_f1": {
+              "mean": 0.5369759754134754,
+              "std": 0.09830284974709118,
+              "n_subjects": 32
+            },
+            "accuracy": {
+              "mean": 0.5828125,
+              "std": 0.09363568299015211,
+              "n_subjects": 32
+            },
+            "roc_auc": {
+              "mean": 0.5620833333333334,
+              "std": 0.10844328580672545,
+              "n_subjects": 32
+            }
+          }
+        }
+      },
+      "paired": null
+    },
+    "arousal": {
+      "models": {
+        "lstm": {
+          "n_seeds": 1,
+          "run_ids": [
+            "20261127-165549_lstm_arousal_s42_formal"
+          ],
+          "metrics": {
+            "macro_f1": {
+              "mean": 0.4786075036075036,
+              "std": 0.08082685537103873,
+              "n_subjects": 32
+            },
+            "accuracy": {
+              "mean": 0.5734375,
+              "std": 0.10624407004324919,
+              "n_subjects": 32
+            },
+            "roc_auc": {
+              "mean": 0.5175837053571428,
+              "std": 0.1161620907684213,
+              "n_subjects": 32
+            }
+          }
+        }
+      },
+      "paired": null
+    }
+  }
+}

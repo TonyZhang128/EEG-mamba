@@ -1,0 +1,50 @@
+{
+  "dataset_id": "DEAP",
+  "status": "verified_local",
+  "source": "Koelstra et al. (2012), DEAP: A Database for Emotion Analysis using Physiological Signals",
+  "version": "preprocessed s01.mat-s32.mat",
+  "license": {
+    "url": "https://www.eecs.qmul.ac.uk/mmv/datasets/deap/doc/eula.pdf",
+    "terms": "Academic research only; signed EULA and institutional application; redistribution restricted."
+  },
+  "local_path": "data/deapdata/",
+  "cache_path": "data/processed/deap/",
+  "checksum": {
+    "algorithm": "sha256",
+    "aggregate": "1ee9a1d32baf60effefb167a7520288128961d80b4e7c04f0d17c79cfcd3d6df",
+    "per_file": "data/processed/deap/source_sha256.json",
+    "note": "SHA-256 of sorted lines '<filename>:<sha256>\\n'"
+  },
+  "subjects": 32,
+  "trials_per_subject": 40,
+  "channels": {
+    "eeg": 32,
+    "peripheral": 8,
+    "used": 32
+  },
+  "sample_rate_hz": 128,
+  "samples_per_trial": 8064,
+  "baseline_seconds": 3,
+  "trial_seconds": 60,
+  "label_dimensions": [
+    "valence",
+    "arousal",
+    "dominance",
+    "liking"
+  ],
+  "label_scale": [
+    1,
+    9
+  ],
+  "protocol": "01_Benchmark_Protocol.md",
+  "verified_on": "2026-11-27",
+  "doi": "10.1109/T-AFFC.2011.15",
+  "official_download": "https://www.eecs.qmul.ac.uk/mmv/datasets/deap/download.html",
+  "official_readme": "https://www.eecs.qmul.ac.uk/mmv/datasets/deap/readme.html",
+  "original_bdf": {
+    "sample_rate_hz": 512,
+    "local_status": "not_present"
+  },
+  "external_source": "/Users/zinnia/research/dataset/DEAP/data_preprocessed_matlab",
+  "external_cache": "/Users/zinnia/research/dataset/processed/deap"
+}

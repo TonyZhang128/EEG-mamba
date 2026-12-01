@@ -1,8 +1,74 @@
 # Benchmark Protocol
 
+## BP-001 v2.1 · DEAP train/validation/test
+
+### Benchmark 参考与版本
+
+采用 LibEER 的 DEAP 预设比例、标签边界、试次分组、基线校正和频带特征作为参考。实现固定在 Commit `dddff9776dbdae21195fe320dff0a5ba61628a18`，已核对预设文档、参数文档、加载、特征、划分、模型训练脚本与论文 III-B 至 III-D。LibEER 通用训练以所选验证指标选 checkpoint，部分脚本在验证集缺失时以测试集替代。v2.0 每次划分均设置独立验证集，并以试次级指标为主。论文 DOI 为 `10.1109/TAFFC.2025.3605833`。 [论文](https://arxiv.org/html/2410.09767v3) · [PresetSetting.md](https://github.com/XJTU-EEG/LibEER/blob/dddff9776dbdae21195fe320dff0a5ba61628a18/docs/PresetSetting.md) · [SettingParameters.md](https://github.com/XJTU-EEG/LibEER/blob/dddff9776dbdae21195fe320dff0a5ba61628a18/docs/SettingParameters.md) · [训练与指标实现](https://github.com/XJTU-EEG/LibEER/tree/dddff9776dbdae21195fe320dff0a5ba61628a18/LibEER)
+
+### Task 与 Dataset
+
+- DEAP 32 人、每人单会话 40 个试次。每个试次预测单独的 Valence 或 Arousal 二分类。按 `label_process` 的实际分支顺序，`bounds=[5,5]` 时低类为 ≤5、高类为 >5。若配置上下界不同，恰等于下界归低类，恰等于上界归高类，两者之间的试次剔除。
+- 本地标签核验。Valence 低 / 高为 572 / 708，恰等于 5 的试次有 16 个。Arousal 为 543 / 737，恰等于 5 的试次有 17 个。
+- 采用官方 MATLAB 预处理版 `s01.mat`–`s32.mat`，形状为 `data=(40,40,8064)`、`labels=(40,4)`。40 导中的前 32 导为 EEG，按清单所列 Geneva 顺序读取，后 8 导为外围生理信号。LibEER 预处理 loader 读取对应 Python `s01.dat`–`s32.dat`。本地工作副本和缓存位于外部数据目录。
+- DEAP 原始 BDF 为 512 Hz 连续录制，需依据事件切分，并核对 Twente 与 Geneva 通道顺序。官方预处理版已降至 128 Hz，完成 4–45 Hz 带通、眼电伪迹处理和通道重排。当前 `raw` 指该版本的时域波形。 [数据清单](deap_dataset.json) · [DEAP 论文](https://doi.org/10.1109/T-AFFC.2011.15) · [官方说明](https://www.eecs.qmul.ac.uk/mmv/datasets/deap/readme.html) · [EULA](https://www.eecs.qmul.ac.uk/mmv/datasets/deap/doc/eula.pdf) · [LibEER loader](https://github.com/XJTU-EEG/LibEER/blob/dddff9776dbdae21195fe320dff0a5ba61628a18/LibEER/data_utils/load_data.py)
+
+### Data Split
+
+| 协议 | 训练 / 验证 / 测试 | 样本隔离 | 重复 |
+| --- | --- | --- | --- |
+| Subject-dependent | 每人各 24 / 8 / 8 个 trial | 按任务标签分组，组内 shuffle，剩余试次补齐至 24/8/8。每被试训练一个模型 | 每任务 seed 42–46 |
+| Subject-independent | 每次各 20 / 6 / 6 人 | 按种子 shuffle 被试，保留每人全部 trial。每个 cohort 训练一个模型 | 每任务 seed 42–46 |
+
+先生成分组索引，再从各组 trial 切窗。两种表示使用相同的任务、种子和分组。被试内的类别分层随任务标签变化，跨被试的分组随种子变化且同种子的两个任务使用同一批被试。每份 `splits.json` 记录零基 trial index、被试 ID、标签和所属集合。同一受试者的不同试次可以出现在被试内协议的不同集合。同一被试在不同种子的跨被试测试集合中可能重复出现。LOSO 属于可选补充。 [LibEER split.py](https://github.com/XJTU-EEG/LibEER/blob/dddff9776dbdae21195fe320dff0a5ba61628a18/LibEER/data_utils/split.py) · [LibEER setting.py](https://github.com/XJTU-EEG/LibEER/blob/dddff9776dbdae21195fe320dff0a5ba61628a18/LibEER/config/setting.py)
+
+### Preprocessing 与 Feature Extraction
+
+- 基线为刺激前 3 s。默认 `libeer` 把 384 点重排为 3 个 128 点段，逐通道和逐相位求均值，并从刺激期每个对应相位扣除。之后保留 60 s 刺激期。配置可复核 `dc_mean` 或 `none`，对照需单独登记。模型取官方 128 Hz 数据，项目层不再做全带重采样或 0.3–50 Hz 带通。
+- 默认窗口和步长均 1 s，每试次 60 个窗口。LibEER DEAP 示例中 Raw EEG 常用 128 点/128 点，部分 Arousal EEGNet 示例使用 512 点/128 点。本协议选择共用 1 s 网格，所有表示按同一窗口起止计算。
+- 特征频带为 δ [0.5,4]、θ [4,8]、α [8,14]、β [14,30]、γ [30,50] Hz，与 LibEER 论文一致。官版带通导致 δ 与 45 Hz 以上成分受到衰减，解释频带效应时考虑该限制。
+- DE。每个 trial、通道、频带用 3 阶 Butterworth 双向带通，按窗口计算样本方差 `v`（`ddof=1`）和 `0.5 × log₂(2πe × max(v, 1e-30))`。采用等价的 SOS 滤波。
+- PSD。使用 SciPy Welch/Hamming，`nperseg` 等于整窗口点数。对频带内（含端点）的实际频率 bin 计算 `10 × log₁₀(max(PSD, 1e-30))` 后取均值。默认 1 s 时 bin 间隔 1 Hz。实现遵循 LibEER 的频带平均 dB 定义，用频率掩码支持非整数边界及不同窗口，保留重叠设置下最后一个完整窗口。
+- DE-LDS / PSD-LDS。复用 LibEER 逐 trial 的 Kalman 更新，先验协方差 0.01、过程噪声 0.0001、观测噪声 1。初值使用同一 trial 的特征均值，适用于完整 trial 可获得的离线评估。滤波与 LDS 不跨 trial。
+- Raw EEG 沿训练窗口和时间维按通道拟合 z-score。手工特征仅沿训练窗口维按通道 × 频带拟合 z-score。验证和测试复用同一份训练统计及标准差下限 `1e-6`。 [LibEER preprocess.py](https://github.com/XJTU-EEG/LibEER/blob/dddff9776dbdae21195fe320dff0a5ba61628a18/LibEER/data_utils/preprocess.py)
+
+### Baseline 与 Braindecode 接口
+
+| 输入 | 形状 | Baseline |
+| --- | --- | --- |
+| Raw EEG | `(B,32,128)`、float32 | Braindecode EEGNet、EEG Conformer；TSception 期刊版、ACRNN、Conv-LSTM |
+| Handcrafted Features | `(B,32,5)`、float32 | DGCNN 配 DE、DE-LDS、PSD、PSD-LDS；CDCN 配 DE-LDS；FAT 配 DE-LDS |
+
+Braindecode 1.2.0 与当前 Python 3.10 锁定环境兼容。Raw EEG 模型使用 `EEGModuleMixin` 及 `n_chans`、`n_outputs`、`n_times`、`sfreq` 元数据。TSception 模型内部保留 14 对左右半球通道，其余 Raw EEG 模型使用全部 32 导。特征模型使用 `n_chans` 和 `n_features`，所有分类器返回 `(B,2)` logits。传入交叉熵前保留 logits。DGCNN 保留可学习邻接、2 阶 Chebyshev 项和 LibEER 的参数范数正则。CDCN 在 eval 模式禁用 dropout。Raw EEG 与频带特征的结果分组报告，DE 和 PSD 使用同一架构的 DGCNN 做受控比较。Fusion 为可选研究方向。 [Braindecode 1.2.0](https://github.com/braindecode/braindecode/tree/v1.2.0) · [模型引用](02_Related_Work.md)
+
+v2.1 新增两个已有模型的适配，不改变任务、数据、划分、预处理或指标。EEG Conformer 使用 Braindecode 1.2.0 实现，输入 1 s、128 点，时域卷积 25 点，池化 25 点/步长 5，得到约 16 个 token，编码器 6 层、10 头。FAT 使用发布架构（40 维嵌入、6 层、8 头、动态图），接入 BP 的 1 s LibEER DE-LDS 特征，参数量 114,812。FAT 原生的 2 s 窗、非标准五频带与 LDS 预处理另见 [M-005](03_Methods_Experiments/M-005_fat/Method.md)，两种输入不合并报告。
+
+### Evaluation Protocol 与配置
+
+- [configs/deap.yaml](../configs/deap.yaml) 统一数据配置、窗口、划分、种子、输入、架构和训练设定。默认 AdamW、30 epoch、batch 64、学习率 0.001、weight decay 0.0001、梯度裁剪 1.0。模型例外及参数以有效配置为准。
+- Baseline 固定上限训练。Tuned 各含两个预设候选（baseline、regularized），每个候选采用相同 30 epoch 上限。Regularized 配置包含模型专属容量、Dropout、学习率或 batch 调整，以及增强训练配置。增强配置为 validation plateau 调度、耐心 6 epoch 的 Early Stopping、weight decay 0.001，训练期 Raw EEG 可添加标准差 0.02 的标准化单位 Gaussian 噪声。
+- 以验证 trial Macro-F1 最大的 checkpoint 为准，并列取验证窗口交叉熵最低，其次取最早 epoch 或先列出的候选。Tuned 仅对选中模型评估测试集。LSTM 消融预先登记 baseline、compact、stable、regularized 四组，分别考察容量、增强训练配置与组合。
+- Test 每个窗口输出正类概率，按 trial 平均概率，`p(high) ≥ 0.5` 判为高类。模型选型、超参数和 epoch 均由验证集决定。训练和验证曲线为窗口交叉熵与准确率，训练曲线基于当轮训练 minibatch；早停后跨被试曲线在每个 epoch 仅平均当轮仍在运行的模型。
+- v2.0 初始实现默认使用 CPU。当前入口可选择设备，实际设备记录在有效配置与日志中，详见 [训练设备](../README.md#训练设备)。Run 包含 YAML/有效配置、数据和源码快照、依赖和 Git 状态、划分、训练日志、候选验证分数、所选 checkpoint、标准化器、窗口/试次预测、指标和图像。轻量 Smoke Test 使用 1 名被试或 2/1/1 跨被试、每 trial 前 2 个窗口、2 epoch。其结果用于流程核验。
+
+### Metrics
+
+- 主指标 Macro-F1。另记 Accuracy、Macro Precision、Macro Recall、Balanced Accuracy、基于正类概率的 ROC-AUC。两类固定为 `[0,1]`，Precision / Recall / F1 的零除贡献记 0。只有一个真实类别时，Balanced Accuracy 与 ROC-AUC 写为 `null`，汇总时排除并报告有效样本数。两类均存在时，Balanced Accuracy 等于 Macro Recall。
+- 按 seed 和任务输出每个测试被试的完整 trial 指标，再对该 seed 的被试指标无权平均。组内离散程度用样本标准差，且提供全体测试 trial 池化指标。跨 seed 汇总每次被试均值，再报告均值、样本标准差和逐 seed 分布，注明有效组数。
+- 混淆矩阵按 trial 池化，计数与按真实类别行归一化两版。另生成各被试 Accuracy、Macro-F1、训练/验证曲线和按 protocol × task 分组的模型及表示对照图。配对对照使用共同 seed 及一致的分组哈希。测试被试可能跨 seed 重复，分布图用于描述重复运行变动。
+
+### 版本变更
+
+| 版本 | 日期 | 原因 | 影响 |
+| --- | --- | --- | --- |
+| v2.0 | 2026-11-27 | 对齐 LibEER DEAP 三路划分、边界标签和试次内分析，统一 Braindecode Raw EEG 模型、频带特征及训练、验证、评价记录 | EXP-001 v2.0 |
+| v2.1 | 2026-12-01 | 新增 EEG Conformer 与 FAT baseline；不改变 Task、Dataset、Data Split、Preprocessing 与 Metrics | EXP-003 |
+
+## 历史协议 BP-001 v1.1
+
 协议 ID：BP-001；版本：v1.1；状态：已确定，用于 EXP-001。
 
-## Task
+### Task
 
 - 输入：单个试次的 60 s、32 导 EEG 序列，形状 `(32, 7680)`，采样率 128 Hz。
 - 预测目标：分别进行两个独立的二分类任务：
@@ -12,9 +78,9 @@
 - 分析单位：试次（trial）；训练与评估均按被试独立进行。
 - 应用场景：离线、试次级情绪维度分类；不涉及实时解码。
 
-## Dataset
+### Dataset
 
-来源、版本、许可证、校验值与本地位置的唯一记录：[data/dataset.json](../data/dataset.json)。此处仅解释纳入/排除标准、被试/会话结构与样本分布。
+来源、版本、许可证、校验值与本地位置的唯一记录：[DEAP 数据清单](deap_dataset.json)。此处仅解释纳入/排除标准、被试/会话结构与样本分布。
 
 - DEAP 预处理版（`s01.mat`–`s32.mat`），32 名被试，每名 40 个试次。
 - 原始 40 通道（32 EEG + 8 外周生理）；v1 仅使用前 32 导 EEG，外周通道不参与训练与评估。
@@ -23,7 +89,7 @@
 - 全数据类别计数：valence 724 high / 556 low；arousal 754 high / 526 low。每个被试每一类均 ≥ 5 个试次（已核验）。
 - 许可条款尚未核实，标记为 TODO；未提交原始数据与缓存。
 
-## Preprocessing
+### Preprocessing
 
 - 不额外滤波：DEAP 预处理版已进行 4.0–45.0 Hz 带通与眼电伪迹处理。
 - 基线校正：对每个试次、每个通道，减去前 384 样本（3 s 基线）的均值。
@@ -32,7 +98,7 @@
 - 不做数据增强（v1）；不使用任何依赖测试集统计量的变换。
 - 模型内部降采样：共享前端 `Conv1d(kernel=16, stride=8)`，将 7680 步降至 960 步（等效 16 Hz）。kernel 宽度不小于 stride，避免明显混叠。
 
-## Data Split
+### Data Split
 
 - 协议：被试内分层 5 折交叉验证（within-subject stratified 5-fold CV）。
 - 对每名被试的 40 个试次，分别针对 valence 与 arousal 的类别标签，使用 `StratifiedKFold(n_splits=5, shuffle=True, random_state=42)` 生成折划分。
@@ -41,14 +107,14 @@
 - 不设置独立验证集；超参数在协议中预注册，不使用测试集进行模型选择或早停。
 - 泄漏控制：标准化器只拟合训练折；同一试次不会被拆分到不同折；v1 不使用滑窗。
 
-## Baseline
+### Baseline
 
 - B1：LSTM（`M-001`），2 层单向 LSTM，hidden 96。
 - B2：Mamba（`M-002`），4 个 selective SSM block，d_model 64。
 - 两者使用相同风格的卷积前端、池化分类头、优化器、批大小与训练轮数；模型宽度按参数量大致对齐，具体实现以 Method 文档与配置为准。
 - v1 不包含经典特征基线（如 band power + SVM）与平凡基线；相关结论不能外推到更强或更简单的基线。
 
-## Metrics
+### Metrics
 
 - 主指标：macro-F1。
 - 次指标：Accuracy、ROC-AUC。
@@ -60,17 +126,17 @@
 - 推断性比较：对 32 个被试的配对差值（Mamba − LSTM）使用 Wilcoxon signed-rank 检验；报告均值差与 95% bootstrap CI（1000 次重采样，按被试重采样）。
 - 两个任务分别报告；每个任务内对 3 个指标做 Holm 校正；跨任务不做合并校正（探索性）。
 
-## Evaluation Protocol
+### Evaluation Protocol
 
 - 训练：AdamW，lr=1e-3，weight_decay=1e-4，batch_size=8，epochs=100，grad_clip=1.0，交叉熵损失，dropout=0.3。
 - 无早停、无验证集；固定训练 100 轮，取最后一轮在测试折上的指标。
-- 设备：单进程默认 MPS；多 worker 模式固定使用 CPU；MPS 不可用时需显式 `--device cpu`。固定 Python/NumPy/PyTorch 种子，记录实际设备。
+- 历史运行支持单进程 MPS 和多 worker CPU。当前入口的设备选择见 [训练设备](../README.md#训练设备)。固定 Python/NumPy/PyTorch 种子，记录实际设备。
 - 每次运行生成独立 Run ID，保存配置、git commit 与 dirty 状态、种子、数据校验值、环境、日志与指标到 `runs/<run-id>/`。
 - 正式全量运行前先执行 smoke（2 被试 × 2 折 × 少量 epoch），实测耗时后再申请授权。
 - 失败的 Run 保留并记录，不覆盖、不选择性删除。
 - 跨被试 LOSO 与跨数据集验证不在 v1 范围内，留待后续协议版本。
 
-## 协议变更
+### 协议变更
 
 | 版本 | 日期 | 变更及原因 | 影响的 EXP |
 | --- | --- | --- | --- |

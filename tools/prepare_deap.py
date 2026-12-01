@@ -7,7 +7,7 @@
 输出：
     X_eeg.npy  (n_subjects, n_trials, 32, 8064) float32
     y.npy      (n_subjects, n_trials, 4) float32
-    meta.json
+    meta.json, source_sha256.json
 
 缓存保留完整 63 秒（前 3 秒为基线），基线校正与裁剪由数据管线负责。
 """
@@ -15,7 +15,9 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import tempfile
 from pathlib import Path
 
 import numpy as np
@@ -98,43 +100,52 @@ def main() -> None:
     parser.add_argument("--out-dir", type=Path, default=Path("data/processed/deap"))
     args = parser.parse_args()
 
-    xs: list[np.ndarray] = []
-    ys: list[np.ndarray] = []
-    for subject in SUBJECT_IDS:
-        path = args.raw_dir / f"{subject}.mat"
-        if not path.exists():
-            raise FileNotFoundError(path)
-        x, y = _load_subject(path)
-        xs.append(x)
-        ys.append(y)
-        print(f"{subject}: X={tuple(x.shape)} y={tuple(y.shape)}")
+    if args.out_dir.exists() or args.out_dir.is_symlink():
+        parser.error(f"Output directory already exists: {args.out_dir}")
+    if args.out_dir.parent.resolve().is_relative_to(Path("data").resolve()):
+        parser.error("Use an external cache path or configure data/processed as a symlink")
+    args.out_dir.parent.mkdir(parents=True, exist_ok=True)
 
-    X = np.stack(xs)
-    y = np.stack(ys)
-    args.out_dir.mkdir(parents=True, exist_ok=True)
-    np.save(args.out_dir / "X_eeg.npy", X)
-    np.save(args.out_dir / "y.npy", y)
-
-    meta = {
-        "dataset": "DEAP (preprocessed)",
-        "subjects": SUBJECT_IDS,
-        "n_subjects": len(SUBJECT_IDS),
-        "n_trials_per_subject": N_TRIALS,
-        "n_channels": N_EEG,
-        "channels": EEG_CHANNELS,
-        "excluded_peripheral_channels": PERIPHERAL_CHANNELS,
-        "labels": LABEL_NAMES,
-        "sample_rate": SAMPLE_RATE,
-        "n_samples": N_SAMPLES,
-        "baseline_samples": BASELINE_SAMPLES,
-        "source_dir": str(args.raw_dir),
-        "shapes": {"X_eeg": list(X.shape), "y": list(y.shape)},
-        "label_threshold_rule": ">=5 -> 1 (high), <5 -> 0 (low)",
-    }
-    (args.out_dir / "meta.json").write_text(
-        json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
-    print(f"saved {X.nbytes / 1e9:.2f} GB to {args.out_dir}")
+    shape = (len(SUBJECT_IDS), N_TRIALS, N_EEG, N_SAMPLES)
+    with tempfile.TemporaryDirectory(dir=args.out_dir.parent, prefix=".prepare_deap_") as tmp:
+        staging = Path(tmp) / "cache"
+        staging.mkdir()
+        x = np.lib.format.open_memmap(
+            staging / "X_eeg.npy", mode="w+", dtype=np.float32, shape=shape
+        )
+        y = np.empty((len(SUBJECT_IDS), N_TRIALS, len(LABEL_NAMES)), dtype=np.float32)
+        source_hashes = {}
+        for index, subject in enumerate(SUBJECT_IDS):
+            path = args.raw_dir / f"{subject}.mat"
+            x[index], y[index] = _load_subject(path)
+            digest = hashlib.sha256()
+            with path.open("rb") as stream:
+                for block in iter(lambda: stream.read(4 * 1024**2), b""):
+                    digest.update(block)
+            source_hashes[path.name] = digest.hexdigest()
+            print(f"{subject}: X={shape[1:]} y={y[index].shape}")
+        x.flush()
+        del x
+        np.save(staging / "y.npy", y)
+        meta = {
+            "dataset": "DEAP (preprocessed)",
+            "subjects": SUBJECT_IDS,
+            "n_subjects": len(SUBJECT_IDS),
+            "n_trials_per_subject": N_TRIALS,
+            "n_channels": N_EEG,
+            "channels": EEG_CHANNELS,
+            "excluded_peripheral_channels": PERIPHERAL_CHANNELS,
+            "labels": LABEL_NAMES,
+            "sample_rate": SAMPLE_RATE,
+            "n_samples": N_SAMPLES,
+            "baseline_samples": BASELINE_SAMPLES,
+            "source_dir": str(args.raw_dir.resolve()),
+            "shapes": {"X_eeg": list(shape), "y": list(y.shape)},
+        }
+        for name, value in (("meta.json", meta), ("source_sha256.json", source_hashes)):
+            (staging / name).write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
+        staging.rename(args.out_dir)
+    print(f"Saved cache to {args.out_dir}")
 
 
 if __name__ == "__main__":

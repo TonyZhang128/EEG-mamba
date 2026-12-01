@@ -13,6 +13,7 @@ import json
 import logging
 import multiprocessing
 import time
+import uuid
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
@@ -24,7 +25,8 @@ from torch.utils.tensorboard import SummaryWriter
 from src.dataset.deap import load_deap_cache, make_folds
 from src.evaluation.metrics import aggregate_subject_folds, summarize_subjects
 from src.training.loop import train_and_evaluate
-from src.utils.env import collect_env
+from src.utils.device import resolve_device
+from src.utils.env import collect_env, sha256, snapshot_source
 
 logger = logging.getLogger("train")
 
@@ -33,14 +35,6 @@ def _parse_csv(value: str | None) -> list[str] | None:
     if value is None:
         return None
     return [item.strip() for item in value.split(",") if item.strip()]
-
-
-def _resolve_device(name: str) -> torch.device:
-    if name == "auto":
-        if torch.backends.mps.is_available():
-            return torch.device("mps")
-        return torch.device("cpu")
-    return torch.device(name)
 
 
 def _setup_logging(log_path: Path) -> None:
@@ -106,6 +100,8 @@ def _run_subject(payload: dict) -> dict:
                     "fold_seed": fold_seed,
                     "n_train": len(fold.x_train),
                     "n_test": len(fold.x_test),
+                    "train_index": fold.train_index.tolist(),
+                    "test_index": fold.test_index.tolist(),
                     "test_loss": result.test_loss,
                     "train_loss_final": result.train_losses[-1],
                     "elapsed_sec": result.elapsed_sec,
@@ -180,8 +176,8 @@ def main() -> None:
     parser.add_argument("--folds", type=str, default=None, help="e.g. 0,1")
     parser.add_argument("--seeds", type=str, default=None)
     parser.add_argument("--epochs", type=int, default=None)
-    parser.add_argument("--device", type=str, default=None)
-    parser.add_argument("--workers", type=int, default=1, help="parallel subject workers")
+    parser.add_argument("--device", help="auto, mps, cuda, cuda:N or cpu")
+    parser.add_argument("--workers", type=int, default=1, help="parallel CPU subject workers")
     parser.add_argument(
         "--worker-threads", type=int, default=1, help="torch CPU threads per worker"
     )
@@ -203,10 +199,20 @@ def main() -> None:
         train_cfg["epochs"] = 3
         args.tag = (args.tag + "_smoke").strip("_")
 
-    device = _resolve_device(args.device or train_cfg.get("device", "auto"))
+    try:
+        device = resolve_device(args.device or train_cfg.get("device", "auto"))
+    except ValueError as exc:
+        parser.error(str(exc))
+    if args.workers < 1:
+        parser.error("--workers must be at least 1")
+    if args.workers > 1 and device.type != "cpu":
+        parser.error("--workers > 1 requires --device cpu on a GPU host")
+    worker_device = str(device)
+    train_cfg["device"] = worker_device
     output_root = args.output_root or Path(train_cfg.get("output_root", "runs"))
 
-    cache = load_deap_cache(data_cfg["cache_dir"])
+    cache_dir = Path(data_cfg["cache_dir"])
+    cache = load_deap_cache(cache_dir)
     subject_ids = cache.subject_ids
     selected_subjects = _parse_csv(args.subjects) or subject_ids
     unknown = sorted(set(selected_subjects) - set(subject_ids))
@@ -223,13 +229,12 @@ def main() -> None:
     tasks = _parse_csv(args.tasks) or list(data_cfg["tasks"])
     seeds = [int(v) for v in _parse_csv(args.seeds)] if args.seeds else list(train_cfg["seeds"])
 
-    if args.workers > 1:
-        worker_device = "cpu"
-        workers = min(args.workers, len(selected_subjects))
-    else:
-        worker_device = str(device)
-        workers = 1
+    workers = min(args.workers, len(selected_subjects))
 
+    data_files = ("X_eeg.npy", "y.npy", "meta.json", "source_sha256.json")
+    data_hashes = {
+        name: sha256(cache_dir / name) for name in data_files if (cache_dir / name).is_file()
+    }
     env = collect_env()
     logger.info("device=%s | workers=%d (%s) | env=%s", device, workers, worker_device, env)
     logger.info(
@@ -245,12 +250,13 @@ def main() -> None:
     for task in tasks:
         for seed in seeds:
             timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-            run_id = f"{timestamp}_{model_cfg['name']}_{task}_s{seed}"
+            run_id = f"{timestamp}_{model_cfg['name']}_{task}_s{seed}_{uuid.uuid4().hex[:8]}"
             if args.tag:
                 run_id += f"_{args.tag}"
             run_dir = output_root / run_id
             run_dir.mkdir(parents=True, exist_ok=False)
             _setup_logging(run_dir / "run.log")
+            logger.info("Starting %s on %s with %d worker(s)", run_id, device, workers)
 
             effective_cfg = {
                 "run_id": run_id,
@@ -269,8 +275,14 @@ def main() -> None:
                     "workers": workers,
                 },
             }
+            (run_dir / "config.yaml").write_bytes(args.config.read_bytes())
             _write_json(run_dir / "config.json", effective_cfg)
             _write_json(run_dir / "env.json", env)
+            _write_json(
+                run_dir / "data.json",
+                {"resolved_cache_dir": str(cache_dir.resolve()), "cache_sha256": data_hashes},
+            )
+            snapshot_source(run_dir / "source.tar.gz")
 
             base_record = {
                 "run_id": run_id,
@@ -325,6 +337,9 @@ def main() -> None:
                             task,
                         )
                         done += len(metrics)
+                except (Exception, KeyboardInterrupt):
+                    logger.exception("Run failed: %s", run_id)
+                    raise
                 finally:
                     if executor is not None:
                         executor.shutdown(wait=True, cancel_futures=True)

@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import hashlib
 import platform
 import subprocess
 import sys
+import tarfile
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -31,5 +34,43 @@ def collect_env() -> dict[str, object]:
         "mps_built": torch.backends.mps.is_built(),
         "mps_available": torch.backends.mps.is_available(),
         "cuda_available": torch.cuda.is_available(),
+        "torch_cuda": torch.version.cuda,
         **git_state(),
     }
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for block in iter(lambda: stream.read(4 * 1024**2), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def snapshot_source(path: Path) -> None:
+    paths = (
+        subprocess.check_output(
+            [
+                "git",
+                "ls-files",
+                "--cached",
+                "--others",
+                "--exclude-standard",
+                "-z",
+                "--",
+                "src",
+                "scripts",
+                "configs",
+                "tools",
+                "pyproject.toml",
+                "uv.lock",
+                ".python-version",
+            ]
+        )
+        .decode()
+        .split("\0")
+    )
+    with tarfile.open(path, "w:gz") as archive:
+        for name in sorted(set(paths) - {""}):
+            if Path(name).is_file():
+                archive.add(name)

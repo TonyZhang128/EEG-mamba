@@ -9,7 +9,6 @@ __pycache__/
 .env.*
 !.env.example
 data/*
-!data/dataset.json
 runs/*
 *.pt
 *.pth
@@ -18,3 +17,4 @@ runs/*
 *.npz
 *.edf
 *.bdf
+*.png
