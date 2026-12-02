@@ -8,6 +8,7 @@ import hashlib
 import json
 import logging
 import multiprocessing
+import os
 import sys
 import time
 import uuid
@@ -32,7 +33,15 @@ from src.utils.env import collect_env, sha256, snapshot_source
 from src.utils.seed import set_seed
 
 logger = logging.getLogger(__name__)
-PROTOCOL = "BP-001-v2.1"
+PROTOCOL = "BP-001-v2.2"
+MATMUL_PRECISIONS = {"highest", "high", "medium"}
+_matmul_precision = os.environ.get("EEG_MATMUL_PRECISION", "highest")
+if _matmul_precision not in MATMUL_PRECISIONS:
+    raise ValueError(
+        f"EEG_MATMUL_PRECISION must be one of {sorted(MATMUL_PRECISIONS)}, "
+        f"got {_matmul_precision!r}"
+    )
+torch.set_float32_matmul_precision(_matmul_precision)
 
 
 def write_json(path: Path, payload: object) -> None:
@@ -108,6 +117,7 @@ def run_one(
     subjects = cache.subject_ids
     cfg["channel_names"] = cache.meta["channels"]
     cfg["n_outputs"] = 2
+    cfg["matmul_precision"] = torch.get_float32_matmul_precision()
     cfg["run_id"] = out.name
     write_json(out / "config.json", cfg)
     write_json(
@@ -348,7 +358,7 @@ def main() -> None:
             candidates = candidate_configs(config, exp, args.variant, args.smoke, args.device)
         except ValueError as exc:
             parser.error(str(exc))
-        jobs.append((name, model, kind, candidates))
+        jobs.append((name, model, kind, candidates, {**data, **exp.get("data", {})}))
     protocols, tasks = args.protocol or config["protocols"], args.task or config["tasks"]
     seeds = args.seed or (config["seeds"][:1] if args.smoke else config["seeds"])
     if set(protocols) - set(config["protocols"]) or set(tasks) - set(config["tasks"]):
@@ -360,6 +370,8 @@ def main() -> None:
     cache_dir = Path(data["cache_dir"])
     cache = load_deap_cache(cache_dir)
     validate_data(cache, data, args.smoke)
+    for _, _, _, _, exp_data in jobs:
+        validate_data(cache, exp_data, args.smoke)
     source_names = ("X_eeg.npy", "y.npy", "meta.json", "source_sha256.json")
     data_hashes = {path: sha256(cache_dir / path) for path in source_names}
     data_source = {
@@ -374,7 +386,7 @@ def main() -> None:
             "protocol": protocol,
             "task": task,
             "seed": seed,
-            "dataset": data,
+            "dataset": exp_data,
             "experiment": name,
             "model": model,
             "input": kind,
@@ -384,7 +396,7 @@ def main() -> None:
             "config_path": str(args.config),
             "config_sha256": entry_hash,
         }
-        for (name, model, kind, candidates), protocol, task, seed in product(
+        for (name, model, kind, candidates, exp_data), protocol, task, seed in product(
             jobs, protocols, tasks, seeds
         )
     )

@@ -1,6 +1,6 @@
 # Benchmark Protocol
 
-## BP-001 v2.1 · DEAP train/validation/test
+## BP-001 v2.2 · DEAP train/validation/test
 
 ### Benchmark 参考与版本
 
@@ -31,24 +31,28 @@
 - PSD。使用 SciPy Welch/Hamming，`nperseg` 等于整窗口点数。对频带内（含端点）的实际频率 bin 计算 `10 × log₁₀(max(PSD, 1e-30))` 后取均值。默认 1 s 时 bin 间隔 1 Hz。实现遵循 LibEER 的频带平均 dB 定义，用频率掩码支持非整数边界及不同窗口，保留重叠设置下最后一个完整窗口。
 - DE-LDS / PSD-LDS。复用 LibEER 逐 trial 的 Kalman 更新，先验协方差 0.01、过程噪声 0.0001、观测噪声 1。初值使用同一 trial 的特征均值，适用于完整 trial 可获得的离线评估。滤波与 LDS 不跨 trial。
 - Raw EEG 沿训练窗口和时间维按通道拟合 z-score。手工特征仅沿训练窗口维按通道 × 频带拟合 z-score。验证和测试复用同一份训练统计及标准差下限 `1e-6`。 [LibEER preprocess.py](https://github.com/XJTU-EEG/LibEER/blob/dddff9776dbdae21195fe320dff0a5ba61628a18/LibEER/data_utils/preprocess.py)
+- EEGMamba 使用相同的逐通道训练统计 z-score。标准化后，模型内部把 60 s 窗口从 128 Hz 线性插值到 200 Hz；该重采样只服务于发布前端的 200 点 patch，其他模型不做重采样。
 
 ### Baseline 与 Braindecode 接口
 
 | 输入 | 形状 | Baseline |
 | --- | --- | --- |
 | Raw EEG | `(B,32,128)`、float32 | Braindecode EEGNet、EEG Conformer；TSception 期刊版、ACRNN、Conv-LSTM |
+| Raw EEG（整试次） | `(B,32,7680)`、float32 | 预训练 EEGMamba（200 Hz 内部重采样、60 个 200 点 patch） |
 | Handcrafted Features | `(B,32,5)`、float32 | DGCNN 配 DE、DE-LDS、PSD、PSD-LDS；CDCN 配 DE-LDS；FAT 配 DE-LDS |
 
 Braindecode 1.2.0 与当前 Python 3.10 锁定环境兼容。Raw EEG 模型使用 `EEGModuleMixin` 及 `n_chans`、`n_outputs`、`n_times`、`sfreq` 元数据。TSception 模型内部保留 14 对左右半球通道，其余 Raw EEG 模型使用全部 32 导。特征模型使用 `n_chans` 和 `n_features`，所有分类器返回 `(B,2)` logits。传入交叉熵前保留 logits。DGCNN 保留可学习邻接、2 阶 Chebyshev 项和 LibEER 的参数范数正则。CDCN 在 eval 模式禁用 dropout。Raw EEG 与频带特征的结果分组报告，DE 和 PSD 使用同一架构的 DGCNN 做受控比较。Fusion 为可选研究方向。 [Braindecode 1.2.0](https://github.com/braindecode/braindecode/tree/v1.2.0) · [模型引用](02_Related_Work.md)
 
 v2.1 新增两个已有模型的适配，不改变任务、数据、划分、预处理或指标。EEG Conformer 使用 Braindecode 1.2.0 实现，输入 1 s、128 点，时域卷积 25 点，池化 25 点/步长 5，得到约 16 个 token，编码器 6 层、10 头。FAT 使用发布架构（40 维嵌入、6 层、8 头、动态图），接入 BP 的 1 s LibEER DE-LDS 特征，参数量 114,812。FAT 原生的 2 s 窗、非标准五频带与 LDS 预处理另见 [M-005](03_Methods_Experiments/M-005_fat/Method.md)，两种输入不合并报告。
 
+v2.2 新增预训练 EEGMamba 基线，不改变任务、标签、划分、指标与其他模型的预处理。EEGMamba 是整试次级模型：数据配置为该实验单独设置窗口 60 s、步长 60 s，每个 trial 一个样本 `(B,32,7680)`；模型内部线性插值到 200 Hz（12000 点），切成 60 个 200 点 patch，即 1920 个 token，经 12 层含 criss-cross flip 的 Mamba2 编码器，对通道与 patch 平均后线性分类。checkpoint 来自 `weighting666/EEGMamba`，逐键严格载入。其他 Raw 基线仍使用 1 s 窗口。该配置的选模、训练上限与其他配置一致，训练超参取发布微调脚本的 lr 1e-4、weight decay 5e-2，batch 8；发布脚本的 1:5 分模块学习率、CosineAnnealingLR 与 label smoothing 0.1 未启用。详见 [M-006](03_Methods_Experiments/M-006_eegmamba/Method.md) 与 [EXP-004](03_Methods_Experiments/EXP-004_eegmamba_baseline.md)。
+
 ### Evaluation Protocol 与配置
 
 - [configs/deap.yaml](../configs/deap.yaml) 统一数据配置、窗口、划分、种子、输入、架构和训练设定。默认 AdamW、30 epoch、batch 64、学习率 0.001、weight decay 0.0001、梯度裁剪 1.0。模型例外及参数以有效配置为准。
 - Baseline 固定上限训练。Tuned 各含两个预设候选（baseline、regularized），每个候选采用相同 30 epoch 上限。Regularized 配置包含模型专属容量、Dropout、学习率或 batch 调整，以及增强训练配置。增强配置为 validation plateau 调度、耐心 6 epoch 的 Early Stopping、weight decay 0.001，训练期 Raw EEG 可添加标准差 0.02 的标准化单位 Gaussian 噪声。
 - 以验证 trial Macro-F1 最大的 checkpoint 为准，并列取验证窗口交叉熵最低，其次取最早 epoch 或先列出的候选。Tuned 仅对选中模型评估测试集。LSTM 消融预先登记 baseline、compact、stable、regularized 四组，分别考察容量、增强训练配置与组合。
-- Test 每个窗口输出正类概率，按 trial 平均概率，`p(high) ≥ 0.5` 判为高类。模型选型、超参数和 epoch 均由验证集决定。训练和验证曲线为窗口交叉熵与准确率，训练曲线基于当轮训练 minibatch；早停后跨被试曲线在每个 epoch 仅平均当轮仍在运行的模型。
+- Test 每个窗口输出正类概率，按 trial 平均概率，`p(high) ≥ 0.5` 判为高类。EEGMamba 的每个 trial 只有 1 个窗口（整试次），因此试次概率等于该窗口概率；其余配置仍为 60 个 1 s 窗口的平均。模型选型、超参数和 epoch 均由验证集决定。训练和验证曲线为窗口交叉熵与准确率，训练曲线基于当轮训练 minibatch；早停后跨被试曲线在每个 epoch 仅平均当轮仍在运行的模型。
 - v2.0 初始实现默认使用 CPU。当前入口可选择设备，实际设备记录在有效配置与日志中，详见 [训练设备](../README.md#训练设备)。Run 包含 YAML/有效配置、数据和源码快照、依赖和 Git 状态、划分、训练日志、候选验证分数、所选 checkpoint、标准化器、窗口/试次预测、指标和图像。轻量 Smoke Test 使用 1 名被试或 2/1/1 跨被试、每 trial 前 2 个窗口、2 epoch。其结果用于流程核验。
 
 ### Metrics
@@ -63,6 +67,7 @@ v2.1 新增两个已有模型的适配，不改变任务、数据、划分、预
 | --- | --- | --- | --- |
 | v2.0 | 2026-11-27 | 对齐 LibEER DEAP 三路划分、边界标签和试次内分析，统一 Braindecode Raw EEG 模型、频带特征及训练、验证、评价记录 | EXP-001 v2.0 |
 | v2.1 | 2026-12-01 | 新增 EEG Conformer 与 FAT baseline；不改变 Task、Dataset、Data Split、Preprocessing 与 Metrics | EXP-003 |
+| v2.2 | 2026-12-02 | 新增预训练 EEGMamba baseline；该实验单独使用整试次窗口（60 s）并在模型内 128→200 Hz 重采样；其他配置不变 | EXP-004 |
 
 ## 历史协议 BP-001 v1.1
 

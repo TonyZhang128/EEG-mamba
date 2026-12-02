@@ -36,6 +36,8 @@
 | 2026-11-27 | 前端 stride 8 / kernel 16，训练 100 epochs | 实测单 worker 成本；协议 BP-001 v1.1 | 等效 16 Hz，损失部分高频信息 | 若性能异常再评估 stride/epochs |
 | 2026-11-27 | LSTM batch_size=8 | 实测 MPS epoch 时间 bs8/16/32 = 164/92/60 ms，CPU 单线程 = 503/368/273 ms；每折仅 32 个训练试次，bs8 保留 4 次更新/epoch | 更大 batch 更快，但更新次数降为 2 次或 1 次 | 正式 LSTM 使用 8 个 CPU worker 并行 |
 | 2026-11-27 | 每个 fold 写 TensorBoard：train_loss 逐 epoch，test 指标在最终 epoch | 用户要求；smoke 已验证事件文件可读 | 额外磁盘 I/O 很小 | 用 `scripts/tensorboard.sh` 查看 |
+| 2026-12-02 | EEGMamba 使用整试次 60 s 输入，并在模型内 128→200 Hz 线性重采样 | 发布前端固定接收 200 点（200 Hz）patch；单个 1 s/128 点窗口无法构成有意义的 patch 序列 | 输入粒度和时间尺度与其他 Raw 基线不同，不能把指标差异单独归因于预训练权重 | 正式结果按 EXP-004 单独报告，并与同任务基线配对比较 |
+| 2026-12-02 | EEGMamba 的 Mamba2 使用纯 PyTorch chunked SSD，不依赖 mamba_ssm | 本机无 CUDA/triton；SSD 与逐时刻递推最大误差 ≤ 6e-8，且 chunk 长度不改变输出 | 比官方 CUDA kernel 慢，不能评价最优训练效率 | 保留单元测试，正式运行记录设备与耗时 |
 
 ## Potential Contributions
 

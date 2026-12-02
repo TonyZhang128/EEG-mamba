@@ -18,3 +18,10 @@ runs/*
 *.edf
 *.bdf
 *.png
+.source-state.json
+.sync/
+.scheduler/
+scheduler-smoke-state/
+.autodl/
+.claude/
+.agents/skills/autodl-autogpu/

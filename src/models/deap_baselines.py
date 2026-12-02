@@ -5,6 +5,7 @@ from torch import nn
 
 from src.models.deap_features import CDCN, DGCNN
 from src.models.deap_raw import ACRNN, EEGLSTM, TSception
+from src.models.eegmamba import EEGMambaClassifier
 from src.models.fat import FAT
 
 RAW_MODELS = {
@@ -13,6 +14,7 @@ RAW_MODELS = {
     "acrnn": ACRNN,
     "lstm": EEGLSTM,
     "eegconformer": EEGConformer,
+    "eegmamba": EEGMambaClassifier,
 }
 FEATURE_MODELS = {"dgcnn": DGCNN, "cdcn": CDCN, "fat": FAT}
 

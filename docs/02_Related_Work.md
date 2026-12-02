@@ -15,9 +15,12 @@
 | RW-002 | Long Short-Term Memory. Hochreiter & Schmidhuber, 1997, Neural Computation 9(8):1735–1780 | 10.1162/neco.1997.9.8.1735 | 门控循环单元，缓解梯度消失 | 长程依赖建模的经典循环结构 | 方法论文；结果见原文 | 逐时刻递推，长序列训练并行度低 | RQ-001 |
 | RW-003 | Mamba: Linear-Time Sequence Modeling with Selective State Spaces. Gu & Dao, 2023, arXiv:2312.00752（COLM 2024） | arXiv:2312.00752 | 输入相关的 selective SSM，配合硬件感知并行扫描 | 线性时间、内容感知的序列建模 | 语言/音频/DNA 等任务结果见原文；本项目未复现其数值 | 官方高效实现依赖 CUDA/triton；纯 PyTorch 实现速度受限 | RQ-001 |
 
-## 方向：Mamba 用于 EEG 情绪识别
+## 方向：Mamba 与 EEG 基础模型
 
-TODO：待核实具体论文的标题、作者、年份、 venue、DOI 与实验协议后录入。当前不将任何未经核实的“Mamba 在 DEAP 上达到某精度”的数值写入本仓库。
+| 文献 ID | 标题 / 作者 / 年份 / 期刊会议 | DOI 或来源链接 | 核心方法 | 创新点 | 结果及原始位置 | 局限性 | 关联 RQ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| RW-006 | EEGMamba: An EEG foundation model with Mamba. Jiquan Wang, Sha Zhao, Zhiling Luo, Yangxuan Zhou, Shijian Li, Gang Pan. Neural Networks, 2025 | 10.1016/j.neunet.2025.107816 · [代码](https://github.com/wjq-learning/EEGMamba) · [权重](https://huggingface.co/weighting666/EEGMamba) | 200 点 patch 的时域卷积 + FFT 幅值嵌入；12 层 Mamba2 编码器，层间 flip token 序列（criss-cross）；大规模多数据集自监督预训练 | 把 Mamba2 与 criss-cross 结构用于 EEG 基础模型，并发布预训练权重 | 论文报告 6 个下游数据集的结果；本仓库未核实其中是否包含 DEAP，未复制任何论文数值 | 预训练语料与 DEAP 的采集、通道、采样率不同；下游适配依赖 200 Hz/200 点 patch；不同论文的下游划分与指标不可直接比较 | RQ-003 |
+| RW-007 | CBraMod: A Criss-Cross Brain Foundation Model for EEG Decoding. Jiquan Wang et al., ICLR 2025 | [OpenReview](https://openreview.net/forum?id=NPNUHgHF2w) | 把 EEG 切成通道 × patch token，用双向 criss-cross Transformer 编码并自监督预训练 | EEG 基础模型的 criss-cross 表示学习 | 结果见原文；本仓库未复现 | EEGMamba 的仓库结构与 criss-cross 序列翻转来自该工作；两者不是同一模型 | RQ-003 |
 
 ## 方向：Transformer 与图注意力用于 EEG 情绪识别
 

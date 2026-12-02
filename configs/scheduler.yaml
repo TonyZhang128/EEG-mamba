@@ -1,0 +1,21 @@
+state_dir: .scheduler
+poll_seconds: 1.0
+
+resources:
+  # null means os.cpu_count().
+  cpu_cores: null
+  # "auto" detects via nvidia-smi. Use [] for CPU-only.
+  gpus: auto
+  # Leave this much memory unallocated on every GPU.
+  memory_headroom_mb: 1024
+
+telemetry:
+  interval_seconds: 2.0
+  # auto tries DCGM profiling fields, then nvidia-smi.
+  backend: auto
+
+mps:
+  enabled: false
+  # Optional per-client SM cap; set only after the MPS server is running.
+  active_thread_percentage: null
+  pipe_directory: null
