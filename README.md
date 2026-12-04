@@ -168,7 +168,8 @@ project/
 │   │   ├── M-001_lstm/Method.md
 │   │   ├── M-002_mamba/Method.md
 │   │   └── EXP-001_deap_baselines.md
-│   └── 04_Research_Findings.md
+│   ├── 04_Research_Findings.md
+│   └── figs/                            # 随 Git 分发的实验展示图
 ├── src/
 │   ├── dataset/deap.py                   # 加载、预处理、被试内折划分
 │   ├── models/{lstm,mamba,eegmamba}.py
@@ -201,6 +202,7 @@ project/
 - [Benchmark Protocol](docs/01_Benchmark_Protocol.md)
 - [Related Work](docs/02_Related_Work.md)
 - [Methods & Experiments](docs/03_Methods_Experiments/)
+- [实验结果图表](docs/figs/README.md)
 - [Research Findings](docs/04_Research_Findings.md)
 - [本地与服务器同步规则](docs/05_Local_Server_Sync.md)
 - [单节点 GPU 作业调度器](docs/06_Scheduler.md)

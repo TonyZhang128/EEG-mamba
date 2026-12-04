@@ -26,19 +26,19 @@
 
 #### 被试内 Smoke 示例
 
-![被试内计数混淆矩阵](../../runs/deap-verified/20261127-232257_eegnet_subject-dependent_valence_s42_baseline_smoke_da3054d2/figures/confusion_counts.png)
+![被试内计数混淆矩阵](../figs/EXP-001/smoke-and-pilot/deap-verified/20261127-232257_eegnet_subject-dependent_valence_s42_baseline_smoke_da3054d2/figures/confusion_counts.png)
 
-![被试内 Accuracy](../../runs/deap-verified/20261127-232257_eegnet_subject-dependent_valence_s42_baseline_smoke_da3054d2/figures/subjects_accuracy.png)
+![被试内 Accuracy](../figs/EXP-001/smoke-and-pilot/deap-verified/20261127-232257_eegnet_subject-dependent_valence_s42_baseline_smoke_da3054d2/figures/subjects_accuracy.png)
 
-![被试内 Raw 模型对比](../../runs/deap-smoke-report/subject-dependent_valence_raw_models.png)
+![被试内 Raw 模型对比](../figs/EXP-001/smoke-and-pilot/deap-smoke-report/subject-dependent_valence_raw_models.png)
 
 #### 跨被试 Smoke 示例
 
-![跨被试归一化混淆矩阵](../../runs/deap-verified/20261127-232258_eegnet_subject-independent_valence_s42_baseline_smoke_d367c12c/figures/confusion_normalized.png)
+![跨被试归一化混淆矩阵](../figs/EXP-001/smoke-and-pilot/deap-verified/20261127-232258_eegnet_subject-independent_valence_s42_baseline_smoke_d367c12c/figures/confusion_normalized.png)
 
-![跨被试 Macro-F1](../../runs/deap-verified/20261127-232258_eegnet_subject-independent_valence_s42_baseline_smoke_d367c12c/figures/subjects_macro_f1.png)
+![跨被试 Macro-F1](../figs/EXP-001/smoke-and-pilot/deap-verified/20261127-232258_eegnet_subject-independent_valence_s42_baseline_smoke_d367c12c/figures/subjects_macro_f1.png)
 
-![跨被试 Raw 与频带特征比较](../../runs/deap-smoke-report/subject-independent_valence_input_types.png)
+![跨被试 Raw 与频带特征比较](../figs/EXP-001/smoke-and-pilot/deap-smoke-report/subject-independent_valence_input_types.png)
 
 #### LSTM 五种子消融试跑
 
@@ -53,11 +53,11 @@ s01、Valence、Subject-dependent、每个 trial 的全部 60 个窗口，种子
 
 精简版减少约 87% 参数，两种精简配置的末轮验证 Loss 均较低。测试 Macro-F1 的变化在种子间波动较大，s01 试跑不足以判断泛化收益。5 个 stable Run 中 3 个在第 7 轮触发早停，regularized 中 1 个触发，均观察到学习率下调。 [试跑配置](../../runs/deap-lstm-pilot/20261127-232454_lstm_subject-dependent_valence_s42_baseline_smoke_2c122869/config.yaml) · [五种子报告](../../runs/deap-lstm-pilot-report/report.md) · [配对结果 JSON](../../runs/deap-lstm-pilot-report/paired_differences.json)
 
-![LSTM 五种子消融分布](../../runs/deap-lstm-pilot-report/subject-dependent_valence_lstm_ablation.png)
+![LSTM 五种子消融分布](../figs/EXP-001/smoke-and-pilot/deap-lstm-pilot-report/subject-dependent_valence_lstm_ablation.png)
 
-![LSTM 基线训练验证曲线](../../runs/deap-lstm-pilot/20261127-232454_lstm_subject-dependent_valence_s42_baseline_smoke_2c122869/figures/learning_curves.png)
+![LSTM 基线训练验证曲线](../figs/EXP-001/smoke-and-pilot/deap-lstm-pilot/20261127-232454_lstm_subject-dependent_valence_s42_baseline_smoke_2c122869/figures/learning_curves.png)
 
-![LSTM 精简并正则化训练验证曲线](../../runs/deap-lstm-pilot/20261127-232551_lstm_subject-dependent_valence_s42_regularized_smoke_68d6bd35/figures/learning_curves.png)
+![LSTM 精简并正则化训练验证曲线](../figs/EXP-001/smoke-and-pilot/deap-lstm-pilot/20261127-232551_lstm_subject-dependent_valence_s42_regularized_smoke_68d6bd35/figures/learning_curves.png)
 
 ### LSTM 优化及 Raw EEG 与人工特征对照
 

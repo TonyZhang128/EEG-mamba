@@ -21,4 +21,8 @@ EXP-014 的 EEGMamba 与参照在硬决策与 Brier 损失上时常方向不同�
 
 跨被试 Valence 的原始 Brier 差（EEGMamba 减 CDCN）为 −0.134，双轴留出校准后为 −0.001，95% 区间 [−0.007,+0.006]。这一差异大部分与概率尺度有关。被试内 Valence 的原始 Brier 优势同样消失，Macro-F1 仍低于参照约 0.092。校准在概率损失与固定 .5 阈值的 F1 上可能方向相反；这些都是使用额外独立校准标签后的结果。
 
+![四组任务和协议在双轴留出校准前后的 Brier 配对差值](../figs/EXP-015/brier-calibration.png)
+
+横轴为 EEGMamba 减同组参照的 Brier 分数，负差值表示 EEGMamba 的概率误差较低。点为被试与种子等权的配对差值，横线为 95% 区间。校准前后均比较两模型各自对应的概率。 [summary.csv](../../runs/exp-015/20261203-012010_eegmamba-probability_4aa660fb/summary.csv)
+
 [参数、预测与结果](../../runs/exp-015/20261203-012010_eegmamba-probability_4aa660fb/)

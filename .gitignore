@@ -18,6 +18,7 @@ runs/*
 *.edf
 *.bdf
 *.png
+!/docs/figs/**/*.png
 .source-state.json
 .sync/
 .scheduler/

@@ -44,7 +44,7 @@ EXP-001 · BP-001 v2.0 · Raw EEG · 固定配置 Baseline · Seed 42–46。每
 
 #### 训练与验证曲线
 
-![Seed 42 训练与验证 Loss、Accuracy 折线图](../figures/runs/20261128-185514_acrnn_subject-independent_arousal_s42_baseline_formal_24bf74f0/learning_curves.png)
+![Seed 42 训练与验证 Loss、Accuracy 折线图](../../../figs/EXP-001/formal/runs/20261128-185514_acrnn_subject-independent_arousal_s42_baseline_formal_24bf74f0/learning_curves.png)
 
 第 1 至第 30 个 epoch，训练 Loss 为 **0.6768 → 0.4582**，验证 Loss 为 **0.6804 → 0.7609**。训练 Accuracy 为 0.5714 → 0.7834，验证 Accuracy 为 0.6083 → 0.5744。
 
@@ -54,15 +54,15 @@ EXP-001 · BP-001 v2.0 · Raw EEG · 固定配置 Baseline · Seed 42–46。每
 
 | 原始试次计数 | 按真实类别归一化 |
 | --- | --- |
-| ![Seed 42 混淆矩阵计数](../figures/runs/20261128-185514_acrnn_subject-independent_arousal_s42_baseline_formal_24bf74f0/confusion_counts.png) | ![Seed 42 混淆矩阵行归一化](../figures/runs/20261128-185514_acrnn_subject-independent_arousal_s42_baseline_formal_24bf74f0/confusion_normalized.png) |
+| ![Seed 42 混淆矩阵计数](../../../figs/EXP-001/formal/runs/20261128-185514_acrnn_subject-independent_arousal_s42_baseline_formal_24bf74f0/confusion_counts.png) | ![Seed 42 混淆矩阵行归一化](../../../figs/EXP-001/formal/runs/20261128-185514_acrnn_subject-independent_arousal_s42_baseline_formal_24bf74f0/confusion_normalized.png) |
 
 真实 Low 中有 10/111 个试次判对（9.0%），真实 High 中有 117/129 个试次判对（90.7%）。矩阵行是真实类别，列是预测类别。右图每行按真实类别的试次数归一化。
 
 #### 逐被试测试柱状图
 
-![Seed 42 各被试试次级 Accuracy 柱状图](../figures/runs/20261128-185514_acrnn_subject-independent_arousal_s42_baseline_formal_24bf74f0/subjects_accuracy.png)
+![Seed 42 各被试试次级 Accuracy 柱状图](../../../figs/EXP-001/formal/runs/20261128-185514_acrnn_subject-independent_arousal_s42_baseline_formal_24bf74f0/subjects_accuracy.png)
 
-![Seed 42 各被试试次级 Macro-F1 柱状图](../figures/runs/20261128-185514_acrnn_subject-independent_arousal_s42_baseline_formal_24bf74f0/subjects_macro_f1.png)
+![Seed 42 各被试试次级 Macro-F1 柱状图](../../../figs/EXP-001/formal/runs/20261128-185514_acrnn_subject-independent_arousal_s42_baseline_formal_24bf74f0/subjects_macro_f1.png)
 
 <details>
 <summary>运行信息、划分与原始数据</summary>
@@ -102,7 +102,7 @@ python -m src.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn
 
 #### 训练与验证曲线
 
-![Seed 43 训练与验证 Loss、Accuracy 折线图](../figures/runs/20261128-190359_acrnn_subject-independent_arousal_s43_baseline_formal_b87b6671/learning_curves.png)
+![Seed 43 训练与验证 Loss、Accuracy 折线图](../../../figs/EXP-001/formal/runs/20261128-190359_acrnn_subject-independent_arousal_s43_baseline_formal_b87b6671/learning_curves.png)
 
 第 1 至第 30 个 epoch，训练 Loss 为 **0.6850 → 0.4571**，验证 Loss 为 **0.6888 → 0.8190**。训练 Accuracy 为 0.5429 → 0.7791，验证 Accuracy 为 0.5973 → 0.5565。
 
@@ -112,15 +112,15 @@ python -m src.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn
 
 | 原始试次计数 | 按真实类别归一化 |
 | --- | --- |
-| ![Seed 43 混淆矩阵计数](../figures/runs/20261128-190359_acrnn_subject-independent_arousal_s43_baseline_formal_b87b6671/confusion_counts.png) | ![Seed 43 混淆矩阵行归一化](../figures/runs/20261128-190359_acrnn_subject-independent_arousal_s43_baseline_formal_b87b6671/confusion_normalized.png) |
+| ![Seed 43 混淆矩阵计数](../../../figs/EXP-001/formal/runs/20261128-190359_acrnn_subject-independent_arousal_s43_baseline_formal_b87b6671/confusion_counts.png) | ![Seed 43 混淆矩阵行归一化](../../../figs/EXP-001/formal/runs/20261128-190359_acrnn_subject-independent_arousal_s43_baseline_formal_b87b6671/confusion_normalized.png) |
 
 真实 Low 中有 13/90 个试次判对（14.4%），真实 High 中有 126/150 个试次判对（84.0%）。矩阵行是真实类别，列是预测类别。右图每行按真实类别的试次数归一化。
 
 #### 逐被试测试柱状图
 
-![Seed 43 各被试试次级 Accuracy 柱状图](../figures/runs/20261128-190359_acrnn_subject-independent_arousal_s43_baseline_formal_b87b6671/subjects_accuracy.png)
+![Seed 43 各被试试次级 Accuracy 柱状图](../../../figs/EXP-001/formal/runs/20261128-190359_acrnn_subject-independent_arousal_s43_baseline_formal_b87b6671/subjects_accuracy.png)
 
-![Seed 43 各被试试次级 Macro-F1 柱状图](../figures/runs/20261128-190359_acrnn_subject-independent_arousal_s43_baseline_formal_b87b6671/subjects_macro_f1.png)
+![Seed 43 各被试试次级 Macro-F1 柱状图](../../../figs/EXP-001/formal/runs/20261128-190359_acrnn_subject-independent_arousal_s43_baseline_formal_b87b6671/subjects_macro_f1.png)
 
 <details>
 <summary>运行信息、划分与原始数据</summary>
@@ -160,7 +160,7 @@ python -m src.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn
 
 #### 训练与验证曲线
 
-![Seed 44 训练与验证 Loss、Accuracy 折线图](../figures/runs/20261128-191308_acrnn_subject-independent_arousal_s44_baseline_formal_1420e302/learning_curves.png)
+![Seed 44 训练与验证 Loss、Accuracy 折线图](../../../figs/EXP-001/formal/runs/20261128-191308_acrnn_subject-independent_arousal_s44_baseline_formal_1420e302/learning_curves.png)
 
 第 1 至第 30 个 epoch，训练 Loss 为 **0.6684 → 0.4787**，验证 Loss 为 **0.7473 → 1.0064**。训练 Accuracy 为 0.6065 → 0.7761，验证 Accuracy 为 0.4667 → 0.4433。
 
@@ -170,15 +170,15 @@ python -m src.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn
 
 | 原始试次计数 | 按真实类别归一化 |
 | --- | --- |
-| ![Seed 44 混淆矩阵计数](../figures/runs/20261128-191308_acrnn_subject-independent_arousal_s44_baseline_formal_1420e302/confusion_counts.png) | ![Seed 44 混淆矩阵行归一化](../figures/runs/20261128-191308_acrnn_subject-independent_arousal_s44_baseline_formal_1420e302/confusion_normalized.png) |
+| ![Seed 44 混淆矩阵计数](../../../figs/EXP-001/formal/runs/20261128-191308_acrnn_subject-independent_arousal_s44_baseline_formal_1420e302/confusion_counts.png) | ![Seed 44 混淆矩阵行归一化](../../../figs/EXP-001/formal/runs/20261128-191308_acrnn_subject-independent_arousal_s44_baseline_formal_1420e302/confusion_normalized.png) |
 
 真实 Low 中有 0/100 个试次判对（0.0%），真实 High 中有 140/140 个试次判对（100.0%）。矩阵行是真实类别，列是预测类别。右图每行按真实类别的试次数归一化。
 
 #### 逐被试测试柱状图
 
-![Seed 44 各被试试次级 Accuracy 柱状图](../figures/runs/20261128-191308_acrnn_subject-independent_arousal_s44_baseline_formal_1420e302/subjects_accuracy.png)
+![Seed 44 各被试试次级 Accuracy 柱状图](../../../figs/EXP-001/formal/runs/20261128-191308_acrnn_subject-independent_arousal_s44_baseline_formal_1420e302/subjects_accuracy.png)
 
-![Seed 44 各被试试次级 Macro-F1 柱状图](../figures/runs/20261128-191308_acrnn_subject-independent_arousal_s44_baseline_formal_1420e302/subjects_macro_f1.png)
+![Seed 44 各被试试次级 Macro-F1 柱状图](../../../figs/EXP-001/formal/runs/20261128-191308_acrnn_subject-independent_arousal_s44_baseline_formal_1420e302/subjects_macro_f1.png)
 
 <details>
 <summary>运行信息、划分与原始数据</summary>
@@ -218,7 +218,7 @@ python -m src.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn
 
 #### 训练与验证曲线
 
-![Seed 45 训练与验证 Loss、Accuracy 折线图](../figures/runs/20261128-192228_acrnn_subject-independent_arousal_s45_baseline_formal_3b0021f2/learning_curves.png)
+![Seed 45 训练与验证 Loss、Accuracy 折线图](../../../figs/EXP-001/formal/runs/20261128-192228_acrnn_subject-independent_arousal_s45_baseline_formal_3b0021f2/learning_curves.png)
 
 第 1 至第 30 个 epoch，训练 Loss 为 **0.6730 → 0.4591**，验证 Loss 为 **0.6697 → 0.8302**。训练 Accuracy 为 0.5709 → 0.7798，验证 Accuracy 为 0.6125 → 0.5508。
 
@@ -228,15 +228,15 @@ python -m src.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn
 
 | 原始试次计数 | 按真实类别归一化 |
 | --- | --- |
-| ![Seed 45 混淆矩阵计数](../figures/runs/20261128-192228_acrnn_subject-independent_arousal_s45_baseline_formal_3b0021f2/confusion_counts.png) | ![Seed 45 混淆矩阵行归一化](../figures/runs/20261128-192228_acrnn_subject-independent_arousal_s45_baseline_formal_3b0021f2/confusion_normalized.png) |
+| ![Seed 45 混淆矩阵计数](../../../figs/EXP-001/formal/runs/20261128-192228_acrnn_subject-independent_arousal_s45_baseline_formal_3b0021f2/confusion_counts.png) | ![Seed 45 混淆矩阵行归一化](../../../figs/EXP-001/formal/runs/20261128-192228_acrnn_subject-independent_arousal_s45_baseline_formal_3b0021f2/confusion_normalized.png) |
 
 真实 Low 中有 18/107 个试次判对（16.8%），真实 High 中有 110/133 个试次判对（82.7%）。矩阵行是真实类别，列是预测类别。右图每行按真实类别的试次数归一化。
 
 #### 逐被试测试柱状图
 
-![Seed 45 各被试试次级 Accuracy 柱状图](../figures/runs/20261128-192228_acrnn_subject-independent_arousal_s45_baseline_formal_3b0021f2/subjects_accuracy.png)
+![Seed 45 各被试试次级 Accuracy 柱状图](../../../figs/EXP-001/formal/runs/20261128-192228_acrnn_subject-independent_arousal_s45_baseline_formal_3b0021f2/subjects_accuracy.png)
 
-![Seed 45 各被试试次级 Macro-F1 柱状图](../figures/runs/20261128-192228_acrnn_subject-independent_arousal_s45_baseline_formal_3b0021f2/subjects_macro_f1.png)
+![Seed 45 各被试试次级 Macro-F1 柱状图](../../../figs/EXP-001/formal/runs/20261128-192228_acrnn_subject-independent_arousal_s45_baseline_formal_3b0021f2/subjects_macro_f1.png)
 
 <details>
 <summary>运行信息、划分与原始数据</summary>
@@ -276,7 +276,7 @@ python -m src.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn
 
 #### 训练与验证曲线
 
-![Seed 46 训练与验证 Loss、Accuracy 折线图](../figures/runs/20261128-193153_acrnn_subject-independent_arousal_s46_baseline_formal_95f9fc2a/learning_curves.png)
+![Seed 46 训练与验证 Loss、Accuracy 折线图](../../../figs/EXP-001/formal/runs/20261128-193153_acrnn_subject-independent_arousal_s46_baseline_formal_95f9fc2a/learning_curves.png)
 
 第 1 至第 30 个 epoch，训练 Loss 为 **0.6752 → 0.4579**，验证 Loss 为 **0.6752 → 0.7851**。训练 Accuracy 为 0.5705 → 0.7853，验证 Accuracy 为 0.5999 → 0.5481。
 
@@ -286,15 +286,15 @@ python -m src.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn
 
 | 原始试次计数 | 按真实类别归一化 |
 | --- | --- |
-| ![Seed 46 混淆矩阵计数](../figures/runs/20261128-193153_acrnn_subject-independent_arousal_s46_baseline_formal_95f9fc2a/confusion_counts.png) | ![Seed 46 混淆矩阵行归一化](../figures/runs/20261128-193153_acrnn_subject-independent_arousal_s46_baseline_formal_95f9fc2a/confusion_normalized.png) |
+| ![Seed 46 混淆矩阵计数](../../../figs/EXP-001/formal/runs/20261128-193153_acrnn_subject-independent_arousal_s46_baseline_formal_95f9fc2a/confusion_counts.png) | ![Seed 46 混淆矩阵行归一化](../../../figs/EXP-001/formal/runs/20261128-193153_acrnn_subject-independent_arousal_s46_baseline_formal_95f9fc2a/confusion_normalized.png) |
 
 真实 Low 中有 6/106 个试次判对（5.7%），真实 High 中有 122/134 个试次判对（91.0%）。矩阵行是真实类别，列是预测类别。右图每行按真实类别的试次数归一化。
 
 #### 逐被试测试柱状图
 
-![Seed 46 各被试试次级 Accuracy 柱状图](../figures/runs/20261128-193153_acrnn_subject-independent_arousal_s46_baseline_formal_95f9fc2a/subjects_accuracy.png)
+![Seed 46 各被试试次级 Accuracy 柱状图](../../../figs/EXP-001/formal/runs/20261128-193153_acrnn_subject-independent_arousal_s46_baseline_formal_95f9fc2a/subjects_accuracy.png)
 
-![Seed 46 各被试试次级 Macro-F1 柱状图](../figures/runs/20261128-193153_acrnn_subject-independent_arousal_s46_baseline_formal_95f9fc2a/subjects_macro_f1.png)
+![Seed 46 各被试试次级 Macro-F1 柱状图](../../../figs/EXP-001/formal/runs/20261128-193153_acrnn_subject-independent_arousal_s46_baseline_formal_95f9fc2a/subjects_macro_f1.png)
 
 <details>
 <summary>运行信息、划分与原始数据</summary>

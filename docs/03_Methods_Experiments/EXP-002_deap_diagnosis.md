@@ -107,6 +107,10 @@ uv run --locked python -m tools.deap_checkpoint_audit
 
 相对逐被试试次 Macro-F1，仅池化试次计数使 36 个模型 × 任务 × 协议组合增加 3.3–18.7 个百分点。只换评分单元至窗口时变化为 −0.6 至 +5.2 个百分点。同时换两项时，四组内分别反转 6、14、5、11 对配置顺序，每组共 36 对。被试内 Arousal 的首位配置从 DGCNN + DE-LDS 换为 EEGNet。这些是回顾性排名，不代表首位配置之间有统计显著差异。[Run 复算结果与清单](../../runs/exp-002/20261202-180838_aggregation-audit_72dd1028/)
 
+![四组任务与协议在三种评分口径下的模型排序反转数](../figs/EXP-002/scoring-rank-reversals.png)
+
+每格表示相对被试等权试次 Macro-F1 反转的模型配对数。每组 9 个配置，共 36 对。图中数字来自 [rank_reversals.csv](../../runs/exp-002/20261202-180838_aggregation-audit_72dd1028/rank_reversals.csv)。
+
 ~~~bash
 uv run --locked python -m tools.deap_aggregation_audit
 ~~~

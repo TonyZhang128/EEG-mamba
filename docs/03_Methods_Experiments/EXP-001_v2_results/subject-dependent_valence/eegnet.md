@@ -44,7 +44,7 @@ EXP-001 · BP-001 v2.0 · Raw EEG · 固定配置 Baseline · Seed 42–46。每
 
 #### 训练与验证曲线
 
-![Seed 42 训练与验证 Loss、Accuracy 折线图](../figures/runs/20261128-155030_eegnet_subject-dependent_valence_s42_baseline_formal_36d5995a/learning_curves.png)
+![Seed 42 训练与验证 Loss、Accuracy 折线图](../../../figs/EXP-001/formal/runs/20261128-155030_eegnet_subject-dependent_valence_s42_baseline_formal_36d5995a/learning_curves.png)
 
 第 1 至第 30 个 epoch，训练 Loss 为 **0.6693 → 0.1258**，验证 Loss 为 **0.6875 → 1.1142**。训练 Accuracy 为 0.5974 → 0.9576，验证 Accuracy 为 0.5610 → 0.5666。
 
@@ -54,15 +54,15 @@ EXP-001 · BP-001 v2.0 · Raw EEG · 固定配置 Baseline · Seed 42–46。每
 
 | 原始试次计数 | 按真实类别归一化 |
 | --- | --- |
-| ![Seed 42 混淆矩阵计数](../figures/runs/20261128-155030_eegnet_subject-dependent_valence_s42_baseline_formal_36d5995a/confusion_counts.png) | ![Seed 42 混淆矩阵行归一化](../figures/runs/20261128-155030_eegnet_subject-dependent_valence_s42_baseline_formal_36d5995a/confusion_normalized.png) |
+| ![Seed 42 混淆矩阵计数](../../../figs/EXP-001/formal/runs/20261128-155030_eegnet_subject-dependent_valence_s42_baseline_formal_36d5995a/confusion_counts.png) | ![Seed 42 混淆矩阵行归一化](../../../figs/EXP-001/formal/runs/20261128-155030_eegnet_subject-dependent_valence_s42_baseline_formal_36d5995a/confusion_normalized.png) |
 
 真实 Low 中有 48/116 个试次判对（41.4%），真实 High 中有 92/140 个试次判对（65.7%）。矩阵行是真实类别，列是预测类别。右图每行按真实类别的试次数归一化。
 
 #### 逐被试测试柱状图
 
-![Seed 42 各被试试次级 Accuracy 柱状图](../figures/runs/20261128-155030_eegnet_subject-dependent_valence_s42_baseline_formal_36d5995a/subjects_accuracy.png)
+![Seed 42 各被试试次级 Accuracy 柱状图](../../../figs/EXP-001/formal/runs/20261128-155030_eegnet_subject-dependent_valence_s42_baseline_formal_36d5995a/subjects_accuracy.png)
 
-![Seed 42 各被试试次级 Macro-F1 柱状图](../figures/runs/20261128-155030_eegnet_subject-dependent_valence_s42_baseline_formal_36d5995a/subjects_macro_f1.png)
+![Seed 42 各被试试次级 Macro-F1 柱状图](../../../figs/EXP-001/formal/runs/20261128-155030_eegnet_subject-dependent_valence_s42_baseline_formal_36d5995a/subjects_macro_f1.png)
 
 <details>
 <summary>运行信息、划分与原始数据</summary>
@@ -96,7 +96,7 @@ python -m src.training.deap_run --device cuda --experiment eegnet lstm --protoco
 
 #### 训练与验证曲线
 
-![Seed 43 训练与验证 Loss、Accuracy 折线图](../figures/runs/20261128-163733_eegnet_subject-dependent_valence_s43_baseline_formal_a2ff0a32/learning_curves.png)
+![Seed 43 训练与验证 Loss、Accuracy 折线图](../../../figs/EXP-001/formal/runs/20261128-163733_eegnet_subject-dependent_valence_s43_baseline_formal_a2ff0a32/learning_curves.png)
 
 第 1 至第 30 个 epoch，训练 Loss 为 **0.6593 → 0.1269**，验证 Loss 为 **0.6872 → 1.0872**。训练 Accuracy 为 0.6215 → 0.9570，验证 Accuracy 为 0.5775 → 0.5837。
 
@@ -106,15 +106,15 @@ python -m src.training.deap_run --device cuda --experiment eegnet lstm --protoco
 
 | 原始试次计数 | 按真实类别归一化 |
 | --- | --- |
-| ![Seed 43 混淆矩阵计数](../figures/runs/20261128-163733_eegnet_subject-dependent_valence_s43_baseline_formal_a2ff0a32/confusion_counts.png) | ![Seed 43 混淆矩阵行归一化](../figures/runs/20261128-163733_eegnet_subject-dependent_valence_s43_baseline_formal_a2ff0a32/confusion_normalized.png) |
+| ![Seed 43 混淆矩阵计数](../../../figs/EXP-001/formal/runs/20261128-163733_eegnet_subject-dependent_valence_s43_baseline_formal_a2ff0a32/confusion_counts.png) | ![Seed 43 混淆矩阵行归一化](../../../figs/EXP-001/formal/runs/20261128-163733_eegnet_subject-dependent_valence_s43_baseline_formal_a2ff0a32/confusion_normalized.png) |
 
 真实 Low 中有 56/113 个试次判对（49.6%），真实 High 中有 82/143 个试次判对（57.3%）。矩阵行是真实类别，列是预测类别。右图每行按真实类别的试次数归一化。
 
 #### 逐被试测试柱状图
 
-![Seed 43 各被试试次级 Accuracy 柱状图](../figures/runs/20261128-163733_eegnet_subject-dependent_valence_s43_baseline_formal_a2ff0a32/subjects_accuracy.png)
+![Seed 43 各被试试次级 Accuracy 柱状图](../../../figs/EXP-001/formal/runs/20261128-163733_eegnet_subject-dependent_valence_s43_baseline_formal_a2ff0a32/subjects_accuracy.png)
 
-![Seed 43 各被试试次级 Macro-F1 柱状图](../figures/runs/20261128-163733_eegnet_subject-dependent_valence_s43_baseline_formal_a2ff0a32/subjects_macro_f1.png)
+![Seed 43 各被试试次级 Macro-F1 柱状图](../../../figs/EXP-001/formal/runs/20261128-163733_eegnet_subject-dependent_valence_s43_baseline_formal_a2ff0a32/subjects_macro_f1.png)
 
 <details>
 <summary>运行信息、划分与原始数据</summary>
@@ -148,7 +148,7 @@ python -m src.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn
 
 #### 训练与验证曲线
 
-![Seed 44 训练与验证 Loss、Accuracy 折线图](../figures/runs/20261128-164634_eegnet_subject-dependent_valence_s44_baseline_formal_49660e91/learning_curves.png)
+![Seed 44 训练与验证 Loss、Accuracy 折线图](../../../figs/EXP-001/formal/runs/20261128-164634_eegnet_subject-dependent_valence_s44_baseline_formal_49660e91/learning_curves.png)
 
 第 1 至第 30 个 epoch，训练 Loss 为 **0.6653 → 0.1311**，验证 Loss 为 **0.6875 → 1.1936**。训练 Accuracy 为 0.6007 → 0.9554，验证 Accuracy 为 0.5661 → 0.5743。
 
@@ -158,15 +158,15 @@ python -m src.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn
 
 | 原始试次计数 | 按真实类别归一化 |
 | --- | --- |
-| ![Seed 44 混淆矩阵计数](../figures/runs/20261128-164634_eegnet_subject-dependent_valence_s44_baseline_formal_49660e91/confusion_counts.png) | ![Seed 44 混淆矩阵行归一化](../figures/runs/20261128-164634_eegnet_subject-dependent_valence_s44_baseline_formal_49660e91/confusion_normalized.png) |
+| ![Seed 44 混淆矩阵计数](../../../figs/EXP-001/formal/runs/20261128-164634_eegnet_subject-dependent_valence_s44_baseline_formal_49660e91/confusion_counts.png) | ![Seed 44 混淆矩阵行归一化](../../../figs/EXP-001/formal/runs/20261128-164634_eegnet_subject-dependent_valence_s44_baseline_formal_49660e91/confusion_normalized.png) |
 
 真实 Low 中有 52/111 个试次判对（46.8%），真实 High 中有 108/145 个试次判对（74.5%）。矩阵行是真实类别，列是预测类别。右图每行按真实类别的试次数归一化。
 
 #### 逐被试测试柱状图
 
-![Seed 44 各被试试次级 Accuracy 柱状图](../figures/runs/20261128-164634_eegnet_subject-dependent_valence_s44_baseline_formal_49660e91/subjects_accuracy.png)
+![Seed 44 各被试试次级 Accuracy 柱状图](../../../figs/EXP-001/formal/runs/20261128-164634_eegnet_subject-dependent_valence_s44_baseline_formal_49660e91/subjects_accuracy.png)
 
-![Seed 44 各被试试次级 Macro-F1 柱状图](../figures/runs/20261128-164634_eegnet_subject-dependent_valence_s44_baseline_formal_49660e91/subjects_macro_f1.png)
+![Seed 44 各被试试次级 Macro-F1 柱状图](../../../figs/EXP-001/formal/runs/20261128-164634_eegnet_subject-dependent_valence_s44_baseline_formal_49660e91/subjects_macro_f1.png)
 
 <details>
 <summary>运行信息、划分与原始数据</summary>
@@ -200,7 +200,7 @@ python -m src.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn
 
 #### 训练与验证曲线
 
-![Seed 45 训练与验证 Loss、Accuracy 折线图](../figures/runs/20261128-165533_eegnet_subject-dependent_valence_s45_baseline_formal_e4f11f9b/learning_curves.png)
+![Seed 45 训练与验证 Loss、Accuracy 折线图](../../../figs/EXP-001/formal/runs/20261128-165533_eegnet_subject-dependent_valence_s45_baseline_formal_e4f11f9b/learning_curves.png)
 
 第 1 至第 30 个 epoch，训练 Loss 为 **0.6575 → 0.1185**，验证 Loss 为 **0.6876 → 1.2067**。训练 Accuracy 为 0.6150 → 0.9610，验证 Accuracy 为 0.5617 → 0.5711。
 
@@ -210,15 +210,15 @@ python -m src.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn
 
 | 原始试次计数 | 按真实类别归一化 |
 | --- | --- |
-| ![Seed 45 混淆矩阵计数](../figures/runs/20261128-165533_eegnet_subject-dependent_valence_s45_baseline_formal_e4f11f9b/confusion_counts.png) | ![Seed 45 混淆矩阵行归一化](../figures/runs/20261128-165533_eegnet_subject-dependent_valence_s45_baseline_formal_e4f11f9b/confusion_normalized.png) |
+| ![Seed 45 混淆矩阵计数](../../../figs/EXP-001/formal/runs/20261128-165533_eegnet_subject-dependent_valence_s45_baseline_formal_e4f11f9b/confusion_counts.png) | ![Seed 45 混淆矩阵行归一化](../../../figs/EXP-001/formal/runs/20261128-165533_eegnet_subject-dependent_valence_s45_baseline_formal_e4f11f9b/confusion_normalized.png) |
 
 真实 Low 中有 56/112 个试次判对（50.0%），真实 High 中有 86/144 个试次判对（59.7%）。矩阵行是真实类别，列是预测类别。右图每行按真实类别的试次数归一化。
 
 #### 逐被试测试柱状图
 
-![Seed 45 各被试试次级 Accuracy 柱状图](../figures/runs/20261128-165533_eegnet_subject-dependent_valence_s45_baseline_formal_e4f11f9b/subjects_accuracy.png)
+![Seed 45 各被试试次级 Accuracy 柱状图](../../../figs/EXP-001/formal/runs/20261128-165533_eegnet_subject-dependent_valence_s45_baseline_formal_e4f11f9b/subjects_accuracy.png)
 
-![Seed 45 各被试试次级 Macro-F1 柱状图](../figures/runs/20261128-165533_eegnet_subject-dependent_valence_s45_baseline_formal_e4f11f9b/subjects_macro_f1.png)
+![Seed 45 各被试试次级 Macro-F1 柱状图](../../../figs/EXP-001/formal/runs/20261128-165533_eegnet_subject-dependent_valence_s45_baseline_formal_e4f11f9b/subjects_macro_f1.png)
 
 <details>
 <summary>运行信息、划分与原始数据</summary>
@@ -252,7 +252,7 @@ python -m src.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn
 
 #### 训练与验证曲线
 
-![Seed 46 训练与验证 Loss、Accuracy 折线图](../figures/runs/20261128-170429_eegnet_subject-dependent_valence_s46_baseline_formal_27ba8808/learning_curves.png)
+![Seed 46 训练与验证 Loss、Accuracy 折线图](../../../figs/EXP-001/formal/runs/20261128-170429_eegnet_subject-dependent_valence_s46_baseline_formal_27ba8808/learning_curves.png)
 
 第 1 至第 30 个 epoch，训练 Loss 为 **0.6650 → 0.1178**，验证 Loss 为 **0.6870 → 1.3379**。训练 Accuracy 为 0.6070 → 0.9613，验证 Accuracy 为 0.5834 → 0.5430。
 
@@ -262,15 +262,15 @@ python -m src.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn
 
 | 原始试次计数 | 按真实类别归一化 |
 | --- | --- |
-| ![Seed 46 混淆矩阵计数](../figures/runs/20261128-170429_eegnet_subject-dependent_valence_s46_baseline_formal_27ba8808/confusion_counts.png) | ![Seed 46 混淆矩阵行归一化](../figures/runs/20261128-170429_eegnet_subject-dependent_valence_s46_baseline_formal_27ba8808/confusion_normalized.png) |
+| ![Seed 46 混淆矩阵计数](../../../figs/EXP-001/formal/runs/20261128-170429_eegnet_subject-dependent_valence_s46_baseline_formal_27ba8808/confusion_counts.png) | ![Seed 46 混淆矩阵行归一化](../../../figs/EXP-001/formal/runs/20261128-170429_eegnet_subject-dependent_valence_s46_baseline_formal_27ba8808/confusion_normalized.png) |
 
 真实 Low 中有 49/119 个试次判对（41.2%），真实 High 中有 92/137 个试次判对（67.2%）。矩阵行是真实类别，列是预测类别。右图每行按真实类别的试次数归一化。
 
 #### 逐被试测试柱状图
 
-![Seed 46 各被试试次级 Accuracy 柱状图](../figures/runs/20261128-170429_eegnet_subject-dependent_valence_s46_baseline_formal_27ba8808/subjects_accuracy.png)
+![Seed 46 各被试试次级 Accuracy 柱状图](../../../figs/EXP-001/formal/runs/20261128-170429_eegnet_subject-dependent_valence_s46_baseline_formal_27ba8808/subjects_accuracy.png)
 
-![Seed 46 各被试试次级 Macro-F1 柱状图](../figures/runs/20261128-170429_eegnet_subject-dependent_valence_s46_baseline_formal_27ba8808/subjects_macro_f1.png)
+![Seed 46 各被试试次级 Macro-F1 柱状图](../../../figs/EXP-001/formal/runs/20261128-170429_eegnet_subject-dependent_valence_s46_baseline_formal_27ba8808/subjects_macro_f1.png)
 
 <details>
 <summary>运行信息、划分与原始数据</summary>

@@ -35,7 +35,7 @@
 
 - 2026-12-02：完成 RQ-002 的固定预测评分复算与 FAT 固定训练轨迹选模对照，并将证据整合为 ICML 2027 评估方向匿名稿。论文结论限于 DEAP 与现有 Run。详见 [匿名稿与复现材料](../paper/README.md)。
 
-- 2026-12-02：EXP-003 的 BP-001 v2.1 新模型补齐 5 种子与 Arousal（18 个新增 Run，已回传校验）：EEG Conformer Valence 0.4962 ± 0.0115、Arousal 0.4677 ± 0.0236；FAT + DE-LDS Valence 0.5390 ± 0.0354、Arousal 0.5164 ± 0.0237。FAT 接近 DGCNN + DE-LDS 的 0.5438 / 0.5179，Conformer 两项更低；仍未接近文献 90%。FAT 全量复现：repo6_4 32 被试 200 epoch 窗口 0.7716 ± 0.1716、试次 F1 0.7573 ± 0.2385；Mixup/增强 0.7697 / 0.7469（无提升）；paper10fold s01 200 epoch 0.6970 / 0.6562；pooled 32 被试 × 10 折 × 200 epoch 在 2/10 折后停止（fold 0: 0.6958 / 0.7157，fold 1: 0.6192 / 0.6275）。仍与 90.10% 有明显差距，pooled 为部分结果。[EXP-003](03_Methods_Experiments/EXP-003_deap_gap_analysis.md)
+- 2026-12-02：EXP-003 的 BP-001 v2.1 新模型补齐 5 种子与 Arousal（18 个新增 Run，已回传校验）：EEG Conformer Valence 0.4963 ± 0.0109、Arousal 0.4677 ± 0.0236；FAT + DE-LDS Valence 0.5390 ± 0.0355、Arousal 0.5165 ± 0.0236。FAT 接近 DGCNN + DE-LDS 的 0.5438 / 0.5179，Conformer 两项更低；仍未接近文献 90%。FAT 全量复现：repo6_4 32 被试 200 epoch 窗口 0.7716 ± 0.1716、试次 F1 0.7573 ± 0.2385；Mixup/增强 0.7697 / 0.7469（无提升）；paper10fold s01 200 epoch 0.6970 / 0.6562；pooled 32 被试 × 10 折 × 200 epoch 在 2/10 折后停止（fold 0: 0.6958 / 0.7157，fold 1: 0.6192 / 0.6275）。仍与 90.10% 有明显差距，pooled 为部分结果。[EXP-003](03_Methods_Experiments/EXP-003_deap_gap_analysis.md)
 - 2026-12-02：BP-001 v2.2 接入预训练 EEGMamba。发布 Mamba2 backbone 的纯 PyTorch 移植（不依赖 mamba_ssm），117 个 checkpoint 张量严格载入，chunked SSD 与逐时刻递推最大误差 ≤ 6e-8；参数量 3,277,645。正式基线 20/20 Run 已完成并回传校验（RTX 4090、FP32、2 并行）：被试内 Valence 0.4186 ± 0.0345、Arousal 0.3955 ± 0.0157；跨被试 Valence 0.4923 ± 0.0166、Arousal 0.4052 ± 0.0303（被试平均试次 Macro-F1）。被试内明显欠拟合（每被试约 90 step），低于已有最强 0.5438/0.5179；跨被试 Valence 高于已有 0.4693、Arousal 低于 0.4589，配对 CI 待做。TF32 pilot 仅快约 5.8%，正式 Run 保持 FP32。[M-006](03_Methods_Experiments/M-006_eegmamba/Method.md) · [EXP-004](03_Methods_Experiments/EXP-004_eegmamba_baseline.md)
 - 2026-12-01：EXP-003 启动。FAT 已移植并核对：参数量 114,812 与发布模型一致，state dict 逐键载入后 logits 差 0.0，Kalman RTS 平滑与 `pykalman` 数值一致。发布代码的逐被试 6/4 口径在 8 名被试、Valence 上取得窗口准确率 0.7383 ± 0.1420；每人 10 折的 s01 在 60 epoch 下为 0.6932，十折范围 0.500–0.877，最佳 epoch 为 3–31；全被试合并 8 被试 2 折 40 epoch 为 0.6367 ± 0.0517。三组均未接近 90.10%。BP-001 v2.1 下 EEG Conformer（seed 42、Valence）的 32 人被试 Macro-F1 为 0.5069 ± 0.1650，FAT + DE-LDS 为 0.4774 ± 0.1910，均与现有基线同量级或更低。把 8 被试的 6/4 口径从“合并标准化 + 测试集选模”改为“仅训练集标准化 + 末轮”后，窗口准确率由 0.7383 降至 0.4936、试次 F1 由 0.7417 降至 0.3667；改为“验证集选模”后为窗口 0.5000、试次 F1 0.4542（验证集仅 2 trial）。全量 pooled/32 被试 6/4 仍未完成。[EXP-003](03_Methods_Experiments/EXP-003_deap_gap_analysis.md)
 - 2026-12-01：EXP-002 从 MATLAB 源数据复核 180 个正式 Run，复现 LibEER 官方 SVM 的四组论文均值。被试内浅层基线与 LSTM、DGCNN 的配对结论不同；跨被试已量化汇总口径和预测偏置的影响。[根因诊断与实验记录](03_Methods_Experiments/EXP-002_deap_diagnosis.md)
@@ -52,8 +52,8 @@
 - 评估过拟合的缓解方案（验证集早停/正则），以新协议版本记录，不用测试集调参。
 - 补充 Related Work（Mamba、EEG 情绪识别），核实后录入真实文献。
 - 明确外周生理信号的多模态扩展协议，并决定是否需要经典特征基线。
-- 完成 EXP-003 的全被试合并划分、去泄漏协议阶梯和 BP-001 v2.1 下 EEG Conformer/FAT 的 5 种子运行；当前只有部分试点与 60 epoch 结果。
-- EXP-004 正式基线已完成；补做与 EXP-001 共同种子的配对 bootstrap，并另立实验测试更充分的微调配方（分模块学习率、调度、label smoothing、50 epoch）。
+- EXP-003 的全被试合并运行仅完成 2/10 折，去泄漏协议阶梯仍待扩展到完整样本。
+- EXP-004 的共同种子配对复算见 [EXP-014](03_Methods_Experiments/EXP-014_eegmamba_paired.md)。更充分的微调配方仍待独立实验检验。
 - 核实 FAT 论文的 DEAP 10 折与“全被试数据”表述，必要时联系作者或寻找未发布的预处理脚本；在此之前不把 90.10% 当作可复现基准。
 
 ## Milestones

@@ -44,7 +44,7 @@ EXP-001 · BP-001 v2.0 · Raw EEG · 固定配置 Baseline · Seed 42–46。每
 
 #### 训练与验证曲线
 
-![Seed 42 训练与验证 Loss、Accuracy 折线图](../figures/runs/20261128-155555_lstm_subject-independent_valence_s42_baseline_formal_44bf8446/learning_curves.png)
+![Seed 42 训练与验证 Loss、Accuracy 折线图](../../../figs/EXP-001/formal/runs/20261128-155555_lstm_subject-independent_valence_s42_baseline_formal_44bf8446/learning_curves.png)
 
 第 1 至第 30 个 epoch，训练 Loss 为 **0.6115 → 0.0585**，验证 Loss 为 **0.8310 → 2.5411**。训练 Accuracy 为 0.6543 → 0.9786，验证 Accuracy 为 0.5170 → 0.5279。
 
@@ -54,15 +54,15 @@ EXP-001 · BP-001 v2.0 · Raw EEG · 固定配置 Baseline · Seed 42–46。每
 
 | 原始试次计数 | 按真实类别归一化 |
 | --- | --- |
-| ![Seed 42 混淆矩阵计数](../figures/runs/20261128-155555_lstm_subject-independent_valence_s42_baseline_formal_44bf8446/confusion_counts.png) | ![Seed 42 混淆矩阵行归一化](../figures/runs/20261128-155555_lstm_subject-independent_valence_s42_baseline_formal_44bf8446/confusion_normalized.png) |
+| ![Seed 42 混淆矩阵计数](../../../figs/EXP-001/formal/runs/20261128-155555_lstm_subject-independent_valence_s42_baseline_formal_44bf8446/confusion_counts.png) | ![Seed 42 混淆矩阵行归一化](../../../figs/EXP-001/formal/runs/20261128-155555_lstm_subject-independent_valence_s42_baseline_formal_44bf8446/confusion_normalized.png) |
 
 真实 Low 中有 41/94 个试次判对（43.6%），真实 High 中有 45/146 个试次判对（30.8%）。矩阵行是真实类别，列是预测类别。右图每行按真实类别的试次数归一化。
 
 #### 逐被试测试柱状图
 
-![Seed 42 各被试试次级 Accuracy 柱状图](../figures/runs/20261128-155555_lstm_subject-independent_valence_s42_baseline_formal_44bf8446/subjects_accuracy.png)
+![Seed 42 各被试试次级 Accuracy 柱状图](../../../figs/EXP-001/formal/runs/20261128-155555_lstm_subject-independent_valence_s42_baseline_formal_44bf8446/subjects_accuracy.png)
 
-![Seed 42 各被试试次级 Macro-F1 柱状图](../figures/runs/20261128-155555_lstm_subject-independent_valence_s42_baseline_formal_44bf8446/subjects_macro_f1.png)
+![Seed 42 各被试试次级 Macro-F1 柱状图](../../../figs/EXP-001/formal/runs/20261128-155555_lstm_subject-independent_valence_s42_baseline_formal_44bf8446/subjects_macro_f1.png)
 
 <details>
 <summary>运行信息、划分与原始数据</summary>
@@ -102,7 +102,7 @@ python -m src.training.deap_run --device cuda --experiment eegnet lstm --protoco
 
 #### 训练与验证曲线
 
-![Seed 43 训练与验证 Loss、Accuracy 折线图](../figures/runs/20261128-180134_lstm_subject-independent_valence_s43_baseline_formal_7b9ec425/learning_curves.png)
+![Seed 43 训练与验证 Loss、Accuracy 折线图](../../../figs/EXP-001/formal/runs/20261128-180134_lstm_subject-independent_valence_s43_baseline_formal_7b9ec425/learning_curves.png)
 
 第 1 至第 30 个 epoch，训练 Loss 为 **0.5831 → 0.0563**，验证 Loss 为 **0.9484 → 2.6656**。训练 Accuracy 为 0.6818 → 0.9794，验证 Accuracy 为 0.4815 → 0.5208。
 
@@ -112,15 +112,15 @@ python -m src.training.deap_run --device cuda --experiment eegnet lstm --protoco
 
 | 原始试次计数 | 按真实类别归一化 |
 | --- | --- |
-| ![Seed 43 混淆矩阵计数](../figures/runs/20261128-180134_lstm_subject-independent_valence_s43_baseline_formal_7b9ec425/confusion_counts.png) | ![Seed 43 混淆矩阵行归一化](../figures/runs/20261128-180134_lstm_subject-independent_valence_s43_baseline_formal_7b9ec425/confusion_normalized.png) |
+| ![Seed 43 混淆矩阵计数](../../../figs/EXP-001/formal/runs/20261128-180134_lstm_subject-independent_valence_s43_baseline_formal_7b9ec425/confusion_counts.png) | ![Seed 43 混淆矩阵行归一化](../../../figs/EXP-001/formal/runs/20261128-180134_lstm_subject-independent_valence_s43_baseline_formal_7b9ec425/confusion_normalized.png) |
 
 真实 Low 中有 18/105 个试次判对（17.1%），真实 High 中有 101/135 个试次判对（74.8%）。矩阵行是真实类别，列是预测类别。右图每行按真实类别的试次数归一化。
 
 #### 逐被试测试柱状图
 
-![Seed 43 各被试试次级 Accuracy 柱状图](../figures/runs/20261128-180134_lstm_subject-independent_valence_s43_baseline_formal_7b9ec425/subjects_accuracy.png)
+![Seed 43 各被试试次级 Accuracy 柱状图](../../../figs/EXP-001/formal/runs/20261128-180134_lstm_subject-independent_valence_s43_baseline_formal_7b9ec425/subjects_accuracy.png)
 
-![Seed 43 各被试试次级 Macro-F1 柱状图](../figures/runs/20261128-180134_lstm_subject-independent_valence_s43_baseline_formal_7b9ec425/subjects_macro_f1.png)
+![Seed 43 各被试试次级 Macro-F1 柱状图](../../../figs/EXP-001/formal/runs/20261128-180134_lstm_subject-independent_valence_s43_baseline_formal_7b9ec425/subjects_macro_f1.png)
 
 <details>
 <summary>运行信息、划分与原始数据</summary>
@@ -160,7 +160,7 @@ python -m src.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn
 
 #### 训练与验证曲线
 
-![Seed 44 训练与验证 Loss、Accuracy 折线图](../figures/runs/20261128-181021_lstm_subject-independent_valence_s44_baseline_formal_666eb391/learning_curves.png)
+![Seed 44 训练与验证 Loss、Accuracy 折线图](../../../figs/EXP-001/formal/runs/20261128-181021_lstm_subject-independent_valence_s44_baseline_formal_666eb391/learning_curves.png)
 
 第 1 至第 30 个 epoch，训练 Loss 为 **0.5980 → 0.0597**，验证 Loss 为 **0.8829 → 2.8345**。训练 Accuracy 为 0.6688 → 0.9783，验证 Accuracy 为 0.4968 → 0.5339。
 
@@ -170,15 +170,15 @@ python -m src.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn
 
 | 原始试次计数 | 按真实类别归一化 |
 | --- | --- |
-| ![Seed 44 混淆矩阵计数](../figures/runs/20261128-181021_lstm_subject-independent_valence_s44_baseline_formal_666eb391/confusion_counts.png) | ![Seed 44 混淆矩阵行归一化](../figures/runs/20261128-181021_lstm_subject-independent_valence_s44_baseline_formal_666eb391/confusion_normalized.png) |
+| ![Seed 44 混淆矩阵计数](../../../figs/EXP-001/formal/runs/20261128-181021_lstm_subject-independent_valence_s44_baseline_formal_666eb391/confusion_counts.png) | ![Seed 44 混淆矩阵行归一化](../../../figs/EXP-001/formal/runs/20261128-181021_lstm_subject-independent_valence_s44_baseline_formal_666eb391/confusion_normalized.png) |
 
 真实 Low 中有 39/107 个试次判对（36.4%），真实 High 中有 88/133 个试次判对（66.2%）。矩阵行是真实类别，列是预测类别。右图每行按真实类别的试次数归一化。
 
 #### 逐被试测试柱状图
 
-![Seed 44 各被试试次级 Accuracy 柱状图](../figures/runs/20261128-181021_lstm_subject-independent_valence_s44_baseline_formal_666eb391/subjects_accuracy.png)
+![Seed 44 各被试试次级 Accuracy 柱状图](../../../figs/EXP-001/formal/runs/20261128-181021_lstm_subject-independent_valence_s44_baseline_formal_666eb391/subjects_accuracy.png)
 
-![Seed 44 各被试试次级 Macro-F1 柱状图](../figures/runs/20261128-181021_lstm_subject-independent_valence_s44_baseline_formal_666eb391/subjects_macro_f1.png)
+![Seed 44 各被试试次级 Macro-F1 柱状图](../../../figs/EXP-001/formal/runs/20261128-181021_lstm_subject-independent_valence_s44_baseline_formal_666eb391/subjects_macro_f1.png)
 
 <details>
 <summary>运行信息、划分与原始数据</summary>
@@ -218,7 +218,7 @@ python -m src.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn
 
 #### 训练与验证曲线
 
-![Seed 45 训练与验证 Loss、Accuracy 折线图](../figures/runs/20261128-183321_lstm_subject-independent_valence_s45_baseline_formal_41c59561/learning_curves.png)
+![Seed 45 训练与验证 Loss、Accuracy 折线图](../../../figs/EXP-001/formal/runs/20261128-183321_lstm_subject-independent_valence_s45_baseline_formal_41c59561/learning_curves.png)
 
 第 1 至第 30 个 epoch，训练 Loss 为 **0.5939 → 0.0670**，验证 Loss 为 **0.8700 → 2.9136**。训练 Accuracy 为 0.6702 → 0.9752，验证 Accuracy 为 0.4813 → 0.4755。
 
@@ -228,15 +228,15 @@ python -m src.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn
 
 | 原始试次计数 | 按真实类别归一化 |
 | --- | --- |
-| ![Seed 45 混淆矩阵计数](../figures/runs/20261128-183321_lstm_subject-independent_valence_s45_baseline_formal_41c59561/confusion_counts.png) | ![Seed 45 混淆矩阵行归一化](../figures/runs/20261128-183321_lstm_subject-independent_valence_s45_baseline_formal_41c59561/confusion_normalized.png) |
+| ![Seed 45 混淆矩阵计数](../../../figs/EXP-001/formal/runs/20261128-183321_lstm_subject-independent_valence_s45_baseline_formal_41c59561/confusion_counts.png) | ![Seed 45 混淆矩阵行归一化](../../../figs/EXP-001/formal/runs/20261128-183321_lstm_subject-independent_valence_s45_baseline_formal_41c59561/confusion_normalized.png) |
 
 真实 Low 中有 36/101 个试次判对（35.6%），真实 High 中有 75/139 个试次判对（54.0%）。矩阵行是真实类别，列是预测类别。右图每行按真实类别的试次数归一化。
 
 #### 逐被试测试柱状图
 
-![Seed 45 各被试试次级 Accuracy 柱状图](../figures/runs/20261128-183321_lstm_subject-independent_valence_s45_baseline_formal_41c59561/subjects_accuracy.png)
+![Seed 45 各被试试次级 Accuracy 柱状图](../../../figs/EXP-001/formal/runs/20261128-183321_lstm_subject-independent_valence_s45_baseline_formal_41c59561/subjects_accuracy.png)
 
-![Seed 45 各被试试次级 Macro-F1 柱状图](../figures/runs/20261128-183321_lstm_subject-independent_valence_s45_baseline_formal_41c59561/subjects_macro_f1.png)
+![Seed 45 各被试试次级 Macro-F1 柱状图](../../../figs/EXP-001/formal/runs/20261128-183321_lstm_subject-independent_valence_s45_baseline_formal_41c59561/subjects_macro_f1.png)
 
 <details>
 <summary>运行信息、划分与原始数据</summary>
@@ -276,7 +276,7 @@ python -m src.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn
 
 #### 训练与验证曲线
 
-![Seed 46 训练与验证 Loss、Accuracy 折线图](../figures/runs/20261128-184233_lstm_subject-independent_valence_s46_baseline_formal_d255544c/learning_curves.png)
+![Seed 46 训练与验证 Loss、Accuracy 折线图](../../../figs/EXP-001/formal/runs/20261128-184233_lstm_subject-independent_valence_s46_baseline_formal_d255544c/learning_curves.png)
 
 第 1 至第 30 个 epoch，训练 Loss 为 **0.6014 → 0.0652**，验证 Loss 为 **1.0367 → 2.9792**。训练 Accuracy 为 0.6689 → 0.9762，验证 Accuracy 为 0.4699 → 0.4901。
 
@@ -286,15 +286,15 @@ python -m src.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn
 
 | 原始试次计数 | 按真实类别归一化 |
 | --- | --- |
-| ![Seed 46 混淆矩阵计数](../figures/runs/20261128-184233_lstm_subject-independent_valence_s46_baseline_formal_d255544c/confusion_counts.png) | ![Seed 46 混淆矩阵行归一化](../figures/runs/20261128-184233_lstm_subject-independent_valence_s46_baseline_formal_d255544c/confusion_normalized.png) |
+| ![Seed 46 混淆矩阵计数](../../../figs/EXP-001/formal/runs/20261128-184233_lstm_subject-independent_valence_s46_baseline_formal_d255544c/confusion_counts.png) | ![Seed 46 混淆矩阵行归一化](../../../figs/EXP-001/formal/runs/20261128-184233_lstm_subject-independent_valence_s46_baseline_formal_d255544c/confusion_normalized.png) |
 
 真实 Low 中有 32/127 个试次判对（25.2%），真实 High 中有 92/113 个试次判对（81.4%）。矩阵行是真实类别，列是预测类别。右图每行按真实类别的试次数归一化。
 
 #### 逐被试测试柱状图
 
-![Seed 46 各被试试次级 Accuracy 柱状图](../figures/runs/20261128-184233_lstm_subject-independent_valence_s46_baseline_formal_d255544c/subjects_accuracy.png)
+![Seed 46 各被试试次级 Accuracy 柱状图](../../../figs/EXP-001/formal/runs/20261128-184233_lstm_subject-independent_valence_s46_baseline_formal_d255544c/subjects_accuracy.png)
 
-![Seed 46 各被试试次级 Macro-F1 柱状图](../figures/runs/20261128-184233_lstm_subject-independent_valence_s46_baseline_formal_d255544c/subjects_macro_f1.png)
+![Seed 46 各被试试次级 Macro-F1 柱状图](../../../figs/EXP-001/formal/runs/20261128-184233_lstm_subject-independent_valence_s46_baseline_formal_d255544c/subjects_macro_f1.png)
 
 <details>
 <summary>运行信息、划分与原始数据</summary>

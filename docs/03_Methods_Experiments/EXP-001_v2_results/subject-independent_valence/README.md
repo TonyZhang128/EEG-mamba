@@ -32,23 +32,23 @@
 
 每个 epoch 先在同一 Run 内对训练单元取平均，再计算五种子的均值和样本标准差。实线表示均值，阴影表示 ±1 样本标准差。各面板的纵轴按本模型的数值范围缩放。
 
-![跨被试 Valence 九个配置的训练与验证 Loss](../figures/subject-independent_valence_loss.png)
+![跨被试 Valence 九个配置的训练与验证 Loss](../../../figs/EXP-001/formal/subject-independent_valence_loss.png)
 
 ## 试次级混淆矩阵
 
 每个面板对五个 seed 的试次级混淆计数求和，再按真实类别归一化。同一试次可能在多个 seed 中进入测试集。图中计数对应预测记录数，用于描述错误方向。
 
-![跨被试 Valence 九个配置的试次级混淆矩阵](../figures/subject-independent_valence_confusion.png)
+![跨被试 Valence 九个配置的试次级混淆矩阵](../../../figs/EXP-001/formal/subject-independent_valence_confusion.png)
 
 ## 原汇总报告图表
 
 点为各 seed 的被试均值，误差线为 seed 间样本标准差。
 
-![跨被试 Valence Raw EEG 模型对比](../figures/subject-independent_valence_raw_models.png)
+![跨被试 Valence Raw EEG 模型对比](../../../figs/EXP-001/formal/subject-independent_valence_raw_models.png)
 
-![跨被试 Valence 频带特征模型对比](../figures/subject-independent_valence_feature_models.png)
+![跨被试 Valence 频带特征模型对比](../../../figs/EXP-001/formal/subject-independent_valence_feature_models.png)
 
-[Raw EEG 与 DGCNN 特征配置](../figures/subject-independent_valence_input_types.png) · [LSTM 固定配置种子分布](../figures/subject-independent_valence_lstm_ablation.png)
+[Raw EEG 与 DGCNN 特征配置](../../../figs/EXP-001/formal/subject-independent_valence_input_types.png) · [LSTM 固定配置种子分布](../../../figs/EXP-001/formal/subject-independent_valence_lstm_ablation.png)
 
 ## Run 索引
 

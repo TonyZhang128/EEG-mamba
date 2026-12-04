@@ -1,6 +1,6 @@
 # EXP-003 · Run 索引
 
-本目录索引 EXP-003 的实际执行。所有 Run 由 `tools/reproduce_fat` 或 `scripts/deap.sh` 生成，目录位于 `runs/exp-003/` 与 `runs/exp-003-bp/`。每个 Run 保存有效配置、环境、数据指纹、划分、逐 epoch 历史、逐 trial 预测、汇总指标和 `sha256.json`（`deap_run` 生成的 Run 以 `summary.json` 与 `splits.json` 为准）。
+本目录索引 EXP-003 的实际执行。所有 Run 由 `tools/reproduce_fat` 或 `scripts/deap.sh` 生成，诊断 Run 位于 `runs/exp-003/`，正式 Run 的路径见下表。每个 Run 保存有效配置、环境、数据指纹、划分、逐 epoch 历史、逐 trial 预测、汇总指标和 `sha256.json`（`deap_run` 生成的 Run 以 `summary.json` 与 `splits.json` 为准）。
 
 | Run ID | 协议/任务 | 设置 | 状态 | 说明 |
 | --- | --- | --- | --- | --- |
@@ -14,6 +14,17 @@
 | [20261201-184609_fat_de_lds_subject-dependent_valence_s42_baseline_formal_84829be5](../../../runs/exp-003-bp/20261201-184609_fat_de_lds_subject-dependent_valence_s42_baseline_formal_84829be5/) | BP-001 v2.1 被试内 / Valence | FAT + DE-LDS、seed 42 | 完成 | 公平协议；被试 Macro-F1 0.4774 ± 0.1910，池化 0.5069 |
 | [20261201-185653_fat-repro_repo6_4_valence_norm-train_sel-last_s42_fair-last8_6bca3103](../../../runs/exp-003/20261201-185653_fat-repro_repo6_4_valence_norm-train_sel-last_s42_fair-last8_6bca3103/) | repo6_4 / Valence | 8 被试、200 epoch、仅训练集标准化、末轮 | 完成 | 去除测试集选模与合并标准化；窗口 0.4936、试次 F1 0.3667 |
 | [20261201-190204_fat-repro_repo6_4_valence_norm-train_sel-val_s42_fair-val8_c74a38fb](../../../runs/exp-003/20261201-190204_fat-repro_repo6_4_valence_norm-train_sel-val_s42_fair-val8_c74a38fb/) | repo6_4 / Valence | 8 被试、200 epoch、仅训练集标准化、验证集选模 | 完成 | 验证集只有 2 trial；窗口 0.5000、试次 F1 0.4542 |
+
+## BP-001 被试内正式 Run
+
+每个单元格是该 Run 的被试等权试次 Macro-F1，并链接到 `summary.json`。Loss 和混淆矩阵使用同一批 20 个正式 Run。seed 42 Valence 的两个 Run 位于 `runs/exp-003-bp/`，后续 Run 位于 `runs/`。后续 Run 的通用代码版本记录为 BP-001 v2.2，这两个基线沿用 v2.1 的口径。
+
+| 模型与任务 | 42 | 43 | 44 | 45 | 46 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| EEG Conformer · Valence | [0.5069](../../../runs/exp-003-bp/20261201-183205_eegconformer_subject-dependent_valence_s42_baseline_formal_c17922fc/summary.json) | [0.4945](../../../runs/20261202-212508_eegconformer_subject-dependent_valence_s43_baseline_formal_349ce11e/summary.json) | [0.4951](../../../runs/20261202-212509_eegconformer_subject-dependent_valence_s44_baseline_formal_9566553c/summary.json) | [0.4795](../../../runs/20261202-212509_eegconformer_subject-dependent_valence_s45_baseline_formal_ff680bfc/summary.json) | [0.5052](../../../runs/20261202-212509_eegconformer_subject-dependent_valence_s46_baseline_formal_e2db52f0/summary.json) |
+| EEG Conformer · Arousal | [0.4801](../../../runs/20261202-214756_eegconformer_subject-dependent_arousal_s42_baseline_formal_2ec87342/summary.json) | [0.4417](../../../runs/20261202-214756_eegconformer_subject-dependent_arousal_s43_baseline_formal_fb3d3995/summary.json) | [0.4902](../../../runs/20261202-214756_eegconformer_subject-dependent_arousal_s44_baseline_formal_162a5bf1/summary.json) | [0.4839](../../../runs/20261202-214757_eegconformer_subject-dependent_arousal_s45_baseline_formal_1dc32517/summary.json) | [0.4427](../../../runs/20261202-215624_eegconformer_subject-dependent_arousal_s46_baseline_formal_2fce36a3/summary.json) |
+| FAT + DE-LDS · Valence | [0.4774](../../../runs/exp-003-bp/20261201-184609_fat_de_lds_subject-dependent_valence_s42_baseline_formal_84829be5/summary.json) | [0.5560](../../../runs/20261202-213338_fat_de_lds_subject-dependent_valence_s43_baseline_formal_c95d389f/summary.json) | [0.5403](../../../runs/20261202-213345_fat_de_lds_subject-dependent_valence_s44_baseline_formal_6d5600ca/summary.json) | [0.5580](../../../runs/20261202-213345_fat_de_lds_subject-dependent_valence_s45_baseline_formal_b0de6b53/summary.json) | [0.5631](../../../runs/20261202-213347_fat_de_lds_subject-dependent_valence_s46_baseline_formal_94ae24af/summary.json) |
+| FAT + DE-LDS · Arousal | [0.5495](../../../runs/20261202-215634_fat_de_lds_subject-dependent_arousal_s42_baseline_formal_69b17f0c/summary.json) | [0.4857](../../../runs/20261202-215637_fat_de_lds_subject-dependent_arousal_s43_baseline_formal_bd412ee9/summary.json) | [0.5129](../../../runs/20261202-215642_fat_de_lds_subject-dependent_arousal_s44_baseline_formal_d5178327/summary.json) | [0.5074](../../../runs/20261202-220411_fat_de_lds_subject-dependent_arousal_s45_baseline_formal_8bfabe06/summary.json) | [0.5267](../../../runs/20261202-220956_fat_de_lds_subject-dependent_arousal_s46_baseline_formal_37c761c0/summary.json) |
 
 ## 复现命令
 
