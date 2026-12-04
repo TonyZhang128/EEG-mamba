@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from copy import deepcopy
 
 import numpy as np
@@ -97,6 +98,8 @@ def fit_candidate(
     cfg: dict,
     device: torch.device,
     seed: int,
+    *,
+    on_epoch_end: Callable[[dict], None] | None = None,
 ) -> tuple[tuple[float, float], dict, list[dict]]:
     set_seed(seed)
     model.to(device)
@@ -184,6 +187,8 @@ def fit_candidate(
             stale_epochs += 1
         if scheduler is not None:
             scheduler.step(val["macro_f1"])
+        if on_epoch_end is not None:
+            on_epoch_end(history[-1])
         if cfg["early_stopping_patience"] and stale_epochs >= cfg["early_stopping_patience"]:
             break
     return best_score, best, history

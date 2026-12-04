@@ -18,6 +18,23 @@ uv run --locked pytest -q
 
 Braindecode 1.2.0 与仓库现有 Python 3.10、PyTorch 2.13.0 一并锁定。
 
+### ClaudeEEG 分析环境
+
+本地 Skill 位于 `.agents/skills/claude-eeg/`，来源为 [ClaudeEEG 固定提交](https://github.com/Krish-mal15/ClaudeEEG/tree/d87361259a2d02eb138a03031779dbefa2491ecc)。用项目 `.venv` 安装上游 README 列出的 EEG 工具包：
+
+```bash
+uv sync --locked --group claude-eeg
+```
+
+[PhysioNet EEGMMIDB 1.0.0](https://physionet.org/content/eegmmidb/1.0.0/) 的公开数据可用于验证 MNE 预处理、Welch PSD 和 Braindecode EEGNet 训练与推理。将 `S001`–`S003` 的 `R04` 和 `R08` EDF 文件及官方 `SHA256SUMS.txt` 放在 `data/eegmmidb-1.0.0/` 后，从项目根目录运行：
+
+```bash
+uv run --locked --group claude-eeg python -m tools.claude_eeg_smoke \
+  --data-dir data/eegmmidb-1.0.0 --output-root runs
+```
+
+每次运行会创建单独的 `claude-eeg-smoke-*` 目录。这是运动想象的环境验证，当前 DEAP Benchmark 使用 BP-001 v2.2。
+
 ### 训练设备
 
 两个入口都使用配置中的 `training.device: auto`，依次检测 CUDA、MPS 和 CPU。Apple Silicon Mac 使用 MPS，有 NVIDIA GPU 的 Linux 服务器使用 CUDA。命令行的 `--device` 优先；显式指定的 GPU 不可用时会报错。可用 `--device cuda:0` 选择指定的 CUDA 设备。

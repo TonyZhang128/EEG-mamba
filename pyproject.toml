@@ -17,6 +17,13 @@ dependencies = [
 ]
 
 [dependency-groups]
+claude-eeg = [
+    "autoreject>=0.4.4",
+    "meegkit>=0.2.0",
+    "mne>=1.6",
+    "mne-icalabel>=0.10.0",
+    "pyriemann>=0.12",
+]
 dev = [
     "pytest==8.4.2",
     "ruff==0.17.1",

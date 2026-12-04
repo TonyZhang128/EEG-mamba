@@ -26,6 +26,8 @@
 
 ## Current Progress
 
+- 2026-12-04 完成本机 [EXP-033](03_Methods_Experiments/M-007_conditional_eeg/EXP-033.md) 和 [EXP-034](03_Methods_Experiments/M-006_eegmamba/EXP-034.md)。基线校正的两个配对区间均跨零。EEGMamba 从 90 步延长到 270 步，四人验证 Macro-F1 平均仅增加 0.0031，四人的验证 log loss 均上升。
+- 2026-12-04 完成 ClaudeEEG 首轮审计。200 个正式 Run 的划分可重建，EXP-005 的 20 个双重留出矩形恰好覆盖全部 1,280 个测试格各一次。DEAP 波形的 1 秒周期分量占比在 `libeer` 相位校正下高于 `dc_mean`，候选改动进入配对验证设计。 [研究发现](04_Research_Findings.md#key-findings) · [审计 Run](../runs/claude-eeg-audit/20261204-150013_claude-eeg-first-audit_5ec80e22/metrics.json)
 - 2026-12-03：继续 RQ-004 的缺失、评分链接、条件置信集合和独立研究功效分析。五小时批次校准及独立验收已完成。DREAMER 的本地评估入口已用人工 MATLAB 数据验证；FACED 和 DENS 只有公开结构预检。详见 [本轮研究循环](03_Methods_Experiments/M-009_masked_margin/Research_Loop_2026-12-03.md)。
 - 2026-12-03：RQ-003 正式配对包完成。跨被试 Valence +0.0230 的 95% 区间跨零，被试内两个任务差值为负。跨被试 Valence 原始 Brier 差值经额外双轴校准后明显收窄。 [配对复算](03_Methods_Experiments/EXP-014_eegmamba_paired.md) · [概率校准](03_Methods_Experiments/EXP-015_eegmamba_probability.md)
 
