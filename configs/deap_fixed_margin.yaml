@@ -1,0 +1,5 @@
+scales: [0.125, 0.25, 0.5, 1.0]
+direction_draws: 4999
+direction_seed: 20261207
+simulation_seed: 20261208
+simulation_draws: 5000

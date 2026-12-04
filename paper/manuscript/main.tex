@@ -1,0 +1,224 @@
+\documentclass{article}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{icml2027}
+\input{results.tex}
+
+% The header fits one line. Hide its measuring-box height from the template's XeTeX font check.
+\icmltitlerunning{\smash{Scoring EEG Benchmarks}}
+
+\begin{document}
+\twocolumn[
+\icmltitle{When Scoring Changes the Winner\texorpdfstring{\\}{ }in EEG Emotion Recognition}
+\icmlkeywords{Evaluation, reproducibility, EEG, grouped data, macro-F1}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+EEG emotion recognition benchmarks often split data by trial or participant, yet models trained on identical splits can still be ranked differently depending on how their predictions are scored. We rescore 180 archived DEAP runs with a factorial comparison of two decision units (one-second windows or complete trials) and two averaging rules (participant mean or pooled confusion counts). Holding predictions fixed, pooling trial confusion counts raises binary macro-F1 by 3.3--18.7 percentage points across 36 configuration--task--protocol combinations. Switching from participant-mean trial scoring to pooled window scoring reverses 36 of 144 within-group model pairs and changes the top configuration in one of four groups. A pinned LibEER SVM replay reproduces the published score means to within 0.01 percentage points, while rescoring its held-out-participant predictions changes macro-F1 by 11.3 and 12.7 points. A trial-label permutation control and a fixed-trajectory checkpoint replay distinguish these scoring effects from two forms of test information reuse. The results support reporting the split unit, decision unit, and averaging rule together when comparing models on grouped time-series benchmarks.
+\end{abstract}
+
+\section{Introduction}
+
+A model that classifies one-minute emotion trials answers a different prediction question from one that classifies a randomly chosen one-second window. Even when both report binary macro-F1, averaging per-participant scores gives each person equal influence on the final score. Pooling their confusion counts gives each error a contribution that depends on the total class-specific counts. This distinction survives a correctly grouped train/test split. For a benchmark that compares architectures on small, heterogeneous cohorts, it can change which model appears best.
+
+DEAP \citep{koelstra2012deap} provides a useful case because each participant rates the same set of music videos, and each trial produces many temporally related EEG windows. LibEER \citep{liu2025libeer} supplies a public implementation and published reference scores. Prior work has measured inflation from splitting windows of the same trial across partitions, selecting checkpoints using the test set, and sharing participants or stimuli between partitions \citep{moreno2024sneaky,lei2025impact,pandilova2026identity,suo2026checkpoint}. Here we ask a complementary question: how much does the reported comparison change when a fully specified set of predictions is scored four ways?
+
+We make three contributions.
+\begin{enumerate}
+\item We replay the same predictions under a crossed decision-unit and averaging-rule design, using nine configurations, two tasks, and two grouped split protocols. We report score shifts, rank changes, and participant-cluster intervals for paired score contrasts.
+\item We connect these changes to a published baseline by rerunning a pinned SVM implementation and comparing its published scoring rule with participant-mean trial scoring.
+\item We use randomized trial labels and archived checkpoint trajectories to distinguish two forms of test information reuse from changes caused purely by the reporting rule.
+\end{enumerate}
+
+\section{Related Work}
+
+\paragraph{Evaluation in affective EEG.}
+DEAP studies vary in which ratings define classes, how splits are made, and which endpoints are reported. \citet{kukhilava2025evaluation} document these choices and propose the EEGain framework. \citet{khan2025review} review DEAP experiments and show how methodological changes can inflate accuracy. LibEER standardizes data processing and model interfaces across six datasets \citep{liu2025libeer}. Our audit complements benchmarking infrastructure by quantifying ranking sensitivity on an unchanged prediction archive and checking an independently implemented reporting rule against a published reference.
+
+\paragraph{Identity, overlap, and checkpoint selection.}
+\citet{moreno2024sneaky} distinguish time-, participant-, and video-based splits. \citet{pandilova2026identity} study participant label priors, normalization scope, and stimulus overlap under training-size-matched designs. \citet{brookshire2024leakage} demonstrate overoptimistic estimates from split EEG segments, while \citet{lei2025impact} cross trial overlap and test-based selection on DEAP. \citet{suo2026checkpoint} manipulate checkpoint candidate sets and measure how selected-score gains transfer to disjoint trials in the SEED family. Our central comparison happens after all models have been selected and fitted. Our two reuse controls illustrate why strictly grouped partitions and held-out selection remain separate requirements.
+
+\section{Prediction Archive}
+
+\paragraph{Data and tasks.}
+We use the official preprocessed MATLAB DEAP release. It contains 32 participants and 40 trials per participant, with 32 EEG channels sampled at 128 Hz. Each trial starts with three seconds of baseline followed by a 60-second video segment. We treat valence and arousal as separate tasks, binarizing each self-rating at $y=\mathbf{1}[\text{rating}>5]$. Valence has 572 low and 708 high trials. Arousal has 543 low and 737 high trials. The 16 valence ratings and 17 arousal ratings exactly equal to five are low. The target is the participant's reported score for the trial.
+
+\paragraph{Splits.}
+The within-participant protocol uses a separate model for each person, with 24 training, 8 validation, and 8 test trials. The held-out-participant protocol uses one model with 20 training, 6 validation, and 6 test participants. The five split seeds are 42--46. Test sets contain 256 trials per seed in the first protocol and 240 in the second. The second protocol has 21 distinct test participants across its 30 test-participant appearances per task. All windows from a trial stay together. All 40 stimuli are shared across people, so the held-out-participant protocol estimates transfer to new people viewing the same stimuli. We retain the benchmark's two protocols as archived.
+
+\paragraph{Configurations and training.}
+The archive contains four time-domain configurations (EEGNet, TSception, ACRNN, Conv-LSTM) and five spectral configurations (DGCNN with DE, DE-LDS, PSD, or PSD-LDS, and CDCN with DE-LDS) \citep{lawhern2018eegnet,ding2023tsception,tao2023acrnn,song2020dgcnn,gao2021cdcn,hochreiter1997lstm}. We count architecture--representation pairs as configurations. We subtract a phase-aligned per-trial baseline, crop to the stimulus period, and use sixty nonoverlapping one-second windows. Feature extraction and within-trial smoothing are deterministic. The standardizer fits the training windows only. With architecture-specific settings, models train for 30 epochs and select the checkpoint with the largest validation trial macro-F1. Validation cross-entropy breaks ties, followed by earliest epoch. We retain the selected checkpoints, splits, window probabilities, and trial predictions of the original runs.
+
+\paragraph{Archive checks.}
+Before rescoring, we checked the MATLAB source files against the cached EEG and ratings and recomputed the historical metrics. The 180 runs cover $9$ configurations $\times$ $2$ protocols $\times$ $2$ tasks $\times$ $5$ seeds. They contain 2,678,400 window rows and 44,640 trial rows, including repeated evaluation of the same biological recordings across models and seeds. Within each protocol--task--seed cell, all nine configurations have identical test keys and labels. The replay verifies that each trial has windows 0--59, recomputes trial means from window probabilities, and verifies the saved trial endpoints. The names and counts refer to records in the archive.
+
+\section{Scoring Audit}
+
+\subsection{Decision Unit and Averaging Rule}
+
+Fix a fitted configuration, test split, participant, and class labels. For window scoring, threshold each window's saved positive-class probability at $0.5$. For trial scoring, average those probabilities over the windows of a trial and then threshold at $0.5$. We assign the high label on an exact tie. For either decision unit, let $C_s$ be the resulting confusion matrix for participant $s$. For class $c$, define $D_{sc}=2TP_{sc}+FP_{sc}+FN_{sc}$ and $F_{sc}=2TP_{sc}/D_{sc}$, setting $F_{sc}=0$ if $D_{sc}=0$. The participant-mean and pooled estimands within a split are
+\begin{align}
+M &= \frac{1}{2|S|}\sum_{s\in S}\sum_{c=0}^{1}F_{sc},\\
+P &= \frac{1}{2}\sum_{c=0}^{1}
+    \frac{\sum_{s\in S}D_{sc}F_{sc}}{\sum_{s\in S}D_{sc}},
+\end{align}
+where an empty pooled class contributes zero as well. Pooling averages class F1 with class- and participant-specific weights that depend on the predictions. Both protocols have a constant number of evaluated units per person within a split. This equal sample count is insufficient for the two F1 estimands to coincide. The gap has a direct decomposition,
+\begin{equation}
+P-M=\frac{1}{2}\sum_{c:\bar D_c>0}
+ \frac{\operatorname{Cov}_s(D_{sc},F_{sc})}{\bar D_c},
+\end{equation}
+where $\bar D_c$ is the mean denominator and the covariance uses equal participant weights. For example, if a person has no true or predicted instances of a class, that class contributes zero to $M$ and receives zero weight in $P$. The gap can in general have either sign.
+
+We score all four combinations and average each cell across the five split seeds. Participant-mean trial macro-F1 is the reference endpoint for this comparison. For each protocol and task, we count a rank reversal when an unordered pair of configurations has strictly opposite score order under two reporting rules. These are descriptive rankings of point estimates. For a score or a paired difference, we draw 9,999 participant-cluster bootstrap samples from the 32 indexed participants, reuse each draw across seeds and configurations, and recompute the per-seed statistic. We discard draws with an empty test cohort in any seed of the relevant protocol. The 2.5th and 97.5th percentiles describe variation conditional on the fitted models, the split design, and the shared stimuli. They do not represent refitting variation or simultaneous coverage across models.
+
+\subsection{Scores and Ranking With Predictions Frozen}
+
+Pooling trial counts increases macro-F1 in all 36 configuration--protocol--task combinations, with differences from 3.3 to 18.7 points. All 36 descriptive paired intervals for this contrast are above zero. For example, the 15.3-point trial pooling increase for EEGNet in within-participant arousal splits into 9.5 points from the low class and 5.7 points from the high class under the decomposition (rounded separately). Changing only the decision unit can move participant-mean macro-F1 in either direction, from $-0.6$ to $+5.2$ points. Pooling and switching to windows jointly changes scores by 2.9 to 18.5 points (Figure~\ref{fig:scores}). These three comparisons hold model fitting and test data fixed. The estimates concern the supplied configs, threshold, and class convention.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/score_sensitivity.pdf}
+\caption{Reporting sensitivity with frozen predictions. Each mark is one of nine configuration-level score changes relative to participant-mean trial macro-F1, averaged across five seeds. Horizontal spans show the range across configurations. Small vertical offsets separate marks with similar values.}
+\label{fig:scores}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Configuration pairs that reverse relative to participant-mean trial macro-F1. Each row has 36 pairs. V and A denote valence and arousal.}
+\label{tab:ranks}
+\small
+\begin{tabular}{lrrr}
+\toprule
+& Window & Trial & Window \\
+Setting & mean & pooled & pooled \\
+\midrule
+\RankRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+Across the four groups, pooling trials reverses 33 of the 144 pairs relative to participant-mean trials. Switching to windows alone reverses 19. Changing both reverses 36 (Table~\ref{tab:ranks}). In within-participant arousal, DGCNN + DE-LDS leads the reference ranking at $0.518$, compared with EEGNet at $0.460$. With pooled-window scoring, EEGNet leads the point estimates at $0.603$, compared with $0.597$ for DGCNN + DE-LDS. Differences of this size under the pooled rule should be read descriptively. The top configuration is unchanged in the other three groups for that particular contrast. Appendix~\ref{app:tables} gives all endpoint scores.
+
+\section{Benchmark Replay and Controls}
+
+\subsection{Published SVM Means and Alternate Scoring}
+
+We reconstruct the LibEER RBF-SVM at the revision pinned in Appendix~\ref{app:reproduction}, using the MATLAB source in place of the Python-serialized release. We use the upstream DE-LDS feature extraction, filter, classifier, and seed 2024 split sequence. The mean accuracy and F1 differences from paper Tables V and VI are below 0.01 percentage points. In held-out-participant valence and arousal, published-style pooled window F1 is $0.485$ and $0.509$. For the same predictions, taking hard window votes to the trial and then averaging participant F1 gives $0.372$ and $0.382$, respectively. The published within-participant F1 averages are already participant-level at window granularity. The held-out-participant dispersion in the published table could not be reconstructed from the pinned entry point, which emits a pooled score for one cohort. This replay checks score means and the downstream reporting effect.
+
+\subsection{Trial Identity With Randomized Labels}
+
+A model can appear to predict affect if it recognizes a trial whose other windows appeared in training. To probe this mechanism, we independently permute the 40 binary valence labels across trials for each of the first four DEAP participants. All windows of a trial inherit its permuted label. We use 1-nearest-neighbor on DE-LDS features with a standardizer fitted only on training windows. Both arms use five folds. One arm deliberately exposes windows from each of the 40 trials to both training and testing. The other assigns eight entire trials to each test fold. The mixed-window arm obtains $1.000$ window accuracy and $1.000$ trial macro-F1. The complete-trial arm obtains $0.554$ window accuracy and $0.503$ trial macro-F1. This is a positive control for trial identity on those four participants. The randomized labels carry no intended correspondence to affect. The design tests a mechanism under a deliberately permissive split and a representation that uses within-trial context.
+
+\subsection{Checkpoint Reuse on Fixed Trajectories}
+
+We study eight participant-level valence trajectories from a FAT code-based diagnostic \citep{wang2025fat}. The split follows the released 6/4 procedure, selecting three training and two test trials per class. The diagnostic uses its native two-second feature representation and a common 200-epoch budget. On each combined-normalization trajectory, we recover both the epoch maximizing test window accuracy and epoch 200. Their training path is shared. Test accuracy is logged without entering gradient updates or stopping the run. The mean test window accuracies are $0.738$ at the test-selected epochs and $0.484$ at epoch 200, a 25.5-point same-trajectory difference. Trial macro-F1 for those two choices is $0.742$ and $0.333$. An independent replay with train-only normalization on the same split reaches $0.494$ window accuracy at epoch 200 (Table~\ref{tab:fat}). The sign of this final-epoch normalization contrast is specific to the observed trajectories. With one seed, eight people and four test trials each, the example estimates neither the effect of a general normalization intervention nor the reported 10-fold FAT benchmark. It does isolate the magnitude of evaluating a test-selected epoch on the same test trials in this setting.
+
+\begin{table}[t]
+\centering
+\caption{FAT diagnostic on eight participants. The first two rows reuse each training trajectory. The third row changes normalization and retrains, retaining the same splits and epoch budget.}
+\label{tab:fat}
+\small
+\begin{tabular}{lrr}
+\toprule
+Scaling and checkpoint & Win. acc. & Trial F1\\
+\midrule
+\FATRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+
+\paragraph{Specify the deployment unit.}
+Trial decisions match DEAP's annotation granularity. A participant average describes performance for a typical tested participant under the two-class scoring convention. Pooled decisions describe errors across the combined evaluation set and can be appropriate for a workload-level question. In either case, the axis along which counts were pooled is part of the target quantity. A result reported only as macro-F1 loses information needed to reconstruct that target.
+
+\paragraph{Disentangle reporting choices from reuse.}
+Our same-prediction comparison holds training, folds, checkpoint, and threshold constant. It therefore attributes the differences between its four cells to scoring. The two controls instead manipulate how training or checkpoint selection can access test-related information. They clarify how an evaluation can yield high scores even after a later conversion to trial metrics. They cannot apportion discrepancies between arbitrary papers, where data, labels, inputs, and architectures may differ simultaneously.
+
+\paragraph{Limitations.}
+The main analysis covers one dataset, one stimulus set, two binary rating tasks, and nine fixed architecture--representation pairs. A threshold change, another macro-F1 convention, alternative windows, and a different cohort can change the size or sign of particular differences. Five seeds jointly vary splits and optimization, and repeated participants and shared training data make these estimates dependent. The bootstrap retains participant identity across seeds and conditions on training and the available stimulus set. Cross-session and held-out-stimulus validation would be needed to support claims for those use cases. The LibEER replay checks one classical baseline. The FAT and randomized-label examples are small diagnostic controls.
+
+\section{Conclusion}
+
+Even with whole-trial splits and validation-selected checkpoints, changing the decision unit and averaging rule can alter scores and model ordering. On DEAP, pooling confusion counts explains larger score shifts than changing the decision unit alone in the tested configurations. Reporting the split group, decision unit, averaging rule, and checkpoint selection set makes leaderboard comparisons interpretable and independently checkable.
+
+\section*{Impact Statement}
+
+Clearer evaluation can help prevent overstated claims about EEG-based affect prediction. The target in this study is a dichotomized self-report under a fixed laboratory stimulus protocol. Clinical assessments, employment screening, and inferences about a person's private emotional state require evidence beyond this evaluation. DEAP data remain subject to the provider's access and redistribution terms. We report only aggregate values in the manuscript.
+
+\section*{AI Disclosure Statement}
+
+OpenAI Codex was used to develop the retrospective analysis design, write analysis and figure code, synthesize literature, and draft the manuscript. Claude Code with DeepSeek was used to critique a summary of previously computed aggregate results. Reported metrics come from deterministic replay code and archived experiment outputs. Author review and responsibility apply to the final submission.
+
+\bibliographystyle{icml2027}
+\bibliography{references}
+
+\appendix
+\onecolumn
+\section{Complete Four-Way Score Tables}
+\label{app:tables}
+
+\begin{table}[h!]
+\centering
+\caption{Macro-F1 for within-participant evaluation, averaged over seeds. TS, WS, TP, and WP denote trial participant mean, window participant mean, trial pooled, and window pooled, respectively.}\label{tab:appendix-within}
+\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+& \multicolumn{4}{c}{Valence} & \multicolumn{4}{c}{Arousal}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Configuration & TS & WS & TP & WP & TS & WS & TP & WP\\
+\midrule
+\WithinScoreRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\centering
+\caption{Macro-F1 for held-out-participant evaluation. Reporting abbreviations follow Table~\ref{tab:appendix-within}.}
+\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+& \multicolumn{4}{c}{Valence} & \multicolumn{4}{c}{Arousal}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Configuration & TS & WS & TP & WP & TS & WS & TP & WP\\
+\midrule
+\HeldOutScoreRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reproduction Details}
+\label{app:reproduction}
+
+\paragraph{Archive schema.} The anonymous supplement contains the evaluation scripts, the archived training configuration, and aggregate CSVs for the manuscript tables and figure.
+For each fitted run, replay requires an experiment identifier, protocol, task, split seed, and split identifier. The split file contains participant key, zero-based trial key, label, and assignment. The window table contains the same key, within-trial window index, and the positive-class probability and prediction. To regenerate the trial tables, average the probabilities by participant and trial, then classify at $0.5$. Compute a $2\times2$ confusion matrix for each participant and decision unit, then use the two aggregation formulas in the main text. Count strict reversals by comparing the signs of the 36 pairwise differences within each task and protocol. Recompute the score for each seed before averaging. In the bootstrap, a draw with duplicate participants reuses the corresponding confusion counts or F1 values with multiplicity.
+
+\paragraph{Preprocessing and training.}
+For the phase-aligned baseline, average the three one-second baseline segments at each channel and phase and subtract the result from the corresponding phase of every stimulus window. DE uses the log variance of the filtered signal and PSD is the average of log spectral density over the band. Band edges are 0.5, 4, 8, 14, 30, and 50 Hz. DE-LDS and PSD-LDS use a Kalman update with a within-trial mean initial value, process noise $10^{-4}$, and observation noise $1$. These features assume full offline trials. Raw normalization is by channel. Spectral normalization is by channel and band. The common optimization defaults are AdamW, 30 epochs, batch size 64, learning rate $10^{-3}$, weight decay $10^{-4}$, and gradient clipping at 1. The configuration-specific overrides and saved effective settings are needed for exact training replay.
+
+\paragraph{External runs.}
+The \href{https://github.com/XJTU-EEG/LibEER/tree/dddff9776dbdae21195fe320dff0a5ba61628a18}{pinned LibEER revision} is \texttt{dddff9776dbdae21195fe320dff0a5ba61628a18}. We use the authors' default extra 0.3--50 Hz passband, window-level RBF-SVM ($C=1$, \texttt{gamma=scale}), and upstream splitting order. We load the SVM component directly and reconstruct its call sequence. Hard window votes break trial ties toward high. The \href{https://github.com/YanhaoHuang23/FAT/tree/3f70685}{FAT source revision} is \texttt{3f70685}. The local diagnostic uses Adam with learning rate $10^{-3}$, weight decay $10^{-4}$, batch size 32, and exactly 200 epochs, with no augmentation or Mixup. We select the first epoch attaining the maximum window test accuracy. On the same fitted trajectory, the final-epoch counterfactual uses the recorded epoch-200 scores in the history file. The separate train-only arm fits the normalizer using its six training trials per participant. Both FAT normalization arms use the same input feature version, initialization seed, partitions, and optimizer settings.
+
+\paragraph{SVM score check.}
+\begin{center}
+\small
+\begin{tabular}{lrr}
+\toprule
+Setting & Reported F1 & Matched F1\\
+\midrule
+Within valence & .4973 & .497317\\
+Within arousal & .5331 & .533103\\
+Held-out valence & .4849 & .484878\\
+Held-out arousal & .5095 & .509485\\
+\bottomrule
+\end{tabular}
+\end{center}
+The corresponding matched accuracies are .541732, .634831, .495833, and .514722, compared with .5417, .6349, .4958, and .5148 in the paper.
+
+\end{document}

@@ -32,8 +32,8 @@ def fingerprints():
 
 
 @contextmanager
-def recording(stage, config):
-    run = OUTPUT / f"{datetime.now():%Y%m%d-%H%M%S}_{stage}_{uuid4().hex[:8]}"
+def recording(stage, config, *, output_root=OUTPUT):
+    run = output_root / f"{datetime.now():%Y%m%d-%H%M%S}_{stage}_{uuid4().hex[:8]}"
     run.mkdir(parents=True)
     print(run, flush=True)
     try:

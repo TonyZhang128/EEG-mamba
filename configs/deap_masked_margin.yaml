@@ -1,0 +1,5 @@
+seed: 20261214
+direction_draws: 4999
+drop_count: 16
+scales: [0.125, 0.25, 0.5, 1.0]
+sensitivity_oscillations: [0, 0.25, 0.5, 1, 2, 3]

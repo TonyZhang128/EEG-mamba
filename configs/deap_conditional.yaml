@@ -1,0 +1,6 @@
+split_seed: 20261202
+subject_folds: 4
+video_folds: 5
+bootstrap_seed: 20261203
+bootstrap_draws: 4999
+ridge: 0.1

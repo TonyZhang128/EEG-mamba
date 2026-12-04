@@ -1,0 +1,12 @@
+channels: [AF3, F7, F3, FC5, T7, P7, O1, O2, P8, T8, FC6, F4, F8, AF4]
+sfreq: 128
+stimulus_seconds: 60
+filter_hz: [4, 45]
+bands_hz: [[4, 8], [8, 14], [14, 30], [30, 45]]
+ridge: 0.1
+deap_threshold: 5
+dreamer_threshold: 3
+threshold_rule: strictly_greater
+split_seed: 20261213
+scales: [0.125, 0.25, 0.5, 1.0]
+alpha_per_task: 0.025

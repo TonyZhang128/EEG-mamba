@@ -133,3 +133,15 @@ FAT 的公开仓库在检出 `3f70685`（shallow clone，HEAD `Update README.md`
 | `run.py: train_dependent` | — | 每个 epoch 在测试集上计算准确率，按测试准确率保留最佳模型；训练损失为普通交叉熵，不使用 Mixup。`train_independent` 才使用 Mixup。最终报告的是窗口级准确率。 |
 
 结论边界：90.10% 至少混合了“窗口级准确率、测试集选模、合并标准化、小测试集、划分/预处理未完全公开”等因素。复现必须把这些因素分别开关，不能把原数字直接当作公平协议下的性能上限。
+
+## 投稿稿件的相近评估工作
+
+- Lei, Wu, Yi & Mo（2025），*Impact of Trial-wise and Test Data Leakage on EEG-Based Emotion Classification*，4DMR@IJCAI，CEUR-WS 4115。用 DEAP 三分类和六个深度模型交叉比较试次跨分区与测试集选模。本文关注固定预测之后的两维评分复算。 [论文](https://ceur-ws.org/Vol-4115/paper7.pdf)
+- Pandilova et al.（2026），*Participant identity and evaluation leakage in EEG-based emotion recognition*，Frontiers in Neuroinformatics。比较被试身份、标签先验、标准化和刺激重合，并对被试与刺激做训练量匹配设计。本文的跨被试设置保留相同刺激，外推范围仅限该条件。 [论文](https://doi.org/10.3389/fninf.2026.1953177)
+- Suo, Wang & Li（2026），*Checkpoint Selection and Evaluation in EEG Emotion Recognition*，arXiv:2607.27655。SEED 系列上的固定轨迹 checkpoint 比较考察选模收益在独立 trial 池能否保持。本文只在 FAT 的八名被试上直接复算同一测试集的选择增益，未估计迁移到独立数据的收益。 [预印本](https://arxiv.org/abs/2607.27655)
+- Kukhilava et al.（2025），*Evaluation in EEG Emotion Recognition: State-of-the-Art Review and Unified Framework*，arXiv:2505.18175。回顾 216 篇论文并提出 EEGain，覆盖标签、指标、划分等不一致。本文补充在同一预测归档上测量评分口径导致的排序变化。 [预印本](https://arxiv.org/abs/2505.18175)
+
+## 个体与刺激交互的评估
+
+- Cui, Zhu, Huang & Xu（2026），*Stimulus overlap confounds generalization in EEG foundation-model benchmarks*，bioRxiv。固定测试单元和训练量，检验刺激重合是否抬高预训练表示的表现。EXP-005 的独立问题是，固定两人及两段视频的标签边际后，模型是否识别相反偏好的配对布局。 [预印本](https://doi.org/10.64898/2026.10.07.757228)
+- Mugnier，*On the Existence of Conditional Maximum Likelihood Estimates of the Binary Logit Model with Fixed Effects*，arXiv:2009.09998。双向条件 logit 的先行工作。EXP-005 使用 2×2 子表对加性行列效应消元，条件 logit 的恒等式本身已有先例。 [预印本](https://arxiv.org/abs/2009.09998)

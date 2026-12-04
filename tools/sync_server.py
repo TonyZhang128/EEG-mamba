@@ -328,6 +328,14 @@ def weight_pointers(config: dict[str, str], run: str | None, dry_run: bool) -> N
     for line in ssh(config, find + " -exec sha256sum {} +", dry_run=dry_run).splitlines():
         digest, path = line.split(None, 1)
         hashes[path] = digest
+    remote_runs = []
+    if not run:
+        found = ssh(
+            config, f"cd {shlex.quote(remote)} && find runs -name config.json -printf '%h\\n'"
+        )
+        remote_runs = sorted(
+            {line.strip() for line in found.splitlines() if line.strip()}, key=len, reverse=True
+        )
     grouped: dict[str, tuple[str, list[dict[str, object]]]] = {}
     for path, digest in hashes.items():
         if run:
@@ -337,15 +345,21 @@ def weight_pointers(config: dict[str, str], run: str | None, dry_run: bool) -> N
                 {"path": relative, "bytes": sizes.get(path), "sha256": digest}
             )
         else:
-            parts = Path(path).parts
-            if len(parts) < 3:
+            remote_rel = next(
+                (candidate for candidate in remote_runs if path.startswith(candidate + "/")), None
+            )
+            if remote_rel is None:
                 continue
-            run_id = parts[1]
-            grouped.setdefault(run_id, (f"runs/{run_id}", []))[1].append(
-                {"path": str(Path(*parts[2:])), "bytes": sizes.get(path), "sha256": digest}
+            grouped.setdefault(remote_rel, (remote_rel, []))[1].append(
+                {
+                    "path": str(Path(path).relative_to(remote_rel)),
+                    "bytes": sizes.get(path),
+                    "sha256": digest,
+                }
             )
     for run_id, (remote_rel, files) in grouped.items():
-        target = ROOT / "runs" / run_id / "weights.json"
+        local_run = f"runs/{Path(remote_rel).name}" if run else remote_rel
+        target = ROOT / local_run / "weights.json"
         if dry_run:
             print(f"+ would write {target}")
             continue
@@ -400,8 +414,7 @@ def down(config: dict[str, str], dry_run: bool, run: str | None, skip_weights: b
     print("run records synced; weights and tensorboards were not pulled")
 
 
-def run_files(run: str) -> list[Path]:
-    root = ROOT / "runs" / run
+def run_files_at(root: Path) -> list[Path]:
     selected = []
     for file in sorted(root.rglob("*")):
         if not file.is_file() or file.name == "weights.json":
@@ -425,6 +438,10 @@ def run_files(run: str) -> list[Path]:
         }:
             selected.append(file)
     return selected
+
+
+def run_files(run: str) -> list[Path]:
+    return run_files_at(ROOT / "runs" / run)
 
 
 def remote_hashes(config: dict[str, str], paths: tuple[str, ...] | list[str]) -> dict[str, str]:
@@ -458,8 +475,9 @@ def verify(config: dict[str, str], scope: str, run: str | None) -> None:
     elif scope == "run" and run:
         remote_rel = locate_run(config, run)
         local_run = Path(remote_rel).name
-        root = ROOT / "runs" / local_run
-        files = run_files(local_run)
+        nested = ROOT / remote_rel
+        root = nested if nested.is_dir() else ROOT / "runs" / local_run
+        files = run_files_at(root)
         if not files:
             raise SystemExit(f"no local files to verify for run {local_run}")
         relative = [str(file.relative_to(root)) for file in files]
