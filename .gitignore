@@ -25,5 +25,5 @@ runs/*
 scheduler-smoke-state/
 .autodl/
 .claude/
-.agents/skills/autodl-autogpu/
-.agents/skills/claude-eeg/
+# .agents/skills/autodl-autogpu/
+# .agents/skills/claude-eeg/
