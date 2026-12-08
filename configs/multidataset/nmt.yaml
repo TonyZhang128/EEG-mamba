@@ -1,0 +1,12 @@
+name: nmt
+display_name: NMT
+root: /Volumes/EAGET/NMT
+output_root: /Users/zinnia/research/dataset
+store_id: pilot-v1
+unit: subject
+sfreq: 128
+channels: []
+notch_hz: 50
+blocked: true
+blocker: G1
+blocker_reason: "participants.tsv 只有 participant_id/age/sex，缺少 normal/abnormal 标签；需获取原始元数据并核验 recording ID 映射后才能进入监督训练与评价。"

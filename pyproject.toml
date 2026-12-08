@@ -28,6 +28,11 @@ dev = [
     "pytest==8.4.2",
     "ruff==0.17.1",
 ]
+multidataset = [
+    "moabb>=1.4,<1.5",
+    "pyarrow>=25.0.1",
+    "zarr>=2.18.3",
+]
 
 [tool.uv]
 package = false

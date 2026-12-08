@@ -1,0 +1,58 @@
+name: bci2a
+display_name: BCI Competition IV 2a
+root: /Volumes/EAGET/BCI/mne_data/MNE-bnci-data/database/data-sets/001-2014
+output_root: /Users/zinnia/research/dataset
+store_id: pilot-v1
+unit: subject
+session_suffix: T
+sfreq: 128
+native_sfreq: 250
+channels:
+  - Fz
+  - FC3
+  - FC1
+  - FCz
+  - FC2
+  - FC4
+  - C5
+  - C3
+  - C1
+  - Cz
+  - C2
+  - C4
+  - C6
+  - CP3
+  - CP1
+  - CPz
+  - CP2
+  - CP4
+  - P1
+  - Pz
+  - P2
+  - POz
+notch_hz: 50
+window:
+  duration_s: 4.0
+  step_s: 4.0
+  mode: cue
+  tmin_s: 2.0
+  tmax_s: 6.0
+labels:
+  1: left_hand
+  2: right_hand
+  3: feet
+  4: tongue
+artifacts:
+  use_amplitude_rule: true
+split:
+  kind: subject_holdout
+  train: 6
+  val: 1
+  test: 2
+  seed: 42
+pilot:
+  n_recordings: 3
+features:
+  b1: true
+  b1a: true
+  b3: true

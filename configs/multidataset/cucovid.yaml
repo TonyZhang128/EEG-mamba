@@ -1,0 +1,57 @@
+name: cucovid
+display_name: CUCOVID
+root: /Volumes/EAGET/CUCOVID/BIDS
+output_root: /Users/zinnia/research/dataset
+store_id: pilot-v1
+unit: subject
+sfreq: 128
+channels:
+  - Fp1
+  - Fp2
+  - F3
+  - F4
+  - C3
+  - C4
+  - P3
+  - P4
+  - O1
+  - O2
+  - F7
+  - F8
+  - T3
+  - T4
+  - T5
+  - T6
+  - FZ
+  - CZ
+  - PZ
+  - Pg1
+  - Pg2
+notch_hz: 60
+window:
+  duration_s: 4.0
+  step_s: 2.0
+  mode: closed_eyes
+groups:
+  Covid-19: 1
+  Controls: 0
+events:
+  closed: "ojos cerrados"
+  open: "ojos abiertos"
+  gap_events:
+    - discontinuity
+artifacts:
+  use_amplitude_rule: true
+split:
+  kind: stratified_units
+  train: null
+  val: 26
+  test: 26
+  seed: 42
+  stratify_by: group
+pilot:
+  n_recordings: 3
+features:
+  b1: true
+  b1a: true
+  b3: false

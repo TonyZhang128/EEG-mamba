@@ -1,0 +1,58 @@
+#!/usr/bin/env python
+"""Verify hashes and window alignment for one EXP-035 pilot Run."""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import pandas as pd
+
+from src.preprocess.splits import split_hash
+from src.preprocess.store import store_sha256
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dataset-dir", required=True, help="e.g. /Users/zinnia/research/dataset/chbmit")
+    parser.add_argument("--run-id", default=None)
+    args = parser.parse_args()
+
+    dataset_dir = Path(args.dataset_dir)
+    if args.run_id:
+        run_path = dataset_dir / "runs" / args.run_id
+    else:
+        run_path = sorted(p for p in (dataset_dir / "runs").iterdir() if p.is_dir())[-1]
+    summary = json.loads((run_path / "run.json").read_text(encoding="utf-8"))
+    dataset = summary["dataset"]
+
+    manifest_path = dataset_dir / "store" / summary["store_id"] / "store_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert manifest["store_sha256"] == store_sha256(manifest) == summary["store_sha256"]
+
+    split = json.loads((run_path / "splits" / "fold-0.json").read_text(encoding="utf-8"))
+    assert split["sha256"] == split_hash(split) == summary["split_sha256"]
+    assert not (set(split["train"]) & set(split["val"]))
+    assert not (set(split["train"]) & set(split["test"]))
+    assert not (set(split["val"]) & set(split["test"]))
+
+    index = pd.read_parquet(run_path / "index.parquet")
+    window_ids = set(index["window_id"])
+    for arm in ("A0", "A1", "A2", "A3"):
+        masks = pd.read_parquet(run_path / "masks" / f"{arm}.parquet")
+        assert len(masks) == len(index)
+        assert set(masks["window_id"]) == window_ids
+    for path in sorted((run_path / "features").glob("*.parquet")):
+        frame = pd.read_parquet(path)
+        assert len(frame) == len(index), path
+        assert set(frame["window_id"]) == window_ids, path
+
+    print(
+        f"{dataset} {summary['run_id']}: OK "
+        f"(windows={len(index)}, features={len(list((run_path / 'features').glob('*.parquet')))})"
+    )
+
+
+if __name__ == "__main__":
+    main()

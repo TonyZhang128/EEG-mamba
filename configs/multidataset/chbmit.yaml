@@ -1,0 +1,55 @@
+name: chbmit
+display_name: CHB-MIT
+root: /Volumes/EAGET/CHB-MIT
+output_root: /Users/zinnia/research/dataset
+store_id: pilot-v1
+unit: patient
+sfreq: 128
+channels:
+  - FP1-F7
+  - F7-T7
+  - T7-P7
+  - P7-O1
+  - FP1-F3
+  - F3-C3
+  - C3-P3
+  - P3-O1
+  - FP2-F4
+  - F4-C4
+  - C4-P4
+  - P4-O2
+  - FP2-F8
+  - F8-T8
+  - T8-P8
+  - P8-O2
+  - FZ-CZ
+  - CZ-PZ
+channel_aliases:
+  T8-P8-0: T8-P8
+channel_prefix_ignore: ["--", "."]
+notch_hz: 60
+window:
+  duration_s: 4.0
+  step_s: 2.0
+  mode: sliding
+label_rule:
+  positive_overlap: 0.5
+  negative_gap_s: 60
+  unit_merge:
+    chb21: chb01
+artifacts:
+  use_amplitude_rule: false
+split:
+  kind: stratified_units
+  train: 16
+  val: 3
+  test: 4
+  seed: 42
+  stratify_by: stratum
+pilot:
+  n_recordings: 3
+  prefer_seizure: true
+features:
+  b1: true
+  b1a: true
+  b3: false

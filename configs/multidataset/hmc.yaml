@@ -1,0 +1,38 @@
+name: hmc
+display_name: HMC
+root: /Volumes/EAGET/HMC/recordings
+output_root: /Users/zinnia/research/dataset
+store_id: pilot-v1
+unit: subject
+sfreq: 128
+channels:
+  - "EEG F4-M1"
+  - "EEG C4-M1"
+  - "EEG O2-M1"
+  - "EEG C3-M2"
+notch_hz: 50
+window:
+  duration_s: 30.0
+  step_s: 30.0
+  mode: epoch
+labels:
+  W: "Sleep stage W"
+  N1: "Sleep stage N1"
+  N2: "Sleep stage N2"
+  N3: "Sleep stage N3"
+  R: "Sleep stage R"
+artifacts:
+  use_amplitude_rule: true
+split:
+  kind: stratified_units
+  train: 106
+  val: 22
+  test: 23
+  seed: 42
+  stratify_by: dominant_stage
+pilot:
+  n_recordings: 3
+features:
+  b1: true
+  b1a: true
+  b3: false
