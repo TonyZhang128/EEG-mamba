@@ -2,7 +2,7 @@ name: bci2b
 display_name: BCI Competition IV 2b
 root: /Volumes/EAGET/BCI/mne_data/MNE-bnci-data/database/data-sets/004-2014
 output_root: /Users/zinnia/research/dataset
-store_id: pilot-v1
+store_id: pilot-v2
 unit: subject
 session_suffix: T
 sfreq: 128
@@ -22,7 +22,7 @@ labels:
   1: left_hand
   2: right_hand
 artifacts:
-  use_amplitude_rule: true
+  use_amp_mad: true
 split:
   kind: subject_holdout
   train: 6

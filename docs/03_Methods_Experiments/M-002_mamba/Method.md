@@ -65,3 +65,4 @@ y_t  = C_t · h_t
 | EXP | 目的 | 记录 |
 | --- | --- | --- |
 | EXP-001 | 在 DEAP 上比较 LSTM 与 Mamba 的二分类性能 | [EXP-001](../EXP-001_deap_baselines.md) |
+| EXP-036 | 目标已修订为外部 SOTA 基线；M-011 已放弃，仅保留历史记录 | [EXP-036](../EXP-036_multidataset_mamba_baseline.md) |

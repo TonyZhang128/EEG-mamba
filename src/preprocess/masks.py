@@ -1,7 +1,10 @@
-"""A2 conservative artifact masks (EXP-035 / M-010).
+"""A2 artifact masks (EXP-035 / M-010, revised 2026-12-08).
 
-All thresholds are estimated per recording from the A1 signal and never from
-labels or another split.  A window is rejected when any channel hits any rule.
+Hard rejection is limited to non-finite samples, flat channels and verifiable
+ADC rail clipping in the original EDF.  High amplitude (record p99.99) and the
+per-recording median +- 8*MAD rule are quality flags only; they do not remove
+windows.  All thresholds are estimated per recording from the A1 signal and
+never from labels or another split.
 """
 
 from __future__ import annotations
@@ -10,6 +13,8 @@ import numpy as np
 import pandas as pd
 
 from .types import Window
+
+HARD_FLAGS = ("flat", "nonfinite", "clipped")
 
 
 def recording_artifact_stats(a1: np.ndarray) -> dict:
@@ -22,46 +27,53 @@ def recording_artifact_stats(a1: np.ndarray) -> dict:
 
 def window_reasons(
     x: np.ndarray,
-    codes: np.ndarray,
+    clipped: np.ndarray,
     stats: dict,
     *,
-    use_amplitude: bool,
+    use_amp_mad: bool,
+    channel_level: bool = False,
+    min_valid_channels: int = 1,
+    channel_names: list[str] | None = None,
 ) -> list[dict]:
-    """x/codes: (B, C, T).  Returns one reason dict per window."""
+    """x/clipped: (B, C, T).  Returns one flag dict per window."""
     x = np.asarray(x, dtype=np.float64)
-    codes = np.asarray(codes)
+    clipped = np.asarray(clipped, dtype=bool)
+    if clipped.shape != x.shape:
+        raise ValueError(f"clipped shape {clipped.shape} != signal shape {x.shape}")
     std = x.std(axis=-1)
     flat = np.any(std < 1.0, axis=1)
-    sat = np.any(np.abs(codes.astype(np.int32)) >= 32767, axis=(1, 2)) | np.any(
-        np.abs(x) > stats["abs_p9999"], axis=(1, 2)
-    )
     nonfinite = ~np.isfinite(x).all(axis=(1, 2))
-    if use_amplitude:
+    clipped_any = np.any(clipped, axis=(1, 2))
+    invalid_ch = clipped.any(axis=-1) | (std < 1.0) | ~np.isfinite(x).all(axis=-1)
+    valid_channels = x.shape[1] - invalid_ch.sum(axis=1)
+    high_amplitude = np.any(np.abs(x) > stats["abs_p9999"], axis=(1, 2))
+    if use_amp_mad:
         deviation = np.abs(x - stats["median"][None, :, None])
-        amp = np.any(
+        amp_mad = np.any(
             (deviation > (8.0 * stats["mad"])[None, :, None]).mean(axis=-1) > 0.01,
             axis=1,
         )
     else:
-        amp = np.zeros(x.shape[0], dtype=bool)
+        amp_mad = np.zeros(x.shape[0], dtype=bool)
     out = []
+    names = channel_names or [f"ch{i}" for i in range(x.shape[1])]
     for i in range(x.shape[0]):
         reasons = []
-        if flat[i]:
-            reasons.append("flat")
-        if sat[i]:
-            reasons.append("saturation")
-        if nonfinite[i]:
-            reasons.append("nonfinite")
-        if amp[i]:
-            reasons.append("amplitude")
+        for name, hit in (("flat", flat[i]), ("nonfinite", nonfinite[i]), ("clipped", clipped_any[i])):
+            if hit:
+                reasons.append(name)
+        masked = [names[c] for c in range(x.shape[1]) if invalid_ch[i, c]]
+        valid = bool(valid_channels[i] >= min_valid_channels) if channel_level else not reasons
         out.append(
             {
                 "flat": bool(flat[i]),
-                "saturation": bool(sat[i]),
                 "nonfinite": bool(nonfinite[i]),
-                "amplitude": bool(amp[i]),
-                "valid": not reasons,
+                "clipped": bool(clipped_any[i]),
+                "high_amplitude": bool(high_amplitude[i]),
+                "amp_mad": bool(amp_mad[i]),
+                "valid_channels": int(valid_channels[i]),
+                "invalid_channels": ",".join(masked),
+                "valid": valid,
                 "reasons": ",".join(reasons),
             }
         )
@@ -80,7 +92,7 @@ def mask_frame(windows: list[Window], reasons: list[dict], arm: str) -> pd.DataF
     return pd.DataFrame(rows)
 
 
-def all_valid_frame(windows: list[Window], arm: str) -> pd.DataFrame:
+def all_valid_frame(windows: list[Window], arm: str, n_channels: int = 0) -> pd.DataFrame:
     rows = []
     for win in windows:
         row = win.as_row()
@@ -88,9 +100,12 @@ def all_valid_frame(windows: list[Window], arm: str) -> pd.DataFrame:
             {
                 "arm": arm,
                 "flat": False,
-                "saturation": False,
                 "nonfinite": False,
-                "amplitude": False,
+                "clipped": False,
+                "high_amplitude": False,
+                "amp_mad": False,
+                "valid_channels": n_channels,
+                "invalid_channels": "",
                 "valid": True,
                 "reasons": "",
             }

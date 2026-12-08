@@ -75,6 +75,14 @@ def _strip_private(cfg: dict) -> dict:
     return {k: v for k, v in cfg.items() if not k.startswith("_")}
 
 
+def with_overrides(cfg: dict, **updates) -> dict:
+    """Return a copy with updated public fields and a recomputed config hash."""
+    new = dict(cfg)
+    new.update(updates)
+    new["_config_sha256"] = sha256_text(canonical_json(_strip_private(new)))
+    return new
+
+
 def dataset_dir(cfg: dict) -> Path:
     return Path(cfg["output_root"]) / cfg["name"]
 

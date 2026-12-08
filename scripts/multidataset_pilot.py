@@ -82,6 +82,7 @@ def main() -> None:
 
         if cfg["name"] == "chbmit":
             audit = audit_chb_montage(cfg)
+            audit.update(summary.get("inventory_audit", {}))
             write_json(run_path / "metadata" / "chb_montage_audit.json", audit)
             print(f"[chbmit] montage audit: {audit['n_ok']}/{audit['n_files']} EDFs usable", flush=True)
 

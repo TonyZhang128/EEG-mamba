@@ -22,7 +22,7 @@ from numcodecs import Zstd
 from .config import canonical_json, read_json, sha256_text, store_path, write_json
 from .types import RecordingInfo, SegmentData
 
-SCHEMA = "eeg-mamba-a0/1"
+SCHEMA = "eeg-mamba-a0/2"
 CHUNK_SAMPLES = 1280  # 10 s at 128 Hz
 COMPRESSOR_LEVEL = 3
 
@@ -53,6 +53,22 @@ def resample_segment(seg: SegmentData, target_sfreq: int) -> np.ndarray:
 def _ratio(sfreq: int, target: int) -> tuple[int, int]:
     g = np.gcd(sfreq, target)
     return target // g, sfreq // g
+
+
+def resample_clipped(mask: np.ndarray | None, native_sfreq: float, target_sfreq: int, n_target: int) -> np.ndarray:
+    """Max-pool a native-rate clipping mask onto the target sample grid."""
+    if mask is None:
+        return np.zeros((1, n_target), dtype=bool)
+    mask = np.asarray(mask, dtype=bool)
+    if mask.shape[0] == 0:
+        return np.zeros((0, n_target), dtype=bool)
+    if abs(native_sfreq - target_sfreq) < 1e-9:
+        return np.ascontiguousarray(mask[:, :n_target])
+    bounds = (np.arange(n_target, dtype=np.int64) * float(native_sfreq) / float(target_sfreq)).astype(int)
+    bounds = np.clip(bounds, 0, mask.shape[1] - 1)
+    if np.any(np.diff(bounds) <= 0):  # upsampling or irregular grid: nearest sample
+        return np.ascontiguousarray(mask[:, np.rint(np.arange(n_target) * native_sfreq / target_sfreq).astype(int)])
+    return np.maximum.reduceat(mask.astype(np.uint8), bounds, axis=-1).astype(bool)
 
 
 def encode_int16(x: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
@@ -145,9 +161,13 @@ def build_or_open_store(
         }
         for seg in segments:
             target = resample_segment(seg, int(cfg["sfreq"]))
+            clipped = resample_clipped(seg.clipped, seg.sfreq, int(cfg["sfreq"]), target.shape[1])
+            if clipped.shape[0] == 1 and seg.clipped is None:
+                clipped = np.zeros_like(target, dtype=bool)
             codes, scale, offset, max_err = encode_int16(target)
-            ds = rec_group.create_dataset(
-                f"{seg.segment_id}/data",
+            seg_group = rec_group.require_group(seg.segment_id)
+            ds = seg_group.create_dataset(
+                "data",
                 data=codes,
                 chunks=(codes.shape[0], CHUNK_SAMPLES),
                 compressor=Zstd(level=COMPRESSOR_LEVEL),
@@ -162,12 +182,22 @@ def build_or_open_store(
                     "sfreq": int(cfg["sfreq"]),
                 }
             )
+            seg_group.create_dataset(
+                "clipped",
+                data=clipped.astype(np.uint8),
+                chunks=(codes.shape[0], CHUNK_SAMPLES),
+                compressor=Zstd(level=COMPRESSOR_LEVEL),
+                dtype="uint8",
+                overwrite=True,
+            )
             rec_manifest["segments"][seg.segment_id] = {
                 "n_samples": int(codes.shape[1]),
                 "channels": list(seg.channel_names),
                 "scale": scale.tolist(),
                 "offset": offset.tolist(),
                 "sha256": _array_sha256(codes),
+                "clipped_sha256": _array_sha256(clipped.astype(np.uint8)),
+                "n_clipped_samples": int(clipped.sum()),
                 "max_quant_error_uv": max_err,
                 "meta": _jsonable(seg.meta),
             }
@@ -190,6 +220,11 @@ def _verify_manifest(root: Path, manifest: dict) -> None:
                 raise RuntimeError(f"{rec_id}/{seg_id}: stored dtype {codes.dtype} is not int16")
             if _array_sha256(codes) != seg["sha256"]:
                 raise RuntimeError(f"{rec_id}/{seg_id}: SHA-256 mismatch after store round-trip")
+            clipped = group[f"{rec_id}/{seg_id}/clipped"][:]
+            if clipped.shape != codes.shape or clipped.dtype != np.uint8:
+                raise RuntimeError(f"{rec_id}/{seg_id}: clipped mask shape/dtype mismatch")
+            if _array_sha256(clipped) != seg["clipped_sha256"]:
+                raise RuntimeError(f"{rec_id}/{seg_id}: clipped mask SHA-256 mismatch")
 
 
 def _jsonable(value):
@@ -216,3 +251,8 @@ def read_segment(group, recording_id: str, segment_id: str) -> np.ndarray:
     """Return decoded (C, N) float32 microvolts."""
     ds = group[f"{recording_id}/{segment_id}/data"]
     return decode_int16(ds[:], ds.attrs["scale"], ds.attrs["offset"])
+
+
+def read_clipped(group, recording_id: str, segment_id: str) -> np.ndarray:
+    """Return the (C, N) bool ADC-rail mask at the target rate."""
+    return group[f"{recording_id}/{segment_id}/clipped"][:].astype(bool)

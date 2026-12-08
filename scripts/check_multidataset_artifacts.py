@@ -8,9 +8,10 @@ import json
 from pathlib import Path
 
 import pandas as pd
+import zarr
 
 from src.preprocess.splits import split_hash
-from src.preprocess.store import store_sha256
+from src.preprocess.store import _array_sha256, store_sha256
 
 
 def main() -> None:
@@ -30,6 +31,17 @@ def main() -> None:
     manifest_path = dataset_dir / "store" / summary["store_id"] / "store_manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     assert manifest["store_sha256"] == store_sha256(manifest) == summary["store_sha256"]
+
+    group = zarr.open_group(store=str(manifest_path.parent / "eeg.zarr"), mode="r")
+    for rec_id, rec in manifest["recordings"].items():
+        for seg_id, seg in rec["segments"].items():
+            codes = group[f"{rec_id}/{seg_id}/data"][:]
+            clipped = group[f"{rec_id}/{seg_id}/clipped"][:]
+            assert codes.shape == clipped.shape
+            assert clipped.dtype == "uint8"
+            assert _array_sha256(codes) == seg["sha256"]
+            assert _array_sha256(clipped) == seg["clipped_sha256"]
+            assert int(clipped.sum()) == seg["n_clipped_samples"]
 
     split = json.loads((run_path / "splits" / "fold-0.json").read_text(encoding="utf-8"))
     assert split["sha256"] == split_hash(split) == summary["split_sha256"]

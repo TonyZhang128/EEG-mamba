@@ -1,0 +1,68 @@
+{
+  "coverage": {
+    "test": {
+      "abnormal": {
+        "subjects": 62,
+        "with_21_eeg_channels": 62,
+        "with_duration_ge_window": 62
+      },
+      "normal": {
+        "subjects": 300,
+        "with_21_eeg_channels": 300,
+        "with_duration_ge_window": 300
+      }
+    },
+    "train": {
+      "abnormal": {
+        "subjects": 291,
+        "with_21_eeg_channels": 291,
+        "with_duration_ge_window": 291
+      },
+      "normal": {
+        "subjects": 1401,
+        "with_21_eeg_channels": 1401,
+        "with_duration_ge_window": 1400
+      }
+    },
+    "val": {
+      "abnormal": {
+        "subjects": 62,
+        "with_21_eeg_channels": 62,
+        "with_duration_ge_window": 62
+      },
+      "normal": {
+        "subjects": 301,
+        "with_21_eeg_channels": 301,
+        "with_duration_ge_window": 301
+      }
+    }
+  },
+  "dataset": "nmt",
+  "gate": {
+    "failures": [],
+    "passed": true,
+    "threshold": "train each label >=100 subjects; val/test each label >=50 subjects; every split has both labels; duration >= window"
+  },
+  "inventory_audit": {
+    "duplicate_original_filenames": {},
+    "label_counts": {
+      "abnormal": 415,
+      "normal": 2002
+    },
+    "match_rate": 1.0,
+    "max_recordings_per_subject": 1,
+    "n_bids_subjects": 2417,
+    "n_label_rows": 2417,
+    "n_matched": 2417,
+    "unmatched_labels": []
+  },
+  "n_units": 2417,
+  "notes": "Channel names are checked per recording by the loader during full preprocessing; this gate uses sidecar metadata.",
+  "pilot_split_sha256": "5e3d0ee7b0ce6665e227d6038f7a87cda40c349a7201e274dbf0708d0cde85d8",
+  "protocol": "BP-002 v1.3",
+  "run_id": "20261208-nmt-coverage",
+  "run_path": "/Users/zinnia/research/dataset/nmt/runs/20261208-nmt-coverage/run.json",
+  "split_matches_pilot": true,
+  "split_sha256": "5e3d0ee7b0ce6665e227d6038f7a87cda40c349a7201e274dbf0708d0cde85d8",
+  "window_duration_s": 4.0
+}

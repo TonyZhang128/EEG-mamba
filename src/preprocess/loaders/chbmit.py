@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
+from ..edf_clipping import edf_rail_mask
 from ..types import Inventory, RecordingInfo, SegmentData, UnitInfo, Window
 from ..windows import chb_label, grid_starts
 
@@ -50,12 +51,25 @@ def inventory(cfg: dict) -> Inventory:
             exclusions.append({"recording": case, "reason": "missing summary"})
             continue
         parsed = _parse_summary(summary)
-        unit = units.setdefault(unit_id, {"seizures": 0, "n_recordings": 0, "cases": []})
+        unit = units.setdefault(
+            unit_id, {"seizures": 0, "seizures_excluded": 0, "n_recordings": 0, "cases": []}
+        )
         unit["cases"].append(case)
+        excluded_files = cfg.get("exclude_recordings", {})
         for fname, seizures in sorted(parsed.items()):
             path = case_dir / fname
             if not path.exists():
                 exclusions.append({"recording": fname, "reason": "summary entry without EDF"})
+                continue
+            if path.stem in excluded_files:
+                exclusions.append(
+                    {
+                        "recording": path.stem,
+                        "reason": excluded_files[path.stem],
+                        "affected_seizures": len(seizures),
+                    }
+                )
+                unit["seizures_excluded"] += len(seizures)
                 continue
             recordings.append(
                 RecordingInfo(
@@ -85,6 +99,7 @@ def inventory(cfg: dict) -> Inventory:
             unit_id=unit_id,
             labels={
                 "seizures": info["seizures"],
+                "seizures_excluded": info["seizures_excluded"],
                 "stratum": strata[unit_id],
                 "n_recordings": info["n_recordings"],
             },
@@ -92,7 +107,20 @@ def inventory(cfg: dict) -> Inventory:
         )
         for unit_id, info in sorted(units.items())
     ]
-    return Inventory(dataset=cfg["name"], units=unit_infos, recordings=recordings, exclusions=exclusions)
+    audit = {
+        "excluded_recordings": [
+            row for row in exclusions if "affected_seizures" in row
+        ],
+        "affected_seizures": sum(row.get("affected_seizures", 0) for row in exclusions),
+        "included_seizures": sum(u.labels["seizures"] for u in unit_infos),
+    }
+    return Inventory(
+        dataset=cfg["name"],
+        units=unit_infos,
+        recordings=recordings,
+        exclusions=exclusions,
+        audit=audit,
+    )
 
 
 def _normalize(name: str, cfg: dict) -> str | None:
@@ -131,6 +159,7 @@ def load_recording(cfg: dict, rec: RecordingInfo) -> list[SegmentData]:
     raw = mne.io.read_raw_edf(rec.path, preload=True, verbose="ERROR")
     picks = _picks(raw, cfg)
     data = np.asarray(raw.get_data(picks=picks), dtype=np.float32) * 1e6
+    clipped = edf_rail_mask(raw, picks)
     meta = {
         "seizures": rec.meta.get("seizures", []),
         "source_case": rec.meta.get("source_case"),
@@ -142,6 +171,7 @@ def load_recording(cfg: dict, rec: RecordingInfo) -> list[SegmentData]:
             sfreq=float(raw.info["sfreq"]),
             channel_names=tuple(cfg["channels"]),
             meta=meta,
+            clipped=clipped,
         )
     ]
 

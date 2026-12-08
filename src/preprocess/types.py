@@ -20,6 +20,7 @@ class SegmentData:
     sfreq: float
     channel_names: tuple[str, ...]
     meta: dict = field(default_factory=dict)
+    clipped: np.ndarray | None = None  # (n_channels, n_samples) bool at native rate
 
     @property
     def n_channels(self) -> int:
@@ -52,6 +53,7 @@ class Inventory:
     units: list[UnitInfo]
     recordings: list[RecordingInfo]
     exclusions: list[dict] = field(default_factory=list)
+    audit: dict = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

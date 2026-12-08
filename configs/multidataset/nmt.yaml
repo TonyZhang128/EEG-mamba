@@ -2,11 +2,56 @@ name: nmt
 display_name: NMT
 root: /Volumes/EAGET/NMT
 output_root: /Users/zinnia/research/dataset
-store_id: pilot-v1
+store_id: pilot-v3
 unit: subject
 sfreq: 128
-channels: []
+channels:
+  - FP1
+  - FP2
+  - F3
+  - F4
+  - C3
+  - C4
+  - P3
+  - P4
+  - O1
+  - O2
+  - F7
+  - F8
+  - T3
+  - T4
+  - T5
+  - T6
+  - FZ
+  - PZ
+  - CZ
 notch_hz: 50
-blocked: true
-blocker: G1
-blocker_reason: "participants.tsv 只有 participant_id/age/sex，缺少 normal/abnormal 标签；需获取原始元数据并核验 recording ID 映射后才能进入监督训练与评价。"
+unit_scale: 1000.0
+unit_scale_reason: "EDF header says uV, but 16-bit counts over a ~±3 mV full scale imply the stored physical values are mV; x1000 converts them to uV (LSB ~0.05-0.1 uV, typical std 40-700 uV)."
+labels_csv: /Users/zinnia/research/dataset/nmt_source/zenodo-10909103/Labels.csv
+labels_sha256: 41e1364f443dc332977c98f68dac4d21fe5de1e8d45b95058c7f584b77a4f036
+labels:
+  0: normal
+  1: abnormal
+window:
+  duration_s: 4.0
+  step_s: 2.0
+  mode: sliding
+  train_cap: 100000
+artifacts:
+  use_amp_mad: true
+  use_edf_rails: false
+  edf_rail_reason: "NMT EDF physical min/max equal each channel's own data range, so digital rails are not verifiable ADC saturation."
+split:
+  kind: stratified_units
+  train: 1692
+  val: 363
+  test: 362
+  seed: 42
+  stratify_by: label
+pilot:
+  n_recordings: 3
+features:
+  b1: true
+  b1a: true
+  b3: false

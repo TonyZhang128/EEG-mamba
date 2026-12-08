@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
+from ..edf_clipping import edf_rail_mask
 from ..types import Inventory, RecordingInfo, SegmentData, UnitInfo, Window
 
 
@@ -111,7 +112,16 @@ def inventory(cfg: dict) -> Inventory:
                 },
             )
         )
-    return Inventory(dataset=cfg["name"], units=units, recordings=recordings, exclusions=exclusions)
+    audit = {
+        "crosscheck_totals": {
+            key: sum(rec.meta["crosscheck"].get(key, 0) for rec in recordings)
+            for key in ("n_edf", "n_txt", "n_matched", "n_missing_in_txt", "n_extra_in_txt")
+        },
+        "n_subjects": len(units),
+    }
+    return Inventory(
+        dataset=cfg["name"], units=units, recordings=recordings, exclusions=exclusions, audit=audit
+    )
 
 
 def check_recording(cfg: dict, rec: RecordingInfo) -> str | None:
@@ -134,7 +144,9 @@ def load_recording(cfg: dict, rec: RecordingInfo) -> list[SegmentData]:
     missing = [ch for ch in cfg["channels"] if ch not in raw.ch_names]
     if missing:
         raise ValueError(f"{rec.recording_id}: missing channels {missing}")
-    data = np.asarray(raw.get_data(picks=cfg["channels"]), dtype=np.float32) * 1e6
+    picks = [raw.ch_names.index(ch) for ch in cfg["channels"]]
+    data = np.asarray(raw.get_data(picks=picks), dtype=np.float32) * 1e6
+    clipped = edf_rail_mask(raw, picks)
     meta = {
         "stage_annotations": rec.meta["stage_annotations"],
         "crosscheck": rec.meta.get("crosscheck", {}),
@@ -147,6 +159,7 @@ def load_recording(cfg: dict, rec: RecordingInfo) -> list[SegmentData]:
             sfreq=float(raw.info["sfreq"]),
             channel_names=tuple(cfg["channels"]),
             meta=meta,
+            clipped=clipped,
         )
     ]
 

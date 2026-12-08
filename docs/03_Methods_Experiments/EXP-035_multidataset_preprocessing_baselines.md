@@ -1,6 +1,8 @@
 # EXP-035：多数据集预处理有效性基线
 
-状态：技术评估草案。关联 RQ 待登记（多数据集预处理泛化性）。当前 [BP-001 v2.2](../01_Benchmark_Protocol.md#bp-001-v22--deap-trainvalidationtest) 适用于 DEAP，EXP-035 的正式执行待登记对应 RQ 和 Benchmark 协议。配套方法见 [M-010](M-010_multidataset_preprocessing/Method.md)。
+> 数据集现状与最终状态见 [数据集目录](../07_Datasets.md)；B1 LinearSVC 的跨数据集结果见 [结果矩阵](../08_Results_Matrix.md)。本文件保留实验设计、Run 细节与历史记录。
+
+状态：RQ-005/H-005 已登记，[BP-002 v1.3](../01_Benchmark_Protocol.md) 于 2026-12-08 冻结；全量覆盖核验通过后才进入正式训练与评价。配套方法见 [M-010](M-010_multidataset_preprocessing/Method.md)。NMT 的 G1 于 2026-12-08 通过（Zenodo 10909103 `Labels.csv` 与 BIDS sidecar 一一匹配 2417/2417），已完成最小预处理试点与覆盖核验；全量预处理已完成，正式训练已完成采样种子 42（`20261208-nmt-full-preprocess`、`20261208-nmt-formal-b1`）；单种子主结果未显示 A3 相对 A0 的正向收益，BP 要求的种子 43/44 待补。
 
 ## 目的与判定标准
 
@@ -31,19 +33,28 @@
 
 | 数据集 | 路径 | 独立单元 | 任务 | 标签来源 | 规模与已知问题 |
 | --- | --- | --- | --- | --- | --- |
-| CHB-MIT | `/Volumes/EAGET/CHB-MIT` | patient | seizure vs non-seizure | `chbXX-summary.txt` 的 Seizure Start/End | 24 个 case 目录，24 人均有发作；`chb01` 与 `chb21` 为同一人，合并后 23 个独立 patient；`chb24` 有 summary 和 16 次发作，可纳入。本地 EDF 数量与可用通道以试点清单为准。 [PhysioNet](https://physionet.org/content/chbmit/1.0.0/#methods) |
+| CHB-MIT | `/Volumes/EAGET/CHB-MIT` | patient | seizure vs non-seizure | `chbXX-summary.txt` 的 Seizure Start/End | 24 个 case 目录，24 人均有发作；`chb01` 与 `chb21` 为同一人，合并后 23 个独立 patient；`chb24` 有 summary 和 16 次发作，可纳入。683/686 个 EDF 可映射到 18 导；`chb12_27/28/29` 因参考/单极导联排除，涉及 13 次发作。 [PhysioNet](https://physionet.org/content/chbmit/1.0.0/#methods) |
 | HMC | `/Volumes/EAGET/HMC` | subject | 5 类睡眠分期 | `SNXXX_sleepscoring.txt` | 151 人、4 导 EEG、256 Hz、30 s epoch |
-| NMT | `/Volumes/EAGET/NMT` | subject（待核查与 recording 的映射） | normal vs abnormal | **BIDS 副本中缺失**，需 Gate G1 | 2417 条、19 导 EEG，采样率和时长以各 EDF 为准 |
-| CUCOVID | `/Volumes/EAGET/CUCOVID` | subject | COVID vs control | `BIDS/Covid-19` / `BIDS/Controls` 目录 | 172 人（87+85）、21 导 EEG、200 Hz；比 OpenNeuro 少 1 名对照 |
+| NMT | `/Volumes/EAGET/NMT` | subject（1 被试 = 1 recording） | normal vs abnormal | Zenodo 10909103 `Labels.csv` 的 `recordname` ↔ BIDS sidecar `OriginalFilename` | 2417 条、19 导 EEG、200 Hz、合计 488.96 h（3.7 s–1.87 h）；`Labels.csv` 2002 normal / 415 abnormal；G1 通过 |
+| CUCOVID | `/Volumes/EAGET/CUCOVID` | subject | COVID vs control | `BIDS/Covid-19` / `BIDS/Controls` 目录 | 172 人（87+85）、21 导 EEG、200 Hz；比 OpenNeuro 少 1 名对照。事件表含 photic/recovery 与 discontinuity，主分析需排除光刺激段。 |
 | BCI 2a | `/Volumes/EAGET/BCI/mne_data/MNE-bnci-data/database/data-sets/001-2014` | subject | 4 类运动想象 | `.mat` 的 `y` | 9 人、22 导、250 Hz |
 | BCI 2b | `.../data-sets/004-2014` | subject | 2 类运动想象 | `.mat` 的 `y` | 9 人、3 导、250 Hz |
 
 标签与窗口规则：
 
-- **CHB-MIT**：4 s 窗口、2 s 步长。窗口与发作区间重叠 ≥ 50% 记正类；无重叠且距最近发作 ≥ 60 s 记负类；其余为不确定窗口，不参与训练和评价。
-- **HMC**：30 s epoch，取 W/N1/N2/N3/R 五类；`Lights off/on`、`Annotation` 等非分期事件剔除；只用 4 个 EEG 导联。分期时间轴以 `_sleepscoring.edf` 的 annotation 为准，`_sleepscoring.txt` 只做交叉核对并记录偏差。
-- **NMT**：4 s 窗口、2 s 步长，标签为 recording 级 normal/abnormal。本地 `participants.tsv` 只有 `participant_id`、`age`、`sex`。G1 通过前暂停 NMT 监督训练和评价，其余五个任务可独立进入试点。若单独获准获取原始元数据，验证来源版本、recording ID 的唯一匹配、类别覆盖和未匹配项，并核查同一被试是否有多条 recording。整套六任务的判定规则等 G1 通过后才使用。 [Zenodo 10909103](https://zenodo.org/records/10909103)
-- **CUCOVID**：只用可核验的闭眼段，4 s 窗口、2 s 步长。本地 `events.tsv` 的 `trial_type` 只有 `ojos cerrados`/`ojos abiertos`，没有 `discontinuity` 事件。区间规则：从 `ojos cerrados` 开始，到下一个 `ojos abiertos` 结束；记录末尾仍闭眼则延伸到 EDF 末尾；连续同类事件合并；若 EDF 头为 `EDF+D` 或存在记录间隙，按间隙切开。窗口必须完整落在单个闭眼区间内。缺少有效窗口时，记录剔除原因及两组保留率。A2 后若某被试无有效窗口，在该臂剔除并报告；若测试集某一类全部消失，该任务在该臂不可评价。预检计数：86/87 名 COVID 和 84/85 名对照至少有 1 个 4 s 闭眼区间，该计数早于波形质量审计。
+- **CHB-MIT**：4 s 窗口、2 s 步长。窗口与发作区间重叠 ≥ 50% 记正类；无重叠且距最近发作 ≥ 60 s 记负类；其余为不确定窗口，不参与训练和评价。18 导共同双极清单不含 `chb12_27/28/29.edf`（CS2 参考/单极导联，无法映射）；这三个文件共 13 次发作（chb12_27 6 次、chb12_28 1 次、chb12_29 6 次）从主分析排除，chb12 剩余 27 次发作/21 个文件纳入。排除记录写入 `metadata/inventory.json` 与试点报告。
+- **HMC**：30 s epoch，取 W/N1/N2/N3/R 五类；`Lights off/on`、`Annotation` 等非分期事件剔除；只用 4 个 EEG 导联。分期时间轴以 `_sleepscoring.edf` 的 annotation 为准，`_sleepscoring.txt` 只做交叉核对并记录偏差。A2 的 `median ± 8×MAD` 只作质量标记，不剔除窗口；正式执行前按实际 epoch 报告各折五类覆盖，不能只报主导分期被试数。
+- **NMT**：4 s 窗口、2 s 步长，标签为 recording 级 normal/abnormal，来源为 Zenodo 10909103 的 `Labels.csv`（`loc` 字段只记录原始 train/eval 划分，不用于本地划分）。G1 已通过：`recordname` 与本地 2417 个 BIDS sidecar 的 `OriginalFilename` 唯一一一匹配（2417/2417，重复 0，未匹配 0）；2002 normal / 415 abnormal；每个 `sub-*` 恰有一条 recording，以 subject 作分组键。来源版本、哈希、匹配率、重复/未匹配项与被试/类别统计见 [G1 审计证据](EXP-035_evidence/nmt_g1_audit.json)。
+  - 幅度标度：EDF 头把物理量标为 `uV`，但 16-bit 计数对应约 ±3 mV 满量程（LSB ≈ 0.05–0.1 µV），数值实际是 mV；加载时乘 1000 转成 µV，否则典型 std 只有约 0.1 µV，A2 的 `std < 1 µV` 会误删 99.9% 窗口。该标度写入配置 `unit_scale` 与 Run 元数据。
+  - 削顶：NMT EDF 的 physical min/max 等于各通道自身数据范围，数字上下限不是可核验的 ADC 饱和；因此 NMT 关闭 EDF rail 削顶检测（`artifacts.use_edf_rails: false`），A2 只硬剔除 NaN/Inf 与平直通道。
+  - 原始 `loc=train/eval` 不用于本地划分；本地按 BP-002 的 70/15/15 重新分层，避免把原始实验的 train/eval 泄漏进评价。 [Zenodo 10909103](https://zenodo.org/records/10909103)
+- **CUCOVID**：主分析只纳入可核验的无光刺激闭眼静息段，4 s 窗口、2 s 步长。`events.tsv` 的实际 `trial_type` 及别名：`ojos cerrados`（闭眼）、`ojos abiertos`（睁眼）、`discontinuity`（记录间隙）、`photic stimulation`（闪光事件）、`fotoestimulacion`（光刺激块标记）、`recuperacion`（恢复标记）、`LLAMANDO`（通话标注，非刺激）。
+  - 闭眼段：从 `ojos cerrados` 到下一个 `ojos abiertos`；连续同类事件合并；遇 `discontinuity` 切开；记录末尾仍闭眼则延伸到 EDF 末尾。
+  - 光刺激块：以连续 `photic stimulation` 事件（间隔 > 30 s 视为新块）为主，块起点取首个闪光与邻近 `fotoestimulacion` 的较早者。`recuperacion` 表示恢复期**起点**；恢复终点取其后首个 `ojos abiertos`，没有则取 EDF 末尾。从闭眼段中减去整个 `[光刺激起点, 恢复终点]`。单个孤立闪光且无邻近标记/恢复时只记 `isolated_photic` 质量事件，不单独剔除大段闭眼数据。
+  - 边界无法核验：若闪光块后没有 `recuperacion`，或只有标记没有可核验终点，则整段受影响的闭眼段剔除，不做近似裁剪。
+  - `recuperacion` 语义：33 名有该标记的被试中 29 名之后没有新的 `ojos abiertos`，EDF 仍继续 32.6–118.6 s（中位 75.0 s）；结合 `fotoestimulacion` 也在闪光开始附近出现，主分析按“恢复期起点”处理，终点取下一段明确睁眼或 EDF 末尾。
+  - `LLAMANDO` 不改变主分析区间，但计入 `other_events_inside_closed` 质量标记，报告人数与事件数；若后续确认其代表非静息状态，再作为敏感性分析排除。
+  - 正式执行前按 COVID/control 分别报告排除前后的人数、总时长和窗口数；两组剩余覆盖不足时不得进入主矩阵。A2 后若某被试无有效窗口，在该臂剔除并报告；若测试集某一类全部消失，该任务在该臂不可评价。
 - **BCI 2a/2b**：以 `.mat` 的 `trial` 字段（cue 样本点）为锚点，在配置中写死相对 cue 的 `tmin/tmax`（秒），并用 MOABB 的 BNCI2014_001/004 读取结果核对事件对齐；不要使用模糊的"cue 起点取 4 s"。2a 四类，2b 两类。
 
 ## 数据划分
@@ -54,7 +65,7 @@
 | --- | --- | --- | --- |
 | CHB-MIT | 试点 16 / 3 / 4 个独立 patient（正式检验见下） | 合并 `chb01`/`chb21` 后 23 人；按发作次数分高/中/低三层，测试集至少各 1 人；报告每折正类窗口数。 | 42 |
 | HMC | 106 / 22 / 23 人 | 按五类比例近似分层 | 42 |
-| NMT | 70% / 15% / 15%，按被试隔离 | 按 normal/abnormal 分层。若每个被试只有一条 recording，recording ID 可作分组键。 | 42 |
+| NMT | 1692 / 363 / 362 人（70/15/15） | 按 normal/abnormal 分层；每个被试恰有一条 recording，`sub-*` 同时是 subject 与 recording ID。train/val/test 的 normal:abnormal 为 1401:291 / 301:62 / 300:62。 | 42 |
 | CUCOVID | 目标 70% / 15% / 15%，人数按通过事件检查的被试确定 | 按 COVID/control 分层 | 42 |
 | BCI 2a | 试点 6 / 1 / 2 人（正式 LOSO） | 按被试 | 42 |
 | BCI 2b | 试点 6 / 1 / 2 人（正式 LOSO） | 按被试 | 42 |
@@ -75,16 +86,20 @@
 
 按 [M-010](M-010_multidataset_preprocessing/Method.md) 的 A0/A1/A2/A3/A2-ICA 定义执行。各臂使用同一候选窗口索引。主分母预注册为 A3 保留窗口（A3 与 A2 掩码相同）；A0/A1 在同一分母上评价，这一条件在分析中明确写出，并另报各臂全集指标及各类别保留率。B2 使用 A2 ∩ A2-ICA 的窗口；A2 模型可复用，但指标必须在新的交集上重算。
 
+A2 于 2026-12-08 修订：硬剔除仅限 NaN/Inf、平直通道（std < 1 µV）和原始 EDF 可核验的 ADC 削顶；`|x| > p99.99` 与 `median ± 8×MAD` 降为质量标记，不再剔除窗口（CHB 仍不使用幅度规则）。每个 Run 必须报告各臂、各类别的 `valid` 保留率及质量标记率；CHB 需单列 `chb01_03` 等受影响记录的修订前后对照。
+
+预注册敏感性分析（不进入主判定）：HMC 在相同 train/val 划分上比较训练时纳入 vs 排除 SN032；CUCOVID 主分析只把 `LLAMANDO` 作质量标记，敏感性分析排除与标记重叠的窗口（零时长按前后各 2 s），复用同一 split/模型并报告两组损失。两项均写入已冻结的 [BP-002 v1.3](../01_Benchmark_Protocol.md)。
+
 ## 实验矩阵
 
 | 实验 | 数据集 | 臂 | 采样种子 | 评估配置数 |
 | --- | --- | --- | --- | --- |
 | B1：log band power + Hjorth | 6 个任务 | A0/A1/A2/A3 | CHB、NMT 用 3 个；其余全量数据用 1 个 | 12+12+4+4+4+4 = 40 |
 | B1a：仅 log band power | 6 个任务 | A0/A1/A2/A3 | 同上 | 40（共享特征） |
-| B2：ICA 消融 | 通过 G3 的数据集 | A2 / A2-ICA | 同上 | 最多 20 项（6 任务满编；NMT 阻塞时 7 项 A2-ICA），复用 B1 的 A2 模型 |
+| B2：ICA 消融 | 通过 G3 的数据集 | A2 / A2-ICA | 同上 | 最多 20 项（6 任务满编），复用 B1 的 A2 模型 |
 | B3：Riemannian + SVM | BCI 2a/2b | A0/A1/A2/A3 | 1 | 8 |
 
-NMT 被 G1 阻塞时，B1/B1a 各为 28 项；判定规则按合格任务数 5 的阈值执行。正式检验改用 grouped CV 时，运行数为臂数 × 折数（× 重复次数），SVM 仍为秒级到分钟级。
+G1 通过后按预注册的 6 任务规则，B1/B1a 各为 40 项；NMT 通过 G3 后 B2 最多 20 项。正式检验改用 grouped CV 时，运行数为臂数 × 折数（× 重复次数），SVM 仍为秒级到分钟级。**BP-002 v1.3 已纳入 NMT**（六任务，≥4）；NMT 全量覆盖核验通过前不启动正式训练/评价。本轮只跑最小预处理试点。
 
 窗口上限（仅限制训练集，四个臂完全一致，试点后定最终值）：
 
@@ -115,7 +130,7 @@ NMT 被 G1 阻塞时，B1/B1a 各为 28 项；判定规则按合格任务数 5 �
 | 门槛 | 检查 | 不通过时的处理 |
 | --- | --- | --- |
 | G0 | 现有 `claude-eeg` 环境通过内存试点。正式落盘前，获准新增并锁定 `zarr`、`pyarrow`，通过往返读写校验，本地可用磁盘 ≥ 40 GB。 | 内存试点可先进行，正式落盘等待依赖授权或磁盘条件满足。 |
-| G1 | NMT 的 original recording ID 与本地 BIDS recording 可唯一匹配，具备可审计的 normal/abnormal 标签与被试分组键 | NMT 标记 `blocked`。其余数据集继续各自试点。 |
+| G1 | NMT 的 original recording ID 与本地 BIDS recording 可唯一匹配，具备可审计的 normal/abnormal 标签与被试分组键 | **通过（2026-12-08）**：2417/2417 唯一匹配；2002 normal / 415 abnormal；重复与未匹配均为 0；每个 subject 一条 recording。证据见 [nmt_g1_audit.json](EXP-035_evidence/nmt_g1_audit.json)。 |
 | G2 | CHB 纳入记录按固定顺序映射到共同双极导联，核查通道数、极性和缺失情况 | 按已核验的 18 导候选清单重新核查覆盖率。仍失败则暂停 CHB 全量并报告缺失范围。 |
 | G3 | ICA 单数据集总耗时 ≤ 2 h；ICLabel 剔除率合理；CHB 发作窗口前后变化可接受 | 该数据集不纳入 B2 |
 | G4 | 单数据集特征抽取 ≤ 1 h | 调整窗口上限或分块策略 |
@@ -178,32 +193,53 @@ Run 通过 `store_id` + SHA-256 引用共享波形，不复制 `eeg.zarr`。
 
 ## 可追溯信息
 
-- 协议：本 EXP 与 M-010 为草案，正式执行前登记 RQ 和相应的 Benchmark 协议版本。
-- 配置路径与 SHA-256：待填写。
-- 划分清单、数据版本与校验值：待填写（复用上一轮审计的 SHA-256 结果）。
-- Git commit、dirty 状态、源码快照：待填写。
-- Python/依赖锁文件、硬件、运行时间：待填写。
-- 日志、指标、特征表与图像路径：待填写。
+- 协议：RQ-005/H-005 已登记，[BP-002 v1.3](../01_Benchmark_Protocol.md) 于 2026-12-08 冻结；全量覆盖核验通过后启动正式训练。
+- 配置路径与 SHA-256：`configs/multidataset/*.yaml`；每个 Run 的 `effective_config.json` 与 `run.json:config_sha256`。
+- 划分清单、数据版本与校验值：试点 rev1 Run 的 `splits/fold-0.json`、`metadata/inventory.json`、store `store_manifest.json`；store/split SHA-256 见 [试点报告](EXP-035_pilot_report.md#产物与校验)。
+- Git commit、dirty 状态、源码快照：`run.json:provenance` 与 `metadata/source.tar.gz`；试点时为 commit `9f5b720ab610263c3ec84e1d50ab820bd03a9463`、dirty。
+- Python/依赖锁文件、硬件、运行时间：Python 3.10、`pyproject.toml`/`uv.lock` 的 `multidataset` 组；运行时间与峰值内存见各 Run 的 `run.json`。
+- 日志、特征表与掩码：`<dataset>/runs/<run_id>/{logs,features,masks}/`。
+- NMT G1：`Labels.csv` SHA-256 `41e1364f443dc332977c98f68dac4d21fe5de1e8d45b95058c7f584b77a4f036`（Zenodo 10909103 的 `nmt_scalp_eeg_dataset/Labels.csv`）；审计与试点校验见 [EXP-035_evidence](EXP-035_evidence/nmt_g1_summary.md)。
 
 ## 结果
 
-2026-12-08 完成五个数据集的试点（每数据集 3 条 train recording），未训练分类器、未评价性能。Run ID、窗口/标签计数、A2 保留率、耗时、峰值内存与阻塞项见 [EXP-035 试点报告](EXP-035_pilot_report.md)。关键阻塞：CHB 发作窗口 A2 保留 54.3%，HMC 整体 A2 保留 46.3%，CUCOVID 闭眼区间内混入 photic stimulation（39/87 COVID vs 2/83 control）。全量执行前需完成 G6 并决定上述协议变更。
+2026-12-08 完成五个数据集的试点（每数据集 3 条 train recording），并在同日按 A2 修订、CHB 文件排除和 CUCOVID 无刺激区间规则重跑（`rev1`，store `pilot-v2`），未训练分类器、未评价性能。同日 NMT G1 通过后，另用 `20261208-nmt-g1-pilot-rev1-fold0`（store `pilot-v3`）完成最小试点。Run ID、窗口/标签计数、A2 保留率/质量标记、耗时、峰值内存与阻塞项见 [EXP-035 试点报告](EXP-035_pilot_report.md)。
+
+- CHB：A2 整体保留 92.3%，seizure 73.9%；剩余 24 个被拒发作窗口全部是可核验 EDF 削顶。`chb01_03` 发作窗口由 3/21（旧 p99.99 规则）变为 21/21。`chb12_27/28/29` 排除，涉及 13 次发作。
+- HMC：`median ± 8×MAD` 已成为质量标记；试点 3 人 A2 保留 62.4%（W 44.3%、N1 18.3%），但 train+val 全量 A2 有效 109,594/116,334（94.2%）。SN032 因 EDF 削顶只剩 8.2% 窗口；相同验证集纳入 vs 排除 SN032 的 macro-F1 为 0.6216 vs 0.6220，主方案保留 SN032，差异登记为敏感性分析。
+- CUCOVID：按“恢复期起点”规则重建后，COVID 87 人/17,161 窗口、control 83 人/19,109 窗口；COVID 41 人有光刺激段、13 人存在不可核验边界，control 2 人有光刺激段。排除后两组覆盖仍充足，可进入主矩阵；`LLAMANDO` 主分析只作质量标记，另做排除敏感性分析。
+- NMT：G1 通过（2417/2417 唯一匹配；2002 normal / 415 abnormal；0 重复、0 未匹配）。最小试点 3 条 train recording（sub-0002/sub-0004 abnormal、sub-0095 normal），窗口 1,030（679/351）；A2 保留 100%（1,030/1,030），无 flat/clipped/nonfinite，513 个 `amp_mad` 与 100 个高幅值质量标记；store 11 MB，特征抽取 0.81 s，峰值 RSS 527 MB。标签、被试隔离与窗口产物校验见 [nmt_pilot_verify.json](EXP-035_evidence/nmt_pilot_verify.json)，G1 证据见 [nmt_g1_audit.json](EXP-035_evidence/nmt_g1_audit.json)。
+- NMT 覆盖核验（`20261208-nmt-coverage`，BP-002 v1.3）：通过。train/val/test 的 normal:abnormal 为 1401:291 / 301:62 / 300:62，均满足 train 每类 ≥100、val/test 每类 ≥50；每个 split 两类均出现；split SHA-256 与试点一致。1 条 train normal 记录仅 3.685 s、无 4 s 窗口（1400/1401 可切窗）。证据见 [nmt_coverage.json](EXP-035_evidence/nmt_coverage.json)。
+- NMT 全量预处理（`20261208-nmt-full-preprocess`，store `nmt-full-v1`）：2417 条 recording、877,202 窗口；train/val/test 窗口 614,779 / 128,268 / 134,155（normal:abnormal 504,106:110,673 / 106,329:21,939 / 109,961:24,194）。A2/A3 保留 **100%**（877,202/877,202），无 flat/clipped/nonfinite；`amp_mad` 386,331、高幅值 62,162 为质量标记。store 8.7 GB、特征 3.3 GB；总耗时 1,714.6 s（store 830.7 s、features 704.3 s），峰值 RSS 5.5 GB。store/split/掩码/特征哈希与窗口对齐校验通过。证据见 [nmt_full_preprocess.json](EXP-035_evidence/nmt_full_preprocess.json)。
+- NMT 正式训练（`20261208-nmt-formal-b1`，BP-002 v1.3，**采样种子 42 单种子初步结果**）：test 362 人（62 abnormal / 300 normal），训练窗口按 recording 分层抽 100k。B1 主结果：A3 macro-F1 **0.6245** vs A0 **0.6453**，Δ = **−0.0208**，subject bootstrap 95% CI **[−0.0507, 0.0091]**（跨零，点估计为负）；balanced accuracy 0.7254 vs 0.7452；AUC 0.8214 vs 0.8191。B1a A3 0.6178 vs A0 0.6502。A1/A2 与 A0 接近（NMT 无硬剔除）。**结论：单种子下 NMT 不提供 A3 正向证据，按“无证据/方向性负向”报告。BP 要求 NMT 使用 3 个采样种子（42/43/44）；43/44 待补，补完后按“各种子差值先计算、再在同一 bootstrap 重采样下对差值取均值”汇总，当前结果不得作为最终多任务判定。** 证据见 [nmt_formal_metrics.json](EXP-035_evidence/nmt_formal_metrics.json)。
+- 全量覆盖核验（2026-12-08）：HMC test、CUCOVID、BCI 2a/2b、NMT 标签/被试覆盖通过；CHB v1.2 将 chb09 归档 Exploratory、22 人 Primary Cohort 通过。按 BP-002 v1.3，六任务覆盖门槛已满足；NMT 全量预处理与正式训练均已完成。NMT 的 A3−A0 macro-F1 为 −0.0208（95% CI [−0.0507, 0.0091]），不构成 H-005 的正向证据。
+
+## 正式训练（进行中）
+
+BP-002 v1.3 后，CUCOVID、BCI 2a、BCI 2b、HMC、CHB Primary 已完成全量预处理与正式训练；NMT 完成采样种子 42 的正式训练。
+
+- CUCOVID `20261208-cucovid-formal-b1`：A3 macro-F1 0.4933 vs A0 0.3452，差值 +0.148，subject bootstrap 95% CI [-0.112, 0.395]；CI 跨零。test 26 人已在冻结前用于敏感性，按 exploratory 报告。
+- BCI 2a `20261208-bci2a-formal-loso`：A3 0.3034 ± 0.0651 vs A0 0.2725 ± 0.1105（9 折 LOSO），差值 +0.0309，95% CI [-0.0086, 0.0725]；B3 A3 0.2372 ± 0.0807。
+- BCI 2b `20261208-bci2b-formal-loso`：A3 0.6842 ± 0.0691 vs A0 0.6686 ± 0.0668，差值 +0.0156，95% CI [-0.0017, 0.0328]；B3 A3 0.5340 ± 0.0738。
+- HMC `20261208-hmc-formal-b1`：A3 被试 macro-F1 0.5428 ± 0.0991 vs A0 0.5173 ± 0.1101；pooled 0.5759 vs 0.5518；差值 +0.0255，95% CI [-0.0009, 0.0539]。
+- CHB Primary `20261208-chbmit-primary-cv`：22 人 5×5 grouped CV，A3 0.4222 ± 0.0427 vs A0 0.4654 ± 0.0763，Δ = -0.0432，95% CI [-0.0643, -0.0203]；A3 显著低于 A0。chb09 只进入 Exploratory Cohort。
 
 ## 风险与替代解释
 
-- **NMT 标签缺失**是当前最大的执行阻塞；没有标签就不能把 NMT 当作监督任务。
-- CHB 发作窗口稀少，测试集 CI 可能很宽；需要报告每个测试病人的发作窗口数。
+- **NMT 类别不平衡与异质性**：normal 2002 vs abnormal 415（4.8:1），异常记录来自多种病理，recording 级标签不提供病灶或异常类型。G1 只解决标签可审计性与映射，不解决类别不平衡、时长跨度（3.7 s–1.87 h）或临床异质性；正式评价须按 recording 级报告 macro-F1、balanced accuracy 与 AUC，并检查测试集两类样本数。
+- **NMT 幅度标度与削顶**：源 EDF 的 `uV` 标签与 16-bit 量程不一致，按数据量程推断为 mV 并乘 1000；该推断需在正式冻结前用更多记录或源数据文档复核。EDF physical min/max 由数据范围决定，无法核验 ADC 削顶，故关闭 rail 检测；这会漏掉真实饱和样本，需在正式版本中评估替代规则。
+- CHB 发作窗口稀少，测试集 CI 可能很宽；需要报告每个测试病人的发作窗口数。原始 EDF 削顶还会移除部分发作窗口（试点 24/92），全量前需决定记录/通道处理。
 - ICA 可能删除发作/异常波，尤其 CHB；G3 的发作窗口检查是强制的。
 - HMC 的 A3 逐窗口 z-score 会削弱慢波幅度信息，可能表现为负效应；这是可解释结果，不是实现错误。
-- CUCOVID 少 1 名对照、sidecar 时长与 EDF 不完全一致；以 EDF 实际时长为准。
+- CUCOVID 少 1 名对照、sidecar 时长与 EDF 不完全一致；以 EDF 实际时长为准。光刺激段在两组分布不均（试点 41/87 COVID vs 2/83 control），主分析必须排除；`LLAMANDO` 的处理口径仍需冻结。
 - BCI 只有 9 名被试，跨被试 CI 会很宽；结论只作方向性参考。
-- HMC 只用 4 导 EEG，睡眠分期基线偏弱；结论限于预处理比较，不是睡眠分期 SOTA。
+- HMC 只用 4 导 EEG，睡眠分期基线偏弱；结论限于预处理比较，不是睡眠分期 SOTA。SN032 等记录存在 EDF 削顶，硬剔除后只剩 8.2% epoch，可能引入记录级选择偏差。
 - 结论绑定在频域 + Hjorth + 线性 SVM 特征族；B3 只能部分检查特征族依赖。
 - 本地 CPU 与 USB 盘是主要时间瓶颈；不排除因 I/O 调整窗口上限。
 
 ## 技术评估检查清单
 
-1. **NMT（G1）**。暂缓纳入监督矩阵。若需要完成原定六任务判定，再授权获取原始标签元数据并核验映射。五任务试点报告实际完成数和逐任务效应。
+1. **NMT（G1）**。G1 已通过，BP-002 v1.3 已将其纳入六任务矩阵；最小试点与标签/被试覆盖核验均通过。正式训练前仍需复核 mV→µV 标度与削顶规则，并完成全量 store/特征构建。当前五任务结果不受影响，六任务判定尚未执行。
 2. **CUCOVID**。保留闭眼方案。睁闭眼状态本身会影响 α 功率，整段混用会引入状态构成差异。冻结划分前确认各组因事件缺失或异常造成的排除人数。
 3. **LinearSVC**。保留固定 `C=1.0` 与仅 CHB 的验证集敏感性检查。该主分析衡量预处理对固定分类器的效应。
 4. **依赖（G0）**。`zarr`、`pyarrow` 当前均未声明或锁定。先通过现有环境的内存试点，再申请新增持久化依赖，获批后在独立依赖组中用 `uv` 锁定并校验 Python 3.10 可安装性。
@@ -212,9 +248,9 @@ Run 通过 `store_id` + SHA-256 引用共享波形，不复制 `eeg.zarr`。
 
 - CHB 的 4 名和 BCI 的 2 名测试单元不足以支持 Wilcoxon（n=4 双侧最小 p=0.125，n=2 为 0.5）。正式检验按上文改用 grouped CV；若最终不采用，CHB/BCI 降级为 exploratory。还需冻结每个任务的最少有效独立单元和多任务显著性口径。
 - 共同窗口指标估计各臂都能评价的样本表现。正式冻结前定义拒绝窗口的处理规则，并核查 CUCOVID/NMT 的标签单元是否出现所有窗口被拒绝的情况。
-- 试点量化 45 Hz 低通后 50/60 Hz 陷波的额外作用，核查 CUCOVID 短闭眼段的滤波边缘及睁眼信号串入情况。检查量化误差、饱和规则的拒绝率，以及逐窗口 z-score 对绝对幅值和 Hjorth `activity` 的影响（A3 下 B1 去掉 activity）。B3 已改为与 B1 同信号；若加 8–30 Hz 对照，必须与 `B1_8-30` 配对。
+- 试点量化 45 Hz 低通后 50/60 Hz 陷波的额外作用，核查 CUCOVID 短闭眼段的滤波边缘及睁眼信号串入情况。检查量化误差、削顶规则的拒绝率与质量标记率，以及逐窗口 z-score 对绝对幅值和 Hjorth `activity` 的影响（A3 下 B1 去掉 activity）。B3 已改为与 B1 同信号；若加 8–30 Hz 对照，必须与 `B1_8-30` 配对。
 - 4 s 窗口 @128 Hz 的 Welch 只有 2 段，方差偏大；试点报告特征稳定性，若改 `nperseg=512`，所有臂一致应用。
 
 ## 结论与后续行动
 
-已核对 NMT 表头、CUCOVID 事件表和现有依赖，并登记按数据集并行的执行方案。试点与全量实验待执行。
+已完成五个数据集试点、NMT G1 与标签/被试覆盖核验，并发布 BP-002 v1.3 将 NMT 纳入六任务。六任务覆盖门槛已满足；下一步是全量 store/特征构建与正式训练/评价，需单独授权后启动。

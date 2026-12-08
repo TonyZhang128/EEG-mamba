@@ -4,7 +4,11 @@
 
 **研究目标：** 在 DEAP 预处理数据（32 被试、32 导 EEG、128 Hz）上建立可复现的 valence/arousal 二分类基线，并在相同数据划分与训练预算下比较 LSTM 与 Mamba。当前阶段仅使用 EEG；外周生理信号的多模态融合留待后续协议版本。
 
+**多数据集方向：** DEAP 与 CHB-MIT、HMC、CUCOVID、BCI 2a/2b、NMT 同属当前 benchmark，地位相同；统一状态、目录布局与记录文件见 [数据集目录](docs/07_Datasets.md)，跨数据集结果见 [结果矩阵](docs/08_Results_Matrix.md)。
+
 **当前阶段：** BP-001 v2.2 在 v2.1 的 EEG Conformer 与 FAT 之上新增预训练 EEGMamba 基线（整试次输入、发布权重）。v1.1 的 LSTM 结果见 EXP-001 历史部分；文献高分口径的复现与差距分析见 [EXP-003](docs/03_Methods_Experiments/EXP-003_deap_gap_analysis.md)；EEGMamba 的移植与实验状态见 [EXP-004](docs/03_Methods_Experiments/EXP-004_eegmamba_baseline.md)。
+
+**数据集与结果：** 数据集现状、目录布局和每数据集记录见 [数据集目录](docs/07_Datasets.md)；跨数据集经典基线（LinearSVC/SVM）结果见 [结果矩阵](docs/08_Results_Matrix.md)。这两份文档是正式状态入口，协议文档只保留规则。
 
 ## 1. 快速开始
 
@@ -62,15 +66,18 @@ uv pip sync --require-hashes --default-index https://mirrors.aliyun.com/pypi/sim
 
 ### 数据准备
 
-通过 DEAP 官方渠道申请预处理 MATLAB 数据，将 `s01.mat`–`s32.mat` 放到外部数据根目录。当前工作区已完成下列链接配置，并复用核验后的缓存。新工作区可建立相同布局。
+通过 DEAP 官方渠道申请预处理 MATLAB 数据，将 `s01.mat`–`s32.mat` 放到外部数据根目录。当前工作区已完成下列链接配置，并复用核验后的缓存。新工作区可建立相同布局。数据集根目录、每数据集 `dataset_description.json`、`manifest.csv` 与 `README.md` 的约定见 [数据集目录](docs/07_Datasets.md)；项目 `data/` 下只放相对符号链接。
 
 ```bash
 dataset_root=/Users/zinnia/research/dataset
 mkdir -p data "$dataset_root/DEAP/data_preprocessed_matlab" "$dataset_root/DEAP/data_original" "$dataset_root/processed"
-ln -s "$dataset_root/DEAP/data_preprocessed_matlab" data/deapdata
-ln -s "$dataset_root/DEAP/data_original" data/raw
-ln -s "$dataset_root/processed" data/processed
+# 相对链接，避免把 U 盘挂载路径写死；从项目根目录执行。
+ln -sfn ../../dataset/DEAP/data_preprocessed_matlab data/deapdata
+ln -sfn ../../dataset/DEAP/data_original data/raw
+ln -sfn ../../dataset/processed data/processed
 uv run --locked python tools/prepare_deap.py
+# 七个 benchmark 数据集的目录、catalog.csv、manifest.csv 与 data/ 链接
+uv run --locked python tools/build_dataset_records.py
 ```
 
 首次构建生成 `data/processed/deap/{X_eeg.npy,y.npy,meta.json,source_sha256.json}`。若已有缓存，可直接运行下列命令。数据来源、版本和许可证见 [DEAP 数据清单](docs/deap_dataset.json)。

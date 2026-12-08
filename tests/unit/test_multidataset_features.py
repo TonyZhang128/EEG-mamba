@@ -71,37 +71,87 @@ def test_scaler_is_fit_on_train_only() -> None:
     x_test = rng.normal(loc=10.0, scale=5.0, size=(10, 3))
     y_train = np.array([0, 1] * 20)
     scaler, _ = fit_baseline(x_train, y_train)
-    assert np.allclose(scaler.mean_, x_train.mean(axis=0))
-    assert not np.allclose(scaler.mean_, np.vstack([x_train, x_test]).mean(axis=0))
+    means = scaler.named_steps["scale"].mean_
+    assert np.allclose(means, x_train.mean(axis=0))
+    assert not np.allclose(means, np.vstack([x_train, x_test]).mean(axis=0))
 
 
-def test_artifact_rules_flag_expected_windows() -> None:
+def test_artifact_rules_hard_reject_only_flat_nonfinite_clipping() -> None:
     good = np.random.default_rng(4).normal(size=(1, 2, 64)).astype(np.float32)
+    clipped = np.zeros_like(good, dtype=bool)
+    stats = {"median": np.zeros(2), "mad": np.ones(2), "abs_p9999": 10.0}
+
     flat = good.copy()
     flat[:, 0, :] = 0.0
-    sat = good.copy()
-    sat[0, 0, 0] = 1e9
+    reasons = window_reasons(flat, clipped, stats, use_amp_mad=False)[0]
+    assert reasons["flat"] and not reasons["valid"]
+
     nonfinite = good.copy()
     nonfinite[0, 0, 0] = np.nan
-    amp = np.zeros((1, 2, 64), dtype=np.float32)
+    reasons = window_reasons(nonfinite, clipped, stats, use_amp_mad=False)[0]
+    assert reasons["nonfinite"] and not reasons["valid"]
+
+    clipped_hit = clipped.copy()
+    clipped_hit[0, 0, 0] = True
+    reasons = window_reasons(good, clipped_hit, stats, use_amp_mad=False)[0]
+    assert reasons["clipped"] and not reasons["valid"]
+
+    high = good.copy()
+    high[0, 0, 0] = 1e9
+    reasons = window_reasons(high, clipped, stats, use_amp_mad=False)[0]
+    assert reasons["high_amplitude"] and reasons["valid"]
+
+    amp = good.copy()
     amp[0, 0, :2] = 1e6
-    stats = {"median": np.zeros(2), "mad": np.ones(2), "abs_p9999": 10.0}
-    codes = np.zeros((1, 2, 64), dtype=np.int16)
-    reasons = window_reasons(flat, codes, stats, use_amplitude=False)[0]
-    assert reasons["flat"] and not reasons["valid"]
-    reasons = window_reasons(amp, codes, stats, use_amplitude=True)[0]
-    assert reasons["amplitude"]
-    reasons = window_reasons(nonfinite, codes, stats, use_amplitude=False)[0]
-    assert reasons["nonfinite"]
-    sat_codes = codes.copy()
-    sat_codes[0, 0, 0] = 32767
-    reasons = window_reasons(sat, sat_codes, stats, use_amplitude=False)[0]
-    assert reasons["saturation"]
+    reasons = window_reasons(amp, clipped, stats, use_amp_mad=True)[0]
+    assert reasons["amp_mad"] and reasons["valid"]
+
+    one_channel_clipped = clipped.copy()
+    one_channel_clipped[0, 0, :] = True
+    window_level = window_reasons(good, one_channel_clipped, stats, use_amp_mad=False)[0]
+    assert not window_level["valid"]
+    channel_level = window_reasons(
+        good,
+        one_channel_clipped,
+        stats,
+        use_amp_mad=False,
+        channel_level=True,
+        min_valid_channels=1,
+        channel_names=["a", "b"],
+    )[0]
+    assert channel_level["valid"]
+    assert channel_level["valid_channels"] == 1
+    assert channel_level["invalid_channels"] == "a"
 
 
 def test_all_arms_share_candidate_window_ids() -> None:
     windows = _windows(4)
-    reasons = [{"flat": False, "saturation": False, "nonfinite": False, "amplitude": False, "valid": True, "reasons": ""}] * 4
+    reasons = [
+        {
+            "flat": False,
+            "nonfinite": False,
+            "clipped": False,
+            "high_amplitude": False,
+            "amp_mad": False,
+            "valid": True,
+            "reasons": "",
+        }
+    ] * 4
     a0 = all_valid_frame(windows, "A0")
     a2 = mask_frame(windows, reasons, "A2")
     assert set(a0.window_id) == set(a2.window_id) == {w.window_id for w in windows}
+
+
+def test_imputer_and_scaler_fit_on_train_only() -> None:
+    train = np.array([[1.0, np.nan], [3.0, 4.0], [5.0, 6.0], [7.0, 8.0]], dtype=np.float32)
+    test = np.array([[1000.0, -1000.0], [2000.0, -2000.0]], dtype=np.float32)
+    y = np.array([0, 1, 0, 1])
+    scaler, _ = fit_baseline(train, y)
+    imputer = scaler.named_steps["impute"]
+    scale = scaler.named_steps["scale"]
+    assert np.allclose(imputer.statistics_[0], np.nanmedian(train[:, 0]))
+    assert np.allclose(imputer.statistics_[1], np.nanmedian(train[:, 1]))
+    assert np.allclose(scale.mean_, imputer.transform(train).mean(axis=0))
+    before = scale.mean_.copy()
+    scaler.transform(test)
+    assert np.allclose(scale.mean_, before)

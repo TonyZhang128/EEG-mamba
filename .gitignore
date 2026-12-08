@@ -27,3 +27,4 @@ scheduler-smoke-state/
 .claude/
 # .agents/skills/autodl-autogpu/
 # .agents/skills/claude-eeg/
+.spec-workflow/

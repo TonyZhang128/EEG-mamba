@@ -1,0 +1,76 @@
+{
+  "dataset": "nmt",
+  "leakage_audit": {
+    "imputer_fit_scope": "train units only (fit_baseline)",
+    "scaler_fit_scope": "train units only (fit_baseline)",
+    "split_disjoint": true,
+    "test_labels_used_for_model_selection": false,
+    "test_subjects": 362,
+    "train_subjects": 1692
+  },
+  "numerical_note": "LinearSVC emitted 3 matmul RuntimeWarnings; coef_ and decision_function verified finite; refit with float64 produced identical macro-F1.",
+  "preprocess_run": "20261208-nmt-full-preprocess",
+  "protocol": "BP-002 v1.3",
+  "results": {
+    "B1_A0": {
+      "auc": 0.8190860215053763,
+      "balanced_accuracy": 0.7451612903225806,
+      "macro_f1": 0.6453107312386442,
+      "n": 362
+    },
+    "B1_A1": {
+      "auc": 0.8154838709677419,
+      "balanced_accuracy": 0.7434946236559139,
+      "macro_f1": 0.6429573991881947,
+      "n": 362
+    },
+    "B1_A2": {
+      "auc": 0.8154838709677419,
+      "balanced_accuracy": 0.7434946236559139,
+      "macro_f1": 0.6429573991881947,
+      "n": 362
+    },
+    "B1_A3": {
+      "auc": 0.8213978494623655,
+      "balanced_accuracy": 0.7254301075268816,
+      "macro_f1": 0.6245339612592157,
+      "n": 362
+    },
+    "B1_A3_minus_A0": {
+      "ci_high": 0.009050511306416811,
+      "ci_low": -0.05073432992646965,
+      "mean": -0.020776769979428567,
+      "n_subjects": 362
+    },
+    "B1a_A0": {
+      "auc": 0.811236559139785,
+      "balanced_accuracy": 0.7437634408602151,
+      "macro_f1": 0.6502009894867038,
+      "n": 362
+    },
+    "B1a_A1": {
+      "auc": 0.8113440860215053,
+      "balanced_accuracy": 0.7437634408602151,
+      "macro_f1": 0.6502009894867038,
+      "n": 362
+    },
+    "B1a_A2": {
+      "auc": 0.8113440860215053,
+      "balanced_accuracy": 0.7437634408602151,
+      "macro_f1": 0.6502009894867038,
+      "n": 362
+    },
+    "B1a_A3": {
+      "auc": 0.818494623655914,
+      "balanced_accuracy": 0.7156989247311828,
+      "macro_f1": 0.6177688074080303,
+      "n": 362
+    }
+  },
+  "run_id": "20261208-nmt-formal-b1",
+  "run_path": "/Users/zinnia/research/dataset/nmt/runs/20261208-nmt-formal-b1/metrics.json",
+  "train_window_cap": {
+    "max": 100000,
+    "used": 100000
+  }
+}

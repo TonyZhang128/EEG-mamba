@@ -2,7 +2,7 @@ name: hmc
 display_name: HMC
 root: /Volumes/EAGET/HMC/recordings
 output_root: /Users/zinnia/research/dataset
-store_id: pilot-v1
+store_id: pilot-v2
 unit: subject
 sfreq: 128
 channels:
@@ -22,7 +22,7 @@ labels:
   N3: "Sleep stage N3"
   R: "Sleep stage R"
 artifacts:
-  use_amplitude_rule: true
+  use_amp_mad: true
 split:
   kind: stratified_units
   train: 106

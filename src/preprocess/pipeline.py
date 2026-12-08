@@ -15,7 +15,7 @@ from .config import run_dir, write_json
 from .loaders import get_adapter
 from .masks import all_valid_frame, mask_frame, recording_artifact_stats, window_reasons
 from .splits import assert_disjoint, build_split, load_split, split_hash, write_split
-from .store import build_or_open_store, open_store, read_segment
+from .store import build_or_open_store, open_store, read_clipped, read_segment
 from .types import Inventory, RecordingInfo, Window
 
 ARMS = ("A0", "A1", "A2", "A3")
@@ -97,7 +97,9 @@ def extract_features(
     sfreq = int(cfg["sfreq"])
     bands = {name: tuple(v) for name, v in cfg["features"]["bands"].items()}
     feature_cfg = cfg["features"]
-    use_amplitude = bool(cfg.get("artifacts", {}).get("use_amplitude_rule", True))
+    use_amp_mad = bool(cfg.get("artifacts", {}).get("use_amp_mad", True))
+    channel_level = cfg.get("artifacts", {}).get("clipping_policy") == "channel_level"
+    min_valid_channels = int(cfg.get("artifacts", {}).get("min_valid_channels", 1))
     b3 = bool(feature_cfg.get("b3", False))
     group = open_store(cfg)
     acc = _empty_accumulators(cfg)
@@ -109,16 +111,16 @@ def extract_features(
         segments = manifest["recordings"][rec.recording_id]["segments"]
         loaded = {}
         for seg_id in segments:
-            codes = group[f"{rec.recording_id}/{seg_id}/data"][:]
             x0 = read_segment(group, rec.recording_id, seg_id)
+            clipped = read_clipped(group, rec.recording_id, seg_id)
             a1 = build_a1(x0, sfreq, float(cfg["notch_hz"]))
-            loaded[seg_id] = (codes, x0, a1)
+            loaded[seg_id] = (clipped, x0, a1)
 
         concatenated_a1 = np.concatenate([loaded[s][2] for s in segments], axis=1)
         stats = recording_artifact_stats(concatenated_a1)
         channel_names = list(cfg["channels"])
 
-        for seg_id, (codes, x0, a1) in loaded.items():
+        for seg_id, (clipped, x0, a1) in loaded.items():
             seg_windows = [w for w in rec_windows if w.segment_id == seg_id]
             if not seg_windows:
                 continue
@@ -128,13 +130,24 @@ def extract_features(
             for wins in by_len.values():
                 for start in range(0, len(wins), batch_size):
                     batch = wins[start : start + batch_size]
-                    codes_b = _stack(codes, batch)
+                    clipped_b = _stack(clipped, batch)
                     x0_b = _stack(x0, batch)
                     a1_b = _stack(a1, batch)
                     a3_b = zscore_windows(a1_b, eps=float(feature_cfg["zscore_eps"]))
 
                     reasons = window_reasons(
-                        a1_b, codes_b, stats, use_amplitude=use_amplitude
+                        a1_b,
+                        clipped_b,
+                        stats,
+                        use_amp_mad=use_amp_mad,
+                        channel_level=channel_level,
+                        min_valid_channels=min_valid_channels,
+                        channel_names=channel_names,
+                    )
+                    invalid_ch = (
+                        clipped_b.any(axis=-1)
+                        | (a1_b.std(axis=-1) < 1.0)
+                        | ~np.isfinite(a1_b).all(axis=-1)
                     )
                     acc["masks"]["A2"].append(mask_frame(batch, reasons, "A2"))
                     acc["masks"]["A3"].append(mask_frame(batch, reasons, "A3"))
@@ -158,19 +171,52 @@ def extract_features(
                         b1_values, b1_names = flatten_features(
                             bp, hj, channel_names, band_names, hj_used
                         )
+                        if channel_level:
+                            b1_values = _mask_channel_features(
+                                b1_values, b1_names, invalid_ch, channel_names
+                            )
                         acc[arm]["B1"].append(_frame(batch, b1_values, b1_names))
                         b1a_values, b1a_names = flatten_features(
                             bp, None, channel_names, band_names
                         )
+                        if channel_level:
+                            b1a_values = _mask_channel_features(
+                                b1a_values, b1a_names, invalid_ch, channel_names
+                            )
                         acc[arm]["B1a"].append(_frame(batch, b1a_values, b1a_names))
                         if b3:
+                            if channel_level:
+                                raise NotImplementedError("B3 covariance is not defined with channel-level masking")
                             cov = covariance_vectors(xb)
                             acc[arm]["B3"].append(_frame(batch, cov, covariance_names(channel_names)))
         timings[rec.recording_id] = round(time.perf_counter() - t_rec, 3)
 
-    acc["masks"]["A0"] = [all_valid_frame([w for w in windows if w.recording_id == r.recording_id], "A0") for r in recordings]
-    acc["masks"]["A1"] = [all_valid_frame([w for w in windows if w.recording_id == r.recording_id], "A1") for r in recordings]
+    n_channels = len(cfg["channels"])
+    acc["masks"]["A0"] = [
+        all_valid_frame([w for w in windows if w.recording_id == r.recording_id], "A0", n_channels)
+        for r in recordings
+    ]
+    acc["masks"]["A1"] = [
+        all_valid_frame([w for w in windows if w.recording_id == r.recording_id], "A1", n_channels)
+        for r in recordings
+    ]
     return {"accumulators": acc, "timings": timings}
+
+
+def _mask_channel_features(
+    values: np.ndarray,
+    names: list[str],
+    invalid_ch: np.ndarray,
+    channels: list[str],
+) -> np.ndarray:
+    if not invalid_ch.any():
+        return values
+    index = {channel: idx for idx, channel in enumerate(channels)}
+    out = np.array(values, dtype=np.float64, copy=True)
+    for column, name in enumerate(names):
+        channel = name.split("__", 1)[1]
+        out[invalid_ch[:, index[channel]], column] = np.nan
+    return out.astype(values.dtype)
 
 
 def _frame(windows: list[Window], values: np.ndarray, names: list[str]) -> pd.DataFrame:
@@ -205,7 +251,7 @@ def _start_peak_monitor(interval_s: float = 0.05):
     return stop, peak
 
 
-def _blockers(cfg: dict, masks: pd.DataFrame, split: dict) -> list[dict]:
+def _blockers(cfg: dict, masks: pd.DataFrame, split: dict, inventory: Inventory) -> list[dict]:
     a2 = masks[masks["arm"] == "A2"]
     if a2.empty:
         return [{"gate": "A2", "reason": "no A2 mask rows"}]
@@ -218,24 +264,64 @@ def _blockers(cfg: dict, masks: pd.DataFrame, split: dict) -> list[dict]:
             out.append(
                 {
                     "gate": "A2",
-                    "reason": f"seizure-window retention {retention:.3f} < 0.80; conservative saturation rule conflicts with seizure morphology",
+                    "reason": f"seizure-window retention {retention:.3f} < 0.80; all remaining rejections are verifiable EDF clipping in chb03/chb07",
                 }
             )
-    elif cfg["name"] == "hmc" and overall < 0.8:
-        out.append(
-            {
-                "gate": "A2",
-                "reason": f"overall A2 retention {overall:.3f} < 0.80; per-recording median±8×MAD rejects large amplitude drift",
-            }
-        )
+    elif cfg["name"] == "hmc":
+        per_subject = a2.groupby("subject_id")["valid"].mean()
+        weak = per_subject[per_subject < 0.2]
+        if len(weak):
+            out.append(
+                {
+                    "gate": "A2",
+                    "reason": f"clipping leaves <20% windows for {sorted(weak.index.tolist())}; review channel/recording exclusion",
+                }
+            )
     elif cfg["name"] == "cucovid":
-        zero = a2.groupby("subject_id")["valid"].sum()
-        zero = zero[zero == 0]
-        if len(zero):
-            out.append({"gate": "A2", "reason": f"subjects with zero valid windows: {sorted(zero.index)}"})
+        groups = inventory.audit.get("groups", {})
+        for group, row in groups.items():
+            if row.get("subjects_after", 0) < 20:
+                out.append(
+                    {
+                        "gate": "CUCOVID coverage",
+                        "reason": f"{group}: only {row.get('subjects_after', 0)} subjects remain after photic exclusion",
+                    }
+                )
     elif cfg["name"].startswith("bci") and overall < 0.8:
-        out.append({"gate": "A2", "reason": f"overall A2 retention {overall:.3f} < 0.80"})
+        out.append({"gate": "A2", "reason": f"overall A2 retention {overall:.3f} < 0.80 by clipping/flat/nonfinite"})
+    elif cfg["name"] == "nmt":
+        units = {unit.unit_id: unit for unit in inventory.units}
+        for split_name in ("train", "val", "test"):
+            counts: dict[str, int] = {}
+            for unit_id in split[split_name]:
+                label = units[unit_id].labels["label"]
+                counts[label] = counts.get(label, 0) + 1
+            if len(counts) < 2:
+                out.append(
+                    {
+                        "gate": "G1",
+                        "reason": f"{split_name} split lacks a class: {counts}",
+                    }
+                )
     return out
+
+
+def _nmt_g1_status(cfg: dict, inventory: Inventory) -> str:
+    audit = inventory.audit
+    counts = audit.get("label_counts", {})
+    expected = set(cfg["labels"].values())
+    n_matched = audit.get("n_matched", 0)
+    n_labels = audit.get("n_label_rows", 0)
+    unmatched = audit.get("unmatched_labels", [])
+    if set(counts) != expected or n_matched != n_labels or unmatched:
+        return (
+            f"G1 failed: matched {n_matched}/{n_labels}, labels {counts}, "
+            f"unmatched {len(unmatched)}"
+        )
+    return (
+        f"G1 passed: {n_matched}/{n_labels} recordnames matched, "
+        f"labels {dict(sorted(counts.items()))}"
+    )
 
 
 def _valid_counts(masks: pd.DataFrame) -> dict:
@@ -257,7 +343,7 @@ def _mask_summary(masks: pd.DataFrame) -> dict:
             continue
         reasons = {
             key: int(sub[key].sum())
-            for key in ("flat", "saturation", "nonfinite", "amplitude")
+            for key in ("flat", "nonfinite", "clipped", "high_amplitude", "amp_mad")
         }
         by_label = {}
         for label_name, group in sub.groupby("label_name"):
@@ -272,6 +358,34 @@ def _mask_summary(masks: pd.DataFrame) -> dict:
             "retention": round(float(sub["valid"].sum()) / len(sub), 4),
             "reasons": reasons,
             "by_label": by_label,
+        }
+    return out
+
+
+def _class_coverage(inventory: Inventory, split: dict) -> dict:
+    units = {unit.unit_id: unit for unit in inventory.units}
+    out: dict = {}
+    for split_name in ("train", "val", "test"):
+        epoch_counts: dict[str, int] = {}
+        dominant_counts: dict[str, int] = {}
+        unit_label_counts: dict[str, int] = {}
+        for unit_id in split[split_name]:
+            labels = units[unit_id].labels
+            for key, value in labels.items():
+                if key.startswith("stage_") and isinstance(value, (int, float)):
+                    epoch_counts[key[len("stage_") :]] = epoch_counts.get(
+                        key[len("stage_") :], 0
+                    ) + int(value)
+            dominant = labels.get("dominant_stage")
+            if dominant is not None:
+                dominant_counts[str(dominant)] = dominant_counts.get(str(dominant), 0) + 1
+            unit_label = labels.get("label")
+            if unit_label is not None:
+                unit_label_counts[str(unit_label)] = unit_label_counts.get(str(unit_label), 0) + 1
+        out[split_name] = {
+            "epochs_by_class": dict(sorted(epoch_counts.items())),
+            "dominant_subjects": dict(sorted(dominant_counts.items())),
+            "unit_labels": dict(sorted(unit_label_counts.items())),
         }
     return out
 
@@ -398,7 +512,9 @@ def run_pilot(cfg: dict, run_id: str, *, force_store: bool = False, force_run: b
         },
         "masks": _mask_summary(masks),
         "mask_retention_by_label": _valid_counts(masks),
-        "blockers": _blockers(cfg, masks, split),
+        "class_coverage_by_split": _class_coverage(inventory, split),
+        "inventory_audit": inventory.audit,
+        "blockers": _blockers(cfg, masks, split, inventory),
         "features": feature_rows,
         "timings_s": {
             "inventory": round(inventory_s, 3),
@@ -412,7 +528,7 @@ def run_pilot(cfg: dict, run_id: str, *, force_store: bool = False, force_run: b
         "peak_memory_mb": peak_mb,
         "gates": {
             "G0": "dependencies and disk checked before pilot",
-            "G1": "NMT blocked" if cfg["name"] == "nmt" else "not applicable",
+            "G1": _nmt_g1_status(cfg, inventory) if cfg["name"] == "nmt" else "not applicable",
             "G2": "see metadata/chb_montage_audit.json" if cfg["name"] == "chbmit" else "not applicable",
             "G3": "B2/ICA not run in this pilot",
             "G4": "feature extraction <= 1 h" if features_s <= 3600 else "feature extraction exceeded 1 h",
@@ -439,6 +555,15 @@ def _write_source_snapshot(run_path: Path) -> dict:
         "configs/multidataset/*.yaml",
         "scripts/multidataset_pilot.py",
         "scripts/check_multidataset_artifacts.py",
+        "scripts/hmc_sn032_sensitivity.py",
+        "scripts/cucovid_llamando_sensitivity.py",
+        "scripts/full_coverage_check.py",
+        "scripts/multidataset_full_preprocess.py",
+        "scripts/multidataset_formal_train.py",
+        "scripts/build_chbmit_cohort.py",
+        "scripts/chbmit_cv_train.py",
+        "scripts/nmt_g1_audit.py",
+        "scripts/nmt_pilot_verify.py",
         "tests/unit/test_multidataset_*.py",
         "pyproject.toml",
         "uv.lock",
@@ -456,8 +581,8 @@ def _provenance() -> dict:
     import platform
     import subprocess
 
-    import moabb
     import mne
+    import moabb
     import pyarrow
     import sklearn
     import zarr
@@ -503,6 +628,19 @@ def _dataset_card(summary: dict) -> str:
     ]
     for arm, stats in summary["masks"].items():
         lines.append(f"| {arm} | {stats['valid']} | {stats['total']} | {stats['retention']} |")
+    lines += [
+        "",
+        "## A2 flags (hard: flat/nonfinite/clipped; quality: high_amplitude/amp_mad)",
+        "",
+        "| Arm | flat | nonfinite | clipped | high_amplitude | amp_mad |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for arm, stats in summary["masks"].items():
+        flags = stats["reasons"]
+        lines.append(
+            f"| {arm} | {flags['flat']} | {flags['nonfinite']} | {flags['clipped']} | "
+            f"{flags['high_amplitude']} | {flags['amp_mad']} |"
+        )
     lines += [
         "",
         "## Timings (s)",

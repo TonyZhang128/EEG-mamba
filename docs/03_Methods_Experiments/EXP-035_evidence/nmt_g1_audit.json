@@ -1,0 +1,123 @@
+{
+  "bids_root": "/Volumes/EAGET/NMT",
+  "dataset": "nmt",
+  "demographics": {
+    "age_years": {
+      "max": 96.0,
+      "median": 21.0,
+      "min": 0.0,
+      "missing_or_na": 0,
+      "n": 2417
+    },
+    "gender_counts": {
+      "female": 808,
+      "male": 1608,
+      "not specified": 1
+    }
+  },
+  "duplicate_original_filenames": {},
+  "duplicate_recordnames": [],
+  "edf_headers": {
+    "channel_sets": [
+      {
+        "channels": [
+          "FP1",
+          "FP2",
+          "F3",
+          "F4",
+          "C3",
+          "C4",
+          "P3",
+          "P4",
+          "O1",
+          "O2",
+          "F7",
+          "F8",
+          "T3",
+          "T4",
+          "T5",
+          "T6",
+          "FZ",
+          "PZ",
+          "CZ",
+          "A1",
+          "A2"
+        ],
+        "n": 24
+      }
+    ],
+    "duration_s": {
+      "max": 2632.0,
+      "median": 734.0,
+      "min": 74.0,
+      "total_hours": 5.3
+    },
+    "errors": [],
+    "n_channels_counts": {
+      "21": 24
+    },
+    "n_scanned": 24,
+    "sfreq_counts": {
+      "200.0": 24
+    }
+  },
+  "elapsed_s": 307.9,
+  "gate": "G1",
+  "label_counts_all": {
+    "abnormal": 415,
+    "normal": 2002
+  },
+  "labels_source": {
+    "path": "/Users/zinnia/research/dataset/nmt_source/zenodo-10909103/Labels.csv",
+    "sha256": "41e1364f443dc332977c98f68dac4d21fe5de1e8d45b95058c7f584b77a4f036",
+    "size_bytes": 83804,
+    "zenodo_doi": "10.5281/zenodo.10909103",
+    "zip_member": "nmt_scalp_eeg_dataset/Labels.csv"
+  },
+  "labels_without_sidecar": [],
+  "loc_counts_all": {
+    "eval": 185,
+    "train": 2232
+  },
+  "loc_counts_matched": {
+    "eval": 185,
+    "train": 2232
+  },
+  "match_rate": 1.0,
+  "matched_label_counts": {
+    "abnormal": 415,
+    "normal": 2002
+  },
+  "matched_loc_counts": {
+    "eval": 185,
+    "train": 2232
+  },
+  "multi_recording_subjects": {},
+  "n_bids_subjects": 2417,
+  "n_labels_rows": 2417,
+  "n_matched": 2417,
+  "n_sidecars_read": 2417,
+  "n_unique_recordnames": 2417,
+  "passed": true,
+  "sidecar_errors": [],
+  "sidecar_metadata": {
+    "eeg_channel_count_counts": {
+      "21": 2417
+    },
+    "recording_duration_s": {
+      "max": 6747.995,
+      "median": 700.995,
+      "min": 3.685,
+      "n": 2417,
+      "total_hours": 488.96
+    },
+    "sampling_frequency_counts": {
+      "200.0": 2417
+    }
+  },
+  "sidecars_without_label": [],
+  "subjects_per_label": {
+    "abnormal": 415,
+    "normal": 2002
+  }
+}

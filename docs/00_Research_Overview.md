@@ -1,10 +1,14 @@
 # EEG-mamba：Research Overview
 
+> 数据集现状、目录布局与每数据集记录见 [数据集目录](07_Datasets.md)；跨数据集结果见 [结果矩阵](08_Results_Matrix.md)。协议文档只保留规则，不复制数据集状态。
+
 ## Research Goals
 
 在 DEAP 预处理数据（32 被试、32 导 EEG、128 Hz）上建立可复现的情绪二分类基线，并在相同数据划分与训练预算下比较 LSTM 与 Mamba 的性能差异。当前阶段仅使用 EEG 通道；外周生理信号的多模态融合留待后续协议版本。
 
 **成功标准**：完成 32 被试 × 5 折 × valence/arousal 两个任务 × LSTM/Mamba 两个模型的完整运行，产出每折、每被试与跨被试汇总指标，并保留可追溯的 Run 记录。本阶段不以“优于文献数值”作为成功标准。
+
+多数据集方向：在 BP-002 的六任务（CHB-MIT、HMC、CUCOVID、BCI 2a、BCI 2b、NMT）上建立可复现的预处理与 raw EEG Mamba 基线。Mamba 基线的成功标准是完成约定 Run、通过泄漏审计并产出可复核指标；后续对 Mamba 的改动以该基线为固定对照。
 
 ## Research Questions
 
@@ -14,6 +18,8 @@
 | RQ-002 | 文献报告的 DEAP 被试内 90% 与本地约 55% Macro-F1 的差距由哪些协议因素解释？公开的 FAT 代码能否复现其 90.10%？EEG Conformer 在相同公平协议下能否缩小差距？ | 高 | 进行中 |
 | RQ-003 | 预训练 EEG 基础模型 EEGMamba 在相同 DEAP 划分与训练预算下，是否优于从头训练的基线？ | 中 | 正式基线及配对复算完成，未建立正向优势 |
 | RQ-004 | 双重留出被试和刺激后，EEG 能否预测去掉加性参与者和视频效应的试次自评差异？ | 高 | [EXP-005](03_Methods_Experiments/M-007_conditional_eeg/EXP-005.md) |
+| RQ-005 | 在 CHB-MIT、HMC、CUCOVID、BCI 2a/2b 五个任务上，A3 相对 A0 的 macro-F1 是否跨任务一致提升？ | 高 | BP-002 v1.3 已冻结；CHB chb09 归档 Exploratory、22 人 Primary Cohort 通过；NMT G1、覆盖与种子 42 训练完成（A3−A0 −0.0208，CI 跨零），43/44 待补 |
+| RQ-006 | 在 BP-002 的多数据集划分上，外部已发表 EEG+Mamba 方法（EEG-ConvMamba、EvoBrain、FEMBA、LuMamba、SAMBA）相对 A3 + LinearSVC、EEGMamba 表现如何？ | 高 | EXP-036 目标已修订为外部 SOTA 基线；权重已下载并校验；尚未运行 |
 
 ## Hypotheses
 
@@ -23,8 +29,17 @@
 | H-002 | RQ-002 | 文献高分的相当一部分来自评估口径而非模型能力：窗口级准确率、测试集选模、训练+测试合并标准化、小测试集或全被试合并训练会抬高指标；在相同 trial 隔离与试次级指标下，FAT/EEG Conformer 与现有基线处于同一量级 | 逐项开关协议的配对阶梯中，保留原口径的分数显著高于移除泄漏/改用试次级指标的分数；公平协议下新模型的 5 种子 Macro-F1 与 EXP-001 最好模型差值的 95% CI 不显示数量级提升 | M-004、M-005、EXP-003 |
 | H-003 | RQ-003 | 在 BP-001 v2.2 的共同划分、任务与种子上，预训练 EEGMamba 的试次级 Macro-F1 高于对应任务的最强已有基线 | 共同种子的配对差值 95% bootstrap CI 不跨 0 且均值 > 0；CI 跨 0 或均值 ≤ 0 则不构成预训练收益证据 | M-006、EXP-004 |
 | H-004 | RQ-004 | 共享同一视频的群体评分倾向之外，DEAP 的 EEG 表示可预测个体—刺激交互 | 两项任务分别比较条件 log loss 与 0.5，对预定主配置报告 97.5% 被试×视频簇区间。区间下界大于零构成支持 | M-007、EXP-005 |
+| H-005 | RQ-005 | 在每个合格任务上，完整预处理臂 A3 的 macro-F1 相对格式基线 A0 有正提升，且按独立单元 bootstrap 的 95% CI 下界 > 0 | 合格任务数由 G1 决定：NMT G1 与覆盖核验已于 2026-12-08 通过，BP-002 v1.3 按 6 个任务 ≥4 的预注册规则执行；若后续复核发现 NMT 覆盖不足则降为 5 个任务 ≥4；否则按任务依赖或无证据报告，不做事后改判 | M-010、EXP-035、BP-002 |
+| H-006 | RQ-006 | 在任务匹配的数据集上（BCI：EEG-ConvMamba；CHB：EvoBrain；HMC：FEMBA-TUSL；CUCOVID/NMT：FEMBA-TUAB），外部 SOTA 方法的 macro-F1 高于 A3 + LinearSVC | 按独立单元配对 bootstrap 的 95% CI 下界 > 0 计为支持；至少 3/5 个任务成立才主张“外部 SOTA 优于经典基线”；需在同一 7/1/1（BCI）或同一 holdout split 上重跑 A3 LinearSVC 作为配对控制 | EXP-036 |
+| H-007 | RQ-006 | frozen foundation probe（FEMBA/LuMamba/SAMBA/EEGMamba）在 ≥3/6 个任务上高于 A3 + LinearSVC | 同一 BP-002 split 上，linear probe 的 macro-F1 配对差值 95% CI 下界 > 0；至少 3 个任务成立才主张“预训练表示优于经典特征” | EXP-036 |
 
 ## Current Progress
+
+- 2026-12-08：数据集文档重构。新增 [数据集目录](07_Datasets.md) 与 [结果矩阵](08_Results_Matrix.md)，DEAP 与六个多数据集任务同级；SVM/LinearSVC 作为 classical baseline 统一记录。每个数据集目录新增 `dataset_description.json`、`manifest.csv`、`README.md`；项目 `data/` 改为纯符号链接。
+- 2026-12-08：EXP-036 目标修订。主基线从本地简化 M-002/M-011 改为外部已发表 SOTA 实现：EEG-ConvMamba（BCI）、EvoBrain（CHB）、FEMBA/LuMamba/SAMBA（foundation frozen probe），EEGMamba 作本地参照。M-011 标记为已放弃，仅保留历史记录。已下载并校验 EEGMamba、FEMBA TUAB/TUSL base、LuMamba、SAMBA-2s/100s、EEG-Mamba-S 权重（[清单](03_Methods_Experiments/EXP-036_evidence/weights_manifest.md)）。发现 EvoBrain 公共仓库缺 `dataloader_chb.py`，CHB-MIT 需自写适配器；五个候选均依赖 `mamba_ssm`/CUDA，正式 Run 需 AutoDL。未启动训练。
+- 2026-12-08：NMT G1 通过。从 Zenodo 10909103 仅取 `Labels.csv`（SHA-256 `41e1364f…4f036`），与本地 2417 个 BIDS sidecar 的 `OriginalFilename` 一一匹配 2417/2417（重复 0、未匹配 0）；2002 normal / 415 abnormal，每个 subject 一条 recording。最小预处理试点 Run `20261208-nmt-g1-pilot-rev1-fold0`（store `pilot-v3`）：3 条 train recording、1,030 窗口，A2 保留 100%，标签/被试隔离/窗口产物校验全部通过。BP-002 v1.3 已将其纳入六任务；覆盖核验、全量预处理（877,202 窗口，A2 100%）完成，正式训练完成采样种子 42（`20261208-nmt-formal-b1`），43/44 待补。种子 42 的 A3 0.6245 vs A0 0.6453，Δ −0.0208，95% CI [−0.0507, 0.0091]（跨零），不构成正向证据。 [G1 证据](03_Methods_Experiments/EXP-035_evidence/nmt_g1_summary.md) · [试点校验](03_Methods_Experiments/EXP-035_evidence/nmt_pilot_verify.json)
+- 2026-12-08：完成 RQ-005/EXP-035 五个数据集的 A0–A3+B1 试点与 A2 修订。CHB 取消 p99.99 硬剔除、排除 `chb12_27/28/29`（13 次发作）；HMC 的 `median ± 8×MAD` 改为质量标记；CUCOVID 主分析改为无光刺激闭眼静息段，并按“recuperacion 为恢复期起点”重算覆盖。补充 HMC train/val 的被试×分期覆盖与 SN032 纳入/排除敏感性（val macro-F1 0.6216 vs 0.6220），以及 CUCOVID `LLAMANDO` 排除敏感性（test 主模型与过滤模型 subject-level 指标一致）。试点报告见 [EXP-035 试点报告](03_Methods_Experiments/EXP-035_pilot_report.md)。BP-002 v1.1 已冻结。全量覆盖核验 HMC/CUCOVID/BCI 通过；CHB v1.1 通道级规则下仅 chb09（62/139，44.6%）未达 50%。BP-002 v1.2 将 CHB Primary Cohort 定为 22 人、chb09 归档 Exploratory；CUCOVID/BCI 2a/2b/HMC 已完成正式训练，A3−A0 差值分别为 +0.148、+0.031、+0.016、+0.025，配对 bootstrap 95% CI 均跨零；CHB Primary 22 人 5×5 CV 的 A3−A0 为 −0.0432（95% CI [−0.0643, −0.0203]），A3 显著更低。六任务当前均无 A3 正向证据。
+- 2026-12-05：RQ-001 的公司服务器批次于 22:32 按用户要求停止。停止后的快照已回传并核验，LSTM 170/640 折可复用，Mamba 0/960 折。源码、数据校验值、固定划分与补跑范围已登记。 [EXP-001 恢复记录](03_Methods_Experiments/EXP-001_deap_baselines.md#2026-12-05-公司服务器恢复记录)
 
 - 2026-12-04 完成本机 [EXP-033](03_Methods_Experiments/M-007_conditional_eeg/EXP-033.md) 和 [EXP-034](03_Methods_Experiments/M-006_eegmamba/EXP-034.md)。基线校正的两个配对区间均跨零。EEGMamba 从 90 步延长到 270 步，四人验证 Macro-F1 平均仅增加 0.0031，四人的验证 log loss 均上升。
 - 2026-12-04 完成 ClaudeEEG 首轮审计。200 个正式 Run 的划分可重建，EXP-005 的 20 个双重留出矩形恰好覆盖全部 1,280 个测试格各一次。DEAP 波形的 1 秒周期分量占比在 `libeer` 相位校正下高于 `dc_mean`，候选改动进入配对验证设计。 [研究发现](04_Research_Findings.md#key-findings) · [审计 Run](../runs/claude-eeg-audit/20261204-150013_claude-eeg-first-audit_5ec80e22/metrics.json)
@@ -50,9 +65,9 @@
 
 ## TODO
 
-- 完成 arousal、seed 43/44，并运行 Mamba，形成完整的配对统计。
+- 按 EXP-001 恢复清单补齐 LSTM seed 43/44 与 Mamba seed 42–44，形成完整的配对统计。
 - 评估过拟合的缓解方案（验证集早停/正则），以新协议版本记录，不用测试集调参。
-- 补充 Related Work（Mamba、EEG 情绪识别），核实后录入真实文献。
+- Mamba 部分已录入 [Related Work](02_Related_Work.md)（RW-008–RW-038，2026-12-08 核验）；EEG 情绪识别的旧条目仍待补。
 - 明确外周生理信号的多模态扩展协议，并决定是否需要经典特征基线。
 - EXP-003 的全被试合并运行仅完成 2/10 折，去泄漏协议阶梯仍待扩展到完整样本。
 - EXP-004 的共同种子配对复算见 [EXP-014](03_Methods_Experiments/EXP-014_eegmamba_paired.md)。更充分的微调配方仍待独立实验检验。
@@ -69,4 +84,4 @@
 
 ## 文档索引
 
-[Benchmark](01_Benchmark_Protocol.md) · [Related Work](02_Related_Work.md) · [Methods & Experiments](03_Methods_Experiments/) · [Findings](04_Research_Findings.md)
+[Datasets](07_Datasets.md) · [Results Matrix](08_Results_Matrix.md) · [Benchmark](01_Benchmark_Protocol.md) · [Related Work](02_Related_Work.md) · [Methods & Experiments](03_Methods_Experiments/) · [Findings](04_Research_Findings.md)

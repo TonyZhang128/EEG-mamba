@@ -68,7 +68,7 @@ s01、Valence、Subject-dependent、每个 trial 的全部 60 个窗口，种子
 Raw 模型可学习窗口内相位、波形与空间关系，其容量、噪声敏感性和训练量需从验证曲线检查。DE/PSD 降为每通道 5 个频带值，便于描述频带活动，窗口内相位与快速时序被压缩。LDS 进一步平滑试次内变化，适用于离线任务。Raw 与频带结果的架构和表示同时变化，因此只能比较所评估的整套方案。DGCNN 的 DE/PSD 和 LDS 对照可用于隔离频带估计方式及平滑因素。
 
 ## 历史实验 BP-001 v1.1 · LSTM/Mamba
-状态：LSTM seed 42 已完成（valence + arousal）；seed 43/44 与 Mamba 未运行。关联 RQ：RQ-001；关联方法：[M-001](M-001_lstm/Method.md)、[M-002](M-002_mamba/Method.md)。
+状态：LSTM seed 42 已完成（valence + arousal）。公司服务器批次按用户要求停止，已回传 LSTM seed 43/44 的部分结果与 Mamba 运行日志，见 [恢复记录](#2026-12-05-公司服务器恢复记录)。关联 RQ：RQ-001；关联方法：[M-001](M-001_lstm/Method.md)、[M-002](M-002_mamba/Method.md)。
 
 ### 目的与判定标准
 
@@ -82,7 +82,7 @@ Raw 模型可学习窗口内相位、波形与空间关系，其容量、噪声�
 - 与协议的偏离及原因：暂无。
 - 实验配置：`configs/lstm.yaml`、`configs/mamba.yaml`；实际有效配置以 Run 目录中的 `config.json` 为准。
 - 模型种子：先运行 42；43、44 待 LSTM 初步结果后再补。数据折划分固定为 `random_state=42`。
-- 运行顺序：按用户指示先完成 LSTM，Mamba 暂缓。batch_size=8，8 个 CPU worker；每折 32 个训练试次 → 4 次更新/epoch，100 epoch = 400 次更新/fold 模型。
+- 2026-11-27 首轮先运行 LSTM。batch_size=8，8 个 CPU worker；每折 32 个训练试次，100 epoch 共 400 次更新。
 
 ### 可追溯信息
 
@@ -155,6 +155,23 @@ Raw 模型可学习窗口内相位、波形与空间关系，其容量、噪声�
 ### 结论与后续行动
 
 - H-001 尚未检验；需要 Mamba 在完全相同的折划分、预处理与训练预算下运行。
-- 下一步：补 seed 43、44；再运行 Mamba；用 `scripts/evaluate.sh --min-subjects 32` 生成配对统计。
+- 下一步按公司服务器恢复清单补齐 LSTM seed 43/44 与 Mamba seed 42–44。每个配置覆盖 32 被试 × 5 折后，再用 `scripts/evaluate.sh --min-subjects 32` 生成配对统计。
 - 过拟合是当前最明显的问题。若要引入早停，规范做法是在每个 outer fold 内再划分 validation 集，用 validation 指标选 epoch；不能用 outer test 选 epoch。该改动需要新的协议版本（v1.2）并重跑。
 - 当前 BP-001 v1.1 的结果保留，不做选择性覆盖。
+
+### 2026-12-05 公司服务器恢复记录
+
+批次 `20261205-9f5b720.46c7p2r9` 使用源码 `9f5b720ab610263c3ec84e1d50ab820bd03a9463`。LSTM 补跑的 640 折对应 2 个任务 × 2 个模型种子（43/44）× 32 名被试 × 5 折。每个任务按被试的试次标签独立分层，划分种子固定为 42。同一任务与被试的试次索引在模型和模型种子之间共享。
+
+22:32:54 已到达下一个可复用边界，较 22:27 清单新增 10 折。按用户要求停止全部 12 个运行中的训练进程，3 个排队作业继续列为待补，批次退出码为 143。22:33:17 回传了停止后的快照，173 个文件已逐文件核对 SHA-256。 [停止记录](../../runs/company-exp-001/20261205-9f5b720.46c7p2r9/post-stop-oOnAEWTH/control/user-stop.json) · [快照校验清单](../../runs/company-exp-001/20261205-9f5b720.46c7p2r9/post-stop-oOnAEWTH/manifest.sha256) · [恢复清单](../../runs/company-exp-001/20261205-9f5b720.46c7p2r9/resume.json)
+
+| LSTM 任务 | 模型种子 | 已校验的完整被试 | 待补被试 | 待补折数 |
+| --- | ---: | --- | --- | ---: |
+| Valence | 43 | s01–s09 | s10–s32 | 115 |
+| Valence | 44 | s01–s09 | s10–s32 | 115 |
+| Arousal | 43 | s01–s07 | s08–s32 | 125 |
+| Arousal | 44 | s01–s09 | s10–s32 | 115 |
+
+快照中 LSTM 的 170 个已完成折同时具备 `metrics.jsonl` 和 `history.jsonl`，试次索引、折种子和 100 轮训练记录均已核对。LSTM 待补 470 折，Mamba 待补 960 折。Mamba 的 `20261205-213633_mamba_arousal_s42_1f515235_company_formal_s01-s16` 在停止指令前因反向传播期间的 `CUDA illegal memory access` 退出。 [失败日志](../../runs/company-exp-001/20261205-9f5b720.46c7p2r9/post-stop-oOnAEWTH/control/mamba-arousal-s42-s01-s16.attempt-1.log)
+
+恢复前核对更新的 Run 记录。使用清单中的源码版本、DEAP 校验值、原模型种子和试次划分，并为缺失的被试与折创建新 Run。每折独立从头训练。汇总时以模型、任务、模型种子、被试和折编号合并旧、新结果，每个完整配置应包含 160 个唯一折。

@@ -2,7 +2,7 @@ name: cucovid
 display_name: CUCOVID
 root: /Volumes/EAGET/CUCOVID/BIDS
 output_root: /Users/zinnia/research/dataset
-store_id: pilot-v1
+store_id: pilot-v2
 unit: subject
 sfreq: 128
 channels:
@@ -40,8 +40,18 @@ events:
   open: "ojos abiertos"
   gap_events:
     - discontinuity
+  photic:
+    - "photic stimulation"
+  photic_markers:
+    - "fotoestimulacion"
+  recovery:
+    - "recuperacion"
+  other_events:
+    - "LLAMANDO"
+  photic_gap_s: 30
+  recovery_gap_s: 120
 artifacts:
-  use_amplitude_rule: true
+  use_amp_mad: true
 split:
   kind: stratified_units
   train: null

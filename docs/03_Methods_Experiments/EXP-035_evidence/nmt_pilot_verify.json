@@ -1,0 +1,67 @@
+{
+  "checks": {
+    "all_pilot_recordings_have_windows": true,
+    "arms_and_features_share_window_set": true,
+    "both_classes_in_pilot": true,
+    "index_label_codes_consistent": true,
+    "index_labels_match_labels_csv": true,
+    "index_recording_is_subject": true,
+    "pilot_each_subject_one_recording": true,
+    "pilot_recordings_in_train": true,
+    "split_disjoint": true
+  },
+  "inventory_audit": {
+    "duplicate_original_filenames": {},
+    "label_counts": {
+      "abnormal": 415,
+      "normal": 2002
+    },
+    "labels_csv": "/Users/zinnia/research/dataset/nmt_source/zenodo-10909103/Labels.csv",
+    "labels_sha256": "41e1364f443dc332977c98f68dac4d21fe5de1e8d45b95058c7f584b77a4f036",
+    "labels_sha256_expected": "41e1364f443dc332977c98f68dac4d21fe5de1e8d45b95058c7f584b77a4f036",
+    "match_rate": 1.0,
+    "max_recordings_per_subject": 1,
+    "n_bids_subjects": 2417,
+    "n_label_rows": 2417,
+    "n_matched": 2417,
+    "subjects_with_label": 2417,
+    "unmatched_labels": []
+  },
+  "label_index_mismatches": [],
+  "label_mismatches": [],
+  "n_units_inventory": 2417,
+  "n_windows": 1030,
+  "passed": true,
+  "pilot_labels": {
+    "sub-0002": {
+      "labels": [
+        "abnormal"
+      ],
+      "windows": 275
+    },
+    "sub-0004": {
+      "labels": [
+        "abnormal"
+      ],
+      "windows": 404
+    },
+    "sub-0095": {
+      "labels": [
+        "normal"
+      ],
+      "windows": 351
+    }
+  },
+  "pilot_recordings": [
+    "sub-0002",
+    "sub-0004",
+    "sub-0095"
+  ],
+  "product_mismatches": {},
+  "run_id": "20261208-nmt-g1-pilot-rev1-fold0",
+  "split_units": {
+    "test": 362,
+    "train": 1692,
+    "val": 363
+  }
+}

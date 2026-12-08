@@ -2,7 +2,7 @@ name: chbmit
 display_name: CHB-MIT
 root: /Volumes/EAGET/CHB-MIT
 output_root: /Users/zinnia/research/dataset
-store_id: pilot-v1
+store_id: pilot-v2
 unit: patient
 sfreq: 128
 channels:
@@ -27,6 +27,10 @@ channels:
 channel_aliases:
   T8-P8-0: T8-P8
 channel_prefix_ignore: ["--", "."]
+exclude_recordings:
+  chb12_27: "CS2 referential montage; no common 18 bipolar leads"
+  chb12_28: "single-ended referential montage; no common 18 bipolar leads"
+  chb12_29: "single-ended referential montage; no common 18 bipolar leads"
 notch_hz: 60
 window:
   duration_s: 4.0
@@ -38,7 +42,9 @@ label_rule:
   unit_merge:
     chb21: chb01
 artifacts:
-  use_amplitude_rule: false
+  use_amp_mad: false
+  clipping_policy: channel_level
+  min_valid_channels: 9
 split:
   kind: stratified_units
   train: 16

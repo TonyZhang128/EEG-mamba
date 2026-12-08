@@ -159,6 +159,24 @@ def build_windows(cfg: dict, rec: RecordingInfo, segments: list[dict]) -> list[W
     return windows
 
 
+def _preserve_mne_config():
+    from contextlib import contextmanager
+
+    import mne
+
+    @contextmanager
+    def manager():
+        keys = ("MNE_DATA", "MNE_DATASETS_BNCI_PATH")
+        old = {key: mne.get_config(key) for key in keys}
+        try:
+            yield
+        finally:
+            for key, value in old.items():
+                mne.set_config(key, value)
+
+    return manager()
+
+
 def verify_with_moabb(cfg: dict, subjects: list[str]) -> dict:
     """Load the same sessions through MOABB's dataset class and compare events.
 
@@ -177,7 +195,7 @@ def verify_with_moabb(cfg: dict, subjects: list[str]) -> dict:
     root = Path(cfg["root"])
     loader = _load_data_001_2014 if cfg["name"] == "bci2a" else _load_data_004_2014
     results = []
-    with tempfile.TemporaryDirectory(prefix="moabb-bnci-") as tmp:
+    with _preserve_mne_config(), tempfile.TemporaryDirectory(prefix="moabb-bnci-") as tmp:
         base = Path(tmp) / "MNE-bnci-data"
         # 1.4.x mirrors "database/data-sets/<set>"; 1.5.x uses "~bci/database/<set>".
         for relative in (Path("database") / "data-sets", Path("~bci") / "database"):
