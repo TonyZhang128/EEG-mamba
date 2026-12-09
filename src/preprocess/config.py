@@ -8,6 +8,8 @@ from pathlib import Path
 
 import yaml
 
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
 DEFAULT_BANDS = {
     "delta": [0.5, 4.0],
     "theta": [4.0, 8.0],
@@ -96,7 +98,7 @@ def store_path(cfg: dict) -> Path:
 
 
 def run_dir(cfg: dict, run_id: str) -> Path:
-    return dataset_dir(cfg) / "runs" / run_id
+    return PROJECT_ROOT / "runs" / run_id
 
 
 def write_json(path: str | Path, obj) -> None:

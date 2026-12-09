@@ -14,12 +14,8 @@ import csv
 import json
 from pathlib import Path
 
-import pandas as pd
-
 PROJECT = Path(__file__).resolve().parents[1]
-DATASET_ROOT = Path("/Users/zinnia/research/dataset")
 OUT = PROJECT / "docs/06_Results_Matrix.csv"
-DEAP_BASELINE = PROJECT / "runs/exp-002/20261201-163037_statistics_83a465fe/baseline.csv"
 
 FIELDS = [
     "dataset_id",
@@ -48,45 +44,16 @@ def f(x) -> str:
     return f"{float(x):.6f}"
 
 
-def deap_rows() -> list[dict]:
-    df = pd.read_csv(DEAP_BASELINE)
-    models = {
-        "de_svm": "DE + LinearSVC",
-        "psd_svm": "PSD + LinearSVC",
-        "libeer_svm_de_lds": "DE-LDS + LibEER RBF-SVM",
-    }
-    rows = []
-    for _, r in df[df["model"].isin(models)].iterrows():
-        protocol = str(r["protocol"])
-        n_units = 32 if protocol == "subject-dependent" else 6
-        rows.append(
-            {
-                "dataset_id": "deap",
-                "task": str(r["task"]),
-                "protocol": f"BP-001 v2.0 {protocol}",
-                "unit": "subject",
-                "arm": "LibEER",
-                "method_family": "classical",
-                "method": models[r["model"]],
-                "metric": "macro_f1",
-                "mean": f(r["subject_f1"]),
-                "std": f(r["seed_sd"]),
-                "ci_low": f(r["lo"]),
-                "ci_high": f(r["hi"]),
-                "n_units": n_units,
-                "seed": "42-46",
-                "confirmatory": "true",
-                "source_run": str(DEAP_BASELINE.relative_to(PROJECT)),
-                "notes": "Subject-weighted trial Macro-F1; 5 seeds; 95% percentile bootstrap by subject."
-                + (" 6 test subjects per seed." if protocol == "subject-independent" else ""),
-            }
-        )
-    return rows
+def existing_deap_rows() -> list[dict]:
+    if not OUT.exists():
+        return []
+    with OUT.open(encoding="utf-8") as fh:
+        return [row for row in csv.DictReader(fh) if row["dataset_id"] == "deap"]
 
 
 SIX_TASK = {
     "chbmit": {
-        "path": DATASET_ROOT / "chbmit/runs/20261208-chbmit-primary-cv/metrics.json",
+        "path": PROJECT / "runs/20261208-chbmit-primary-cv/metrics.json",
         "task": "seizure vs non-seizure",
         "unit": "patient",
         "seed": "42 (5x5 CV)",
@@ -94,7 +61,7 @@ SIX_TASK = {
         "notes": "Primary 22 patients; 5-fold x 5-repeat grouped CV; subject macro-F1.",
     },
     "hmc": {
-        "path": DATASET_ROOT / "hmc/runs/20261208-hmc-formal-b1/metrics.json",
+        "path": PROJECT / "runs/20261208-hmc-formal-b1/metrics.json",
         "task": "5-class sleep staging",
         "unit": "subject",
         "seed": "42",
@@ -102,7 +69,7 @@ SIX_TASK = {
         "notes": "23 test subjects; subject macro-F1; paired bootstrap by subject.",
     },
     "cucovid": {
-        "path": DATASET_ROOT / "cucovid/runs/20261208-cucovid-formal-b1/metrics.json",
+        "path": PROJECT / "runs/20261208-cucovid-formal-b1/metrics.json",
         "task": "COVID vs control",
         "unit": "subject",
         "seed": "42",
@@ -110,7 +77,7 @@ SIX_TASK = {
         "notes": "26 test subjects; subject-level; test seen before BP-002 freeze; exploratory.",
     },
     "bci2a": {
-        "path": DATASET_ROOT / "bci2a/runs/20261208-bci2a-formal-loso/metrics.json",
+        "path": PROJECT / "runs/20261208-bci2a-formal-loso/metrics.json",
         "task": "4-class motor imagery",
         "unit": "subject",
         "seed": "42",
@@ -118,7 +85,7 @@ SIX_TASK = {
         "notes": "9-fold LOSO; subject macro-F1.",
     },
     "bci2b": {
-        "path": DATASET_ROOT / "bci2b/runs/20261208-bci2b-formal-loso/metrics.json",
+        "path": PROJECT / "runs/20261208-bci2b-formal-loso/metrics.json",
         "task": "2-class motor imagery",
         "unit": "subject",
         "seed": "42",
@@ -126,7 +93,7 @@ SIX_TASK = {
         "notes": "9-fold LOSO; subject macro-F1.",
     },
     "nmt": {
-        "path": DATASET_ROOT / "nmt/runs/20261208-nmt-formal-b1/metrics.json",
+        "path": PROJECT / "runs/20261208-nmt-formal-b1/metrics.json",
         "task": "normal vs abnormal",
         "unit": "recording",
         "seed": "42",
@@ -141,7 +108,7 @@ def six_task_rows() -> list[dict]:
     for dataset_id, spec in SIX_TASK.items():
         d = json.loads(spec["path"].read_text())
         protocol = d.get("protocol", "")
-        source = str(spec["path"].relative_to(DATASET_ROOT))
+        source = str(spec["path"].relative_to(PROJECT))
 
         if dataset_id in ("chbmit", "hmc"):
             res = d["results"]
@@ -251,7 +218,7 @@ def six_task_rows() -> list[dict]:
 
 
 def main() -> None:
-    rows = deap_rows() + six_task_rows()
+    rows = existing_deap_rows() + six_task_rows()
     order = {k: i for i, k in enumerate(["deap", "chbmit", "hmc", "cucovid", "bci2a", "bci2b", "nmt"])}
     rows.sort(key=lambda r: (order[r["dataset_id"]], r["task"], r["arm"], r["method"]))
     with OUT.open("w", encoding="utf-8", newline="") as fh:

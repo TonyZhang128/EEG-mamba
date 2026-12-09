@@ -58,7 +58,9 @@
 | 小文件产物 | `figures/*.png`、`standardizer.npz` |
 | 汇总报告 | `results/` 下的报告与小图 |
 
-**不回传**：`model.pt`、`*.pth`、`*.ckpt`、`tensorboards/`、`*.npy`、除 `standardizer.npz` 外的 `*.npz`。
+**不回传**：默认不同步 `model.pt`、`*.pth`、`*.ckpt`、`tensorboards/`、`*.npy`、除 `standardizer.npz` 外的 `*.npz`。
+
+**只保留 best 权重**：确需同步权重时，每个 Run 只同步验证集最优（best）checkpoint；中间 step/epoch checkpoint 和非最优权重不同步，留在服务器。
 
 每台实例的权重留在服务器 `runs/<run-id>/`；`down` 会为每个 Run 写本地 `runs/<run-id>/weights.json`，记录远程路径、字节数和 SHA-256。需要某个权重时单独拉取，不进入默认同步。
 

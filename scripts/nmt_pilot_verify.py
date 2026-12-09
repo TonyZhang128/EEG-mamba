@@ -10,7 +10,7 @@ Usage:
     PYTHONPATH=. uv run --locked --group multidataset \
       python scripts/nmt_pilot_verify.py \
         --config configs/multidataset/nmt.yaml \
-        --run-dir /Users/zinnia/research/dataset/nmt/runs/<run_id> \
+        --run-dir /Users/zinnia/research/EEG-mamba/runs/<run_id> \
         --out docs/03_Methods_Experiments/EXP-035_evidence/nmt_pilot_verify.json
 """
 

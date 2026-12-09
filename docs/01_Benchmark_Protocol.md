@@ -20,7 +20,7 @@
 
 ### 1.2 数据质量、排除与已知问题
 
-- **DEAP**：官方预处理版 32 被试 × 40 trial；32 导 EEG + 8 导外周，只使用 32 导 EEG。标签规则为 low ≤ 5 / high > 5：valence 572 low / 708 high（16 个恰等于 5），arousal 543 low / 737 high（17 个恰等于 5）。历史文档中 724/556、754/526 是 `high ≥ 5` 的旧口径，不再作为当前计数。
+- **DEAP**：官方预处理版 32 被试 × 40 trial；32 导 EEG + 8 导外周，只使用 32 导 EEG。标签规则为 low ≤ 5 / high > 5：valence 572 low / 708 high（16 个恰等于 5），arousal 543 low / 737 high（17 个恰等于 5）。
 - **CHB-MIT**：683/686 个 EDF 可映射到 18 导共同双极；`chb12_27/28/29` 因 CS2 参考/单极导联排除，涉及 13 次发作。chb09 在通道级规则下仅 62/139 个发作窗口有效（44.6%），归档为 Exploratory，不进入 Primary 主分析。Primary 队列在完整预处理下的发作窗口保留 5,296/5,515（96.0%），non-seizure 保留 99.72%。
 - **HMC**：151 人、4 导、30 s epoch；SN032 因 EDF 削顶仅保留 97/1188 个 epoch（8.2%），主方案保留并做纳入/排除敏感性分析。W/N1 的保留率低于 N2/N3/R。
 - **CUCOVID**：原始 172 人（87+85），可评价 170 人（87 COVID / 83 control）；只取无光刺激闭眼静息段，排除 photic/recovery 与不可核验边界。13 名 COVID、0 名 control 存在不可核验边界；2 名 control 没有 4 s 闭眼段。`LLAMANDO` 主分析只作质量标记。test 26 人在协议冻结前用于敏感性分析，因此正式结论按 exploratory 报告。
@@ -46,37 +46,7 @@ DEAP 仅学术研究 EULA，限制再分发；CHB-MIT 为 ODC-By 1.0；HMC 为 C
     runs/<run_id>/                # 每次运行产物
 ```
 
-`raw` 是符号链接：DEAP 指向 `data_preprocessed_matlab`，其余指向 `/Volumes/EAGET/...`。U 盘卸载后该链接悬空，但 `store/` 与 `runs/` 仍在本地磁盘。
-
-`catalog.csv` 一行一个数据集，列：`dataset_id, name, task, unit, n_units, channels, native_sfreq, sfreq, window_s, step_s, split, split_sha256, store_id, store_sha256, status, license, redistributable, root, manifest`。
-
-`dataset_description.json` 字段包括 `DatasetID`、`Name`、`Task`、`Unit`、`NUnits`、`Channels`、`NativeSamplingRate`、`SamplingRate`、`WindowSeconds`、`StepSeconds`、`Split`、`SplitSHA256`、`StoreID`、`StoreSHA256`、`Source`、`License`、`Status`、`Exclusions`。许可证未核实的字段标 `TODO`，不臆造。
-
-`manifest.csv` 逐产物记录：`dataset_id, kind, path, target, sha256, bytes, source, license, notes`。`kind` 为 `raw` / `store` / `processed` / `run` / `record`。Store 的 SHA-256 直接取自 `store_manifest.json`；Run 的 SHA-256 取 `metrics.json`（存在时）；raw 目录在只读 U 盘上，不计算目录级校验和。
-
-### 1.5 `data/` 符号链接
-
-项目 `data/` 下只放相对符号链接，不放实体文件：
-
-```text
-data/
-  deap -> ../../dataset/DEAP
-  chbmit -> ../../dataset/chbmit
-  hmc -> ../../dataset/hmc
-  cucovid -> ../../dataset/cucovid
-  bci2a -> ../../dataset/bci2a
-  bci2b -> ../../dataset/bci2b
-  nmt -> ../../dataset/nmt
-  deapdata -> ../../dataset/DEAP/data_preprocessed_matlab
-  raw -> ../../dataset/DEAP/data_original
-  processed -> ../../dataset/processed
-  eegmmidb-1.0.0 -> ../../dataset/_assets/eegmmidb-1.0.0
-  pretrained -> ../../dataset/_assets/pretrained
-```
-
-`deapdata`、`raw`、`processed` 是兼容旧入口的别名；新代码优先使用 `data/<dataset_id>/`。
-
-### 1.6 未纳入当前 Benchmark 的本地数据
+### 1.5 未纳入当前 Benchmark 的本地数据
 
 这些目录存在，但不参与当前 RQ / 结果矩阵；不要把它们和七个 benchmark 数据集混在一起报告。
 
@@ -90,7 +60,7 @@ data/
 | SeizeIT2 / Helsinki / Nakanishi2015 / BNCI2014_004 | `/Volumes/EAGET/...` | 原始盘存在；未纳入当前 benchmark |
 | harmnqeeg_cross_spec / 脑电-精分双向 | `/Volumes/EAGET/...` | 原始盘存在；未审计，不引用 |
 
-### 1.7 维护与校验
+### 1.6 维护与校验
 
 ```bash
 cd /Users/zinnia/research/EEG-mamba

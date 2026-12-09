@@ -74,7 +74,7 @@ DATASETS = [
         "split": "subject-dependent 24/8/8; subject-independent 20/6/6",
         "split_sha256": "",
         "store_id": "deap-processed-cache",
-        "store_path": DATASET_ROOT / "processed/deap",
+        "store_path": DATASET_ROOT / "DEAP/deap",
         "store_sha256": "1ee9a1d32baf60effefb167a7520288128961d80b4e7c04f0d17c79cfcd3d6df",
         "status": "complete: 180 formal runs (BP-001 v2.0); v2.1/v2.2 add Conformer/FAT/EEGMamba",
         "source": "https://www.eecs.qmul.ac.uk/mmv/datasets/deap/",
@@ -312,7 +312,7 @@ def write_description(spec: dict) -> None:
 
 
 def write_readme(spec: dict) -> None:
-    store_display = "../../processed/deap" if spec["id"] == "deap" else f"store/{spec['store_id']}/"
+    store_display = "../../DEAP/deap" if spec["id"] == "deap" else f"store/{spec['store_id']}/"
     text = f"""# {spec['name']}
 
 - Dataset ID: `{spec['id']}`
@@ -405,7 +405,7 @@ def write_manifest(spec: dict) -> None:
     if spec["id"] == "deap":
         add(
             "processed",
-            "../../processed/deap",
+            "../../DEAP/deap",
             str(spec["store_path"]),
             spec["store_sha256"],
             du_bytes(spec["store_path"]),
@@ -494,7 +494,7 @@ def ensure_data_links() -> None:
         ensure_symlink(spec["root"] / "raw", spec["raw_link_target"])
     ensure_symlink(data / "deapdata", "../../dataset/DEAP/data_preprocessed_matlab")
     ensure_symlink(data / "raw", "../../dataset/DEAP/data_original")
-    ensure_symlink(data / "processed", "../../dataset/processed")
+    ensure_symlink(data / "processed", "../../dataset/DEAP")
     ensure_symlink(data / "eegmmidb-1.0.0", "../../dataset/_assets/eegmmidb-1.0.0")
     ensure_symlink(data / "pretrained", "../../dataset/_assets/pretrained")
 

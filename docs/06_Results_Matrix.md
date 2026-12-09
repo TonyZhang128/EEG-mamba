@@ -30,7 +30,7 @@ DEAP 使用 LibEER 风格的 1 s 窗口、DE/PSD 特征；与六任务的四档�
 | subject-independent | Valence | 0.3704 ± 0.0581 [0.3471, 0.3911] | 0.3464 ± 0.0258 [0.3236, 0.3691] | **0.3890 ± 0.0507 [0.3526, 0.4252]** | 6 / seed |
 | subject-independent | Arousal | 0.3823 ± 0.0449 [0.3522, 0.4104] | 0.3672 ± 0.0145 [0.3360, 0.3973] | **0.4015 ± 0.0344 [0.3670, 0.4360]** | 6 / seed |
 
-来源：`runs/exp-002/20261201-163037_statistics_83a465fe/baseline.csv`；5 seeds（42–46）；被试加权 trial Macro-F1；95% percentile bootstrap 按被试重采样。完整数值和 pooled 列见 [EXP-002 证据](03_Methods_Experiments/EXP-002_evidence/baselines.md)。
+来源：`docs/03_Methods_Experiments/EXP-002_evidence/baselines.md`（原 Run 已随 RQ-001～004 停止清理）；5 seeds（42–46）；被试加权 trial Macro-F1；95% percentile bootstrap 按被试重采样。完整数值和 pooled 列见 [EXP-002 证据](03_Methods_Experiments/EXP-002_evidence/baselines.md)。
 
 ## 3. 六任务 B1 LinearSVC
 
@@ -58,13 +58,13 @@ DEAP 使用 LibEER 风格的 1 s 窗口、DE/PSD 特征；与六任务的四档�
 
 | 数据集 | 源文件 |
 | --- | --- |
-| DEAP | `runs/exp-002/20261201-163037_statistics_83a465fe/baseline.csv` |
-| CHB-MIT | `dataset/chbmit/runs/20261208-chbmit-primary-cv/metrics.json` |
-| HMC | `dataset/hmc/runs/20261208-hmc-formal-b1/metrics.json` |
-| CUCOVID | `dataset/cucovid/runs/20261208-cucovid-formal-b1/metrics.json` |
-| BCI 2a | `dataset/bci2a/runs/20261208-bci2a-formal-loso/metrics.json` |
-| BCI 2b | `dataset/bci2b/runs/20261208-bci2b-formal-loso/metrics.json` |
-| NMT | `dataset/nmt/runs/20261208-nmt-formal-b1/metrics.json` |
+| DEAP | `docs/03_Methods_Experiments/EXP-002_evidence/baselines.md`（原 Run 已清理） |
+| CHB-MIT | `runs/20261208-chbmit-primary-cv/metrics.json` |
+| HMC | `runs/20261208-hmc-formal-b1/metrics.json` |
+| CUCOVID | `runs/20261208-cucovid-formal-b1/metrics.json` |
+| BCI 2a | `runs/20261208-bci2a-formal-loso/metrics.json` |
+| BCI 2b | `runs/20261208-bci2b-formal-loso/metrics.json` |
+| NMT | `runs/20261208-nmt-formal-b1/metrics.json` |
 
 重新生成：
 

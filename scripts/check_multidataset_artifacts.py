@@ -13,6 +13,8 @@ import zarr
 from src.preprocess.splits import split_hash
 from src.preprocess.store import _array_sha256, store_sha256
 
+PROJECT = Path(__file__).resolve().parents[1]
+
 
 def main() -> None:
     parser = argparse.ArgumentParser()
@@ -22,9 +24,9 @@ def main() -> None:
 
     dataset_dir = Path(args.dataset_dir)
     if args.run_id:
-        run_path = dataset_dir / "runs" / args.run_id
+        run_path = PROJECT / "runs" / args.run_id
     else:
-        run_path = sorted(p for p in (dataset_dir / "runs").iterdir() if p.is_dir())[-1]
+        run_path = sorted(p for p in (PROJECT / "runs").iterdir() if p.is_dir())[-1]
     summary = json.loads((run_path / "run.json").read_text(encoding="utf-8"))
     dataset = summary["dataset"]
 

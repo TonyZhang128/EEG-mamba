@@ -27,7 +27,7 @@
 ## 3. 记录与回传
 
 - 新记录用 `uv run --locked python tools/new_record.py method|experiment ...` 创建；ID 与实验索引由脚本维护。
-- Run 产物与 provenance 由训练入口生成；`runs/` 只增不改（Write/Edit 与直接 `rm`/`mv` 由 hook 拦截）。服务器 Run 按原 ID 回传，`tools/sync_server.py verify` 校验后再报完成（规范见 docs/05 §4）。
+- Run 产物与 provenance 由训练入口生成；`runs/` 只增不改（Write/Edit 与直接 `rm`/`mv` 由 hook 拦截）。服务器 Run 按原 ID 回传，默认不同步权重，确需时只保留 best checkpoint；`tools/sync_server.py verify` 校验后再报完成（规范见 docs/05 §4）。
 - 研究目标/假设写 [docs/00](docs/00_Research_Overview.md)，文献写 [docs/02](docs/02_Related_Work.md)，发现/决策写 [docs/04](docs/04_Research_Findings.md)；数据集与矩阵按 [Docs 索引 §5](docs/README.md#5-维护触发条件) 重建。
 
 ## 4. 工程约定
