@@ -6,7 +6,7 @@
 
 ## 1. 阅读规则
 
-- 一行 = `dataset × task × protocol × arm × method`；`arm` 为多数据集基准协议（BP-002）的四档预处理，DEAP 行为 `LibEER`。
+- 一行 = `dataset × task × protocol × arm × method`；`arm` 为跨任务四档预处理，DEAP 行为 `LibEER`。`protocol` 列保留历史 Run 的 `BP-001`/`BP-002` 值，映射见 [01 §7.8](01_Benchmark_Protocol.md#78-版本变更与历史映射)。
 - `method_family` 固定为 `classical` / `deep` / `foundation`。`LinearSVC` 是 `classical`，不等于 SOTA。
 - `metric` 为 `macro_f1` 或 `macro_f1_delta`（完整预处理 − 格式基线）；`n_units` 是独立单元数（subject/patient/recording）。
 - `confirmatory=true` 才进入主判定；`false` 表示 exploratory 或单种子，不能当作确认性证据。

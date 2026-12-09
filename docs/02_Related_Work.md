@@ -1,83 +1,482 @@
 # Related Work
 
-按研究方向分类。只录入可核实文献；未核实条目在 TODO 中标记，不虚构引用或数值。
+按研究方向分类。只录入可核实文献；未核实条目在 TODO 中标记，不虚构引用或数值。每条先列题名、来源与链接，再用中文概述方法与核心贡献；数据、结果出处、许可、局限与关联 RQ 附在其后。
 
-## 1. 方向：情绪 EEG 数据集
+## 1. 数据集论文
 
-| 文献 ID | 标题 / 作者 / 年份 / 期刊会议 | DOI 或来源链接 | 核心方法 | 创新点 | 结果及原始位置 | 局限性 | 关联 RQ |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| RW-001 | DEAP: A Database for Emotion Analysis using Physiological Signals. Koelstra et al., 2012, IEEE Transactions on Affective Computing 3(1):18–31 | 10.1109/T-AFFC.2011.15 | 32 名被试观看 40 段音乐视频，记录 32 导 EEG 与 8 导外周生理信号，采集 valence/arousal/dominance/liking 自评 | 同时提供 EEG、外周生理与面部视频的多模态情绪数据 | 数据集描述与统计见原文；本项目未复制其数值 | 样本量小、单会话、实验室诱发情绪；跨被试泛化困难 | RQ-001 |
+本节记录当前 benchmark 七个数据集的数据论文；模型文献见后续方向。
+
+### RW-001 · DEAP
+
+**DEAP: A Database for Emotion Analysis using Physiological Signals** · IEEE Transactions on Affective Computing 3(1):18–31, 2012 · [DOI](https://doi.org/10.1109/T-AFFC.2011.15)
+
+32 名被试观看 40 段音乐视频，记录 32 导 EEG 与 8 导外周生理信号，采集 valence/arousal/dominance/liking 自评。核心贡献：
+1. 同时提供 EEG、外周生理与面部视频的多模态情绪数据。
+
+- **数据**：32 名被试 × 40 个 trial；本项目只使用 32 导 EEG，128 Hz、1 s 窗。数据集描述与统计见原文，本项目未复制其数值。
+- **许可**：仅学术研究 EULA，限制再分发。
+- **局限**：样本量小、单会话、实验室诱发情绪；跨被试泛化困难。
+- **关联**：RQ-001。
+
+---
+
+### RW-039 · CHB-MIT
+
+**CHB-MIT Scalp EEG Database** · PhysioNet, 2010 · [数据集 DOI](https://doi.org/10.13026/C2K01R) · [PhysioNet](https://physionet.org/content/chbmit/1.0.0/) · [原始文献](http://hdl.handle.net/1721.1/54669)
+
+儿童医院 Boston 采集的难治性癫痫患者长程头皮 EEG，含专家标注的发作起止；原始文献为 Shoeb 的 MIT 博士论文。核心贡献：
+1. 提供带发作标注的连续长程 EEG，成为癫痫检测的常用公开基准。
+
+- **数据**：本项目使用 22 人 Primary 队列、18 导共同双极，256→128 Hz 重采样；chb09 因通道级规则归档 Exploratory。
+- **许可**：ODC-By 1.0。
+- **关联**：`chbmit`（癫痫检测，§3）。
+
+---
+
+### RW-040 · HMC
+
+**Haaglanden Medisch Centrum sleep staging database** · PhysioNet, 2022 · PLoS ONE 16(8):e0256111, 2021 · [数据集 DOI](https://doi.org/10.13026/t79q-fr32) · [PhysioNet](https://physionet.org/content/hmc-sleep-staging/1.1/) · [论文](https://doi.org/10.1371/journal.pone.0256111)
+
+151 人整夜多导睡眠记录，含 4 导 EEG，按 30 s epoch 标注 W/N1/N2/N3/R；配套论文用跨数据库验证评估深度学习自动睡眠分期。核心贡献：
+1. 提供完整整夜 PSG 与专家分期标注，支持睡眠分期模型训练与跨库验证。
+
+- **数据**：本项目使用 151 人，按 106/22/23 划分；SN032 因 EDF 削顶只保留 97/1188 个 epoch，做纳入/排除敏感性分析。
+- **许可**：CC BY 4.0。
+- **关联**：`hmc`（睡眠分期，§4）。
+
+---
+
+### RW-041 · BCI Competition IV 2a/2b
+
+**Review of the BCI Competition IV** · Frontiers in Neuroscience 6:55, 2012 · [DOI](https://doi.org/10.3389/fnins.2012.00055) · [BCI Competition IV](http://www.bbci.de/competition/iv/)
+
+BCI Competition IV 的官方综述，描述 2a（9 名被试四类运动想象，22 导 EEG，250 Hz）与 2b（9 名被试二类运动想象，3 导双极 EEG，250 Hz）的采集、范式与评估协议。核心贡献：
+1. 统一发布 2a/2b 数据集与官方评估规则，使其成为运动想象解码的常用基准。
+
+- **数据**：本项目分别使用 `bci2a`（22 导）与 `bci2b`（3 导），均按 LOSO 9 折划分并重采样到 128 Hz。
+- **许可**：CC BY-ND 4.0；衍生数据再分发需单独核对。
+- **关联**：`bci2a`、`bci2b`（运动想象，§5）。
+
+---
+
+### RW-042 · CUCOVID
+
+**A COVID-19 survivors and close contacts EEG dataset** · Research Square 预印本, 2026 · [预印本 DOI](https://doi.org/10.21203/rs.3.rs-10286038/v1) · [OpenNeuro](https://openneuro.org/datasets/ds008082/versions/1.0.0) · [数据集 DOI](https://doi.org/10.18112/openneuro.ds008082.v1.0.0)
+
+古巴神经科学中心采集的 COVID-19 康复者与密切接触者静息态 EEG，10-20 蒙太奇，BIDS 格式。核心贡献：
+1. 提供同一采集流程下的 COVID-19 康复者与健康对照静息态 EEG，用于二分类评估。
+
+- **数据**：本项目只取无光刺激闭眼静息段，可评价 170 人（87 COVID / 83 control），21 导、200→128 Hz、4 s/2 s 窗；正式结论按 exploratory 报告。
+- **许可**：CC0 1.0。
+- **关联**：`cucovid`（临床 EEG 二分类，§6）。
+
+---
+
+### RW-043 · NMT
+
+**The NMT Scalp EEG Dataset: An Open-Source Annotated Dataset of Healthy and Pathological EEG Recordings for Predictive Modeling** · Frontiers in Neuroscience 15:755817, 2022 · [DOI](https://doi.org/10.3389/fnins.2021.755817) · [Zenodo 数据](https://zenodo.org/records/10909103)
+
+NUST-MH-TUKL 采集的 2,417 条头皮 EEG（约 625 小时），19 个头皮电极（另加 A1/A2 参考），200 Hz；专家标注为 normal/abnormal（2002/415）。核心贡献：
+1. 提供南亚人群的公开正常/异常 EEG 标注语料，用于预测建模与跨库泛化。
+
+- **数据**：本项目 2,417 人（subject 与 recording 1:1），按 1692/363/362 划分；训练集按 recording 分层抽样，窗口上限 100k，200→128 Hz、4 s/2 s 窗。
+- **许可**：CC BY 4.0。
+- **关联**：`nmt`（临床 EEG 二分类，§6）。
+
+---
 
 ## 2. 方向：序列模型
 
-| 文献 ID | 标题 / 作者 / 年份 / 期刊会议 | DOI 或来源链接 | 核心方法 | 创新点 | 结果及原始位置 | 局限性 | 关联 RQ |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| RW-002 | Long Short-Term Memory. Hochreiter & Schmidhuber, 1997, Neural Computation 9(8):1735–1780 | 10.1162/neco.1997.9.8.1735 | 门控循环单元，缓解梯度消失 | 长程依赖建模的经典循环结构 | 方法论文；结果见原文 | 逐时刻递推，长序列训练并行度低 | RQ-001 |
-| RW-003 | Mamba: Linear-Time Sequence Modeling with Selective State Spaces. Gu & Dao, 2023, arXiv:2312.00752（COLM 2024） | arXiv:2312.00752 | 输入相关的 selective SSM，配合硬件感知并行扫描 | 线性时间、内容感知的序列建模 | 语言/音频/DNA 等任务结果见原文；本项目未复现其数值 | 官方高效实现依赖 CUDA/triton；纯 PyTorch 实现速度受限 | RQ-001 |
+### RW-002 · LSTM
+
+**Long Short-Term Memory** · Neural Computation 9(8):1735–1780, 1997 · [DOI](https://doi.org/10.1162/neco.1997.9.8.1735)
+
+提出门控循环单元，缓解梯度消失。核心创新点：
+1. 长程依赖建模的经典循环结构。
+
+- **结果**：方法论文；结果见原文。
+- **局限**：逐时刻递推，长序列训练并行度低。
+- **关联**：RQ-001。
+
+---
+
+### RW-003 · Mamba
+
+**Mamba: Linear-Time Sequence Modeling with Selective State Spaces** · arXiv:2312.00752（COLM 2024） · [arXiv](https://arxiv.org/abs/2312.00752)
+
+提出输入相关的 selective SSM，配合硬件感知并行扫描。核心创新点：
+1. 线性时间、内容感知的序列建模。
+
+- **结果**：语言/音频/DNA 等任务结果见原文；本项目未复现其数值。
+- **局限**：官方高效实现依赖 CUDA/triton；纯 PyTorch 实现速度受限。
+- **关联**：RQ-001。
+
+---
 
 ## 3. 方向：Mamba 与 EEG 基础模型
 
-| 文献 ID | 标题 / 作者 / 年份 / 期刊会议 | DOI 或来源链接 | 核心方法 | 创新点 | 结果及原始位置 | 局限性 | 关联 RQ |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| RW-006 | EEGMamba: An EEG foundation model with Mamba. Jiquan Wang, Sha Zhao, Zhiling Luo, Yangxuan Zhou, Shijian Li, Gang Pan. Neural Networks, 2025 | 10.1016/j.neunet.2025.107816 · [代码](https://github.com/wjq-learning/EEGMamba) · [权重](https://huggingface.co/weighting666/EEGMamba) | 200 点 patch 的时域卷积 + FFT 幅值嵌入；12 层 Mamba2 编码器，层间 flip token 序列（criss-cross）；大规模多数据集自监督预训练 | 把 Mamba2 与 criss-cross 结构用于 EEG 基础模型，并发布预训练权重 | 论文报告 6 个下游数据集的结果；本仓库未核实其中是否包含 DEAP，未复制任何论文数值 | 预训练语料与 DEAP 的采集、通道、采样率不同；下游适配依赖 200 Hz/200 点 patch；不同论文的下游划分与指标不可直接比较 | RQ-003 |
-| RW-007 | CBraMod: A Criss-Cross Brain Foundation Model for EEG Decoding. Jiquan Wang et al., ICLR 2025 | [OpenReview](https://openreview.net/forum?id=NPNUHgHF2w) | 把 EEG 切成通道 × patch token，用双向 criss-cross Transformer 编码并自监督预训练 | EEG 基础模型的 criss-cross 表示学习 | 结果见原文；本仓库未复现 | EEGMamba 的仓库结构与 criss-cross 序列翻转来自该工作；两者不是同一模型 | RQ-003 |
+### RW-006 · EEGMamba
+
+**EEGMamba: An EEG foundation model with Mamba** · Neural Networks, 2025 · [DOI](https://doi.org/10.1016/j.neunet.2025.107816) · [Github](https://github.com/wjq-learning/EEGMamba) · [权重](https://huggingface.co/weighting666/EEGMamba)
+
+200 点 patch 的时域卷积 + FFT 幅值嵌入；12 层 Mamba2 编码器，层间 flip token 序列（criss-cross）；大规模多数据集自监督预训练。核心创新点：
+1. 把 Mamba2 与 criss-cross 结构用于 EEG 基础模型，并发布预训练权重。
+
+- **结果**：论文报告 6 个下游数据集的结果；本仓库未核实其中是否包含 DEAP，未复制任何论文数值。
+- **局限**：预训练语料与 DEAP 的采集、通道、采样率不同；下游适配依赖 200 Hz/200 点 patch；不同论文的下游划分与指标不可直接比较。
+- **关联**：RQ-003；本仓库 M-006。
+
+---
+
+### RW-007 · CBraMod
+
+**CBraMod: A Criss-Cross Brain Foundation Model for EEG Decoding** · ICLR 2025 · [OpenReview](https://openreview.net/forum?id=NPNUHgHF2w)
+
+把 EEG 切成通道 × patch token，用双向 criss-cross Transformer 编码并自监督预训练。核心创新点：
+1. EEG 基础模型的 criss-cross 表示学习。
+
+- **结果**：结果见原文；本仓库未复现。
+- **局限**：EEGMamba 的仓库结构与 criss-cross 序列翻转来自该工作；两者不是同一模型。
+- **关联**：RQ-003。
+
+---
 
 ## 4. 方向：Mamba 用于 EEG 分类与基础模型（2024–2026）
 
-2026-12-08 核验。下表只记录实际打开过论文页或仓库页的条目；仓库对应关系、许可证与可用性按当日 GitHub API、文件树、README 与 LICENSE 记录。未运行外部仓库，未复现论文数值；RW-006 已记录 EEGMamba，本节不重复。
+2026-12-08 核验。本节只记录实际打开过论文页或仓库页的条目；仓库对应关系、许可证与可用性按当日 GitHub API、文件树、README 与 LICENSE 记录。未运行外部仓库，未复现论文数值；RW-006 已记录 EEGMamba，本节不重复。
 
 ### 已核验代码仓库、可作为候选 baseline
 
-| 文献 ID | 标题 / 作者 / 年份 / 期刊会议 | DOI 或来源链接 | 核心方法 | 创新点 | 结果及原始位置 | 局限性 | 关联 RQ |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| RW-008 | FEMBA: Efficient and Scalable EEG Analysis with a Bidirectional Mamba Foundation Model. Anna Tegon, Thorir Mar Ingolfsson, Xiaying Wang, Luca Benini, Yawei Li. EMBC 2025 | 10.1109/embc58623.2025.11252697 · arXiv:2502.06438 · [代码](https://github.com/pulp-bio/BioFoundation) · [权重](https://huggingface.co/PulpBio/FEMBA) | 双向 Mamba + patch embedding 的自监督 EEG 基础模型，支持 frozen 与 fine-tune | 把双向 SSM 用于跨数据集 EEG 基础模型，并发布多任务权重 | 下游 TUAB/TUAR/TUSL 结果见原文；本仓库未复现 | 代码 Apache-2.0，权重 CC-BY-ND-4.0（禁止衍生）；依赖固定 patch 与采样率；论文数据集与本地六任务不同 | RQ-006 |
-| RW-009 | LuMamba: Latent Unified Mamba for Electrode Topology-Invariant and Efficient EEG Modeling. Danaé Broustail, Anna Tegon, Thorir Mar Ingolfsson, Yawei Li, Luca Benini. arXiv:2603.19100，EUSIPCO 2026 | arXiv:2603.19100 · [代码](https://github.com/pulp-bio/BioFoundation) · [权重](https://huggingface.co/PulpBio/LuMamba) | 电极拓扑不变的隐空间编码 + 双向 Mamba；约 4.6M 参数 | 让同一模型适配不同导联布局，降低跨数据集迁移成本 | 结果见原文；本仓库未复现 | 与 FEMBA 同仓库；权重 CC-BY-ND-4.0；需按其数据契约切 patch | RQ-006 |
-| RW-010 | SAMBA: Toward an EEG Foundation Model via Differential Mamba and Coordinate-Driven Spatial Embedding. Jiazhen Hong, Geoffrey Mackellar, Soheila Ghane. arXiv:2511.18571，NeurReps 2026 | arXiv:2511.18571 · [代码](https://github.com/Jiazhen-Hong/SAMBA) · [权重](https://huggingface.co/Dcode-AI/SAMBA-2s) | U 形编码器-解码器 + 多头部差分 Mamba + 3D 坐标空间嵌入；长序列自监督 | 面向长时 EEG 的线性复杂度基础模型，支持异构导联 | 13 个数据集结果见原文；本仓库未复现 | 仓库无 LICENSE；权重无明确许可证；长上下文预训练，短窗任务需适配 | RQ-006 |
-| RW-011 | EEG-ConvMamba: Motor imagery EEG decoding and visualization via convolutional neural networks and Mamba. Jianxi Huang, Yinghui Chang, Sen Yang, Jigang Tong, Kai Zhang, Shengzhi Du. Biomedical Signal Processing and Control, 2026 | 10.1016/j.bspc.2026.110357 · [代码](https://github.com/Jianxi-Huang/EEG-ConvMamba) | 多分支 CNN 前端 + Mamba 长程建模 + Smooth Grad-CAM | 卷积局部特征与 Mamba 全局扫描结合，面向运动想象 | 作者报告 BCI-IV-2a 80.06%、High-Gamma 97.09%、OpenBMI 72.26%（subject-dependent）；本仓库未复现 | 无 LICENSE、无权重；依赖 mamba-ssm/causal-conv1d；2a 原生 250 Hz/22 导，与本地 128 Hz 契约不同 | RQ-006 |
-| RW-012 | EvoBrain: Dynamic Multi-Channel EEG Graph Modeling for Time-Evolving Brain Networks. Rikuto Kotoge, Zheng Chen, Tasuku Kimura, Yasuko Matsubara, Takufumi Yanagisawa, Haruhiko Kishima, Yasushi Sakurai. NeurIPS 2025 Spotlight | arXiv:2509.15857 · [代码](https://github.com/Kotoge/EvoBrain) | 动态图 + 双流 Mamba，用于癫痫检测/预测 | 把通道图演化与 SSM 结合，面向长时临床 EEG | TUSZ 检测/预测结果见原文；本仓库未复现 | MIT；数据用 TUSZ v1.5.2（已停发）；图构建依赖 19 导与固定预处理；无权重 | RQ-006 |
-| RW-013 | EEG-Mamba-S: A Lightweight State-Space Model for Few-Channel Wearable Seizure Prediction（仓库自述，未找到论文/DOI）. majoanne, 2026 | [代码](https://github.com/majoanne/EEG-Mamba-S) | 4 层 Mamba（d_model 200）+ Focal Loss + 随机欠采样；2 通道 30 s | 面向可穿戴少通道癫痫预测的轻量 SSM | 作者报告 SeizeIT2 ROC-AUC 0.9020 ± 0.0067；CHB-MIT 结果见仓库表；本仓库未复现 | 无同行评议、无 LICENSE；2 通道双极输入，与本地 CHB 18 导不同；仓库 0★，未独立验证 | RQ-006 |
-| RW-014 | MSGM: a multi-scale spatiotemporal graph Mamba for EEG emotion recognition. Hanwen Liu, Yifeng Gong, Zuwei Yan, Zeheng Zhuang, Jiaxuan Lu. Frontiers in Neuroscience, 2026 | 10.3389/fnins.2026.1665145 · [代码](https://github.com/hanwenliu6825/MSGM) | 多窗 rPSD + PCC/曼哈顿/高斯空间先验 + ChebyNet + MSST-Mamba | 多尺度时空图与 Mamba 融合，面向情绪识别 | 结果见原文；本仓库未复现 | MIT；仓库只有模型、预处理与 smoke forward，无训练循环；SEED/FACED 62/32 导蒙太奇 | RQ-006 |
-| RW-015 | EEG-ChiMamba: Towards a Robust Mamba-Based Architecture for Dementia Detection from Resting State Electroencephalography. Christopher Neves, Christopher J. Steele, Yiming Xiao. bioRxiv 2026 | 10.64898/2026.03.23.713697 · [代码](https://github.com/HealthX-Lab/EEG-ChiMamba) | 通道解耦 Mamba + 静息态 EEG 分类 | 面向痴呆检测的通道解耦 SSM | 结果见预印本；本仓库未复现 | Apache-2.0；需外部 CAUEEG 数据；任务与本地六任务不同 | RQ-006 |
-| RW-016 | SWIM: Short-Window CNN Integrated with Mamba for EEG-Based Auditory Spatial Attention Decoding. Ziyang Zhang, Andrew Thwaites, Alexandra Woolgar, Brian Moore, Chao Zhang. SLT 2024 | arXiv:2409.19884 · [代码](https://github.com/windowso/SWIM-ASAD) | 短窗 CNN + Mamba 序列建模 | 把长程依赖引入听觉空间注意解码 | 作者报告 KUL LOSO 86.2%；本仓库未复现 | MIT；KUL 64 导数据；任务与本地六任务不同；无权重 | RQ-006 |
-| RW-017 | Mamba Meets Sleep: Do State Space Models Outperform CNNs for EEG Classification? Mohammad Mehrabi, Hadi Malek. IICAI 2026 | 10.1109/iicai70155.2026.11620774 · [代码](https://github.com/mostafamehrabii/sleep-stage-classification) | 15 个模型系统对比；Mamba small/base 用于单通道睡眠分期 | 在同一 LOSO 协议下比较 SSM 与 CNN | 作者报告 Sleep-EDF LOSO：Mamba Base 93.32%±3.01%，ResNet8 93.20%±2.47%；本仓库未复现 | MIT；单通道 Sleep-EDF；仓库仅 5 个 py、0★；任务与 HMC 4 导 30 s 不同 | RQ-006 |
-| RW-018 | SUMamba: A Mamba-based deep learning model with multi-scale feature fusion for SSVEP classification. Ling Dong, Chen Xu, Xin Wang, Rong Xie, Gang Lei, Yining Li. Biomedical Signal Processing and Control, 2026 | 10.1016/j.bspc.2025.108376 · [代码](https://github.com/dlyres/SUMamba) | 多尺度特征融合 + Mamba，用于 SSVEP | 把 SSM 用于 SSVEP 分类 | 结果见原文；本仓库未复现 | 无 LICENSE；README 为空，仓库与论文的对应关系待核实；SSVEP 任务与本地六任务不同 | RQ-006 |
-| RW-019 | SMEEG: Spectral Mamba-Driven EEG Temporal and Frequency Representation Learning. Bowen Lin, Hao Lin, Bo Zheng, Shuai Zhu, Meng Wu. IJCNN 2026 | 10.1109/ijcnn69854.2026.11729686 · [代码](https://github.com/huaidan666/SMEEG) | 频谱 Mamba + 时频联合表示的自监督学习 | 在频域引入 SSM 的 EEG 表示学习 | 结果见原文；本仓库未复现 | 无 LICENSE；README 仅两行，对应关系待核实；无权重 | RQ-006 |
+#### RW-008 · FEMBA
+
+**FEMBA: Efficient and Scalable EEG Analysis with a Bidirectional Mamba Foundation Model** · EMBC 2025 · [DOI](https://doi.org/10.1109/embc58623.2025.11252697) · [arXiv](https://arxiv.org/abs/2502.06438) · [Github](https://github.com/pulp-bio/BioFoundation) · [权重](https://huggingface.co/PulpBio/FEMBA)
+
+双向 Mamba + patch embedding 的自监督 EEG 基础模型，支持 frozen 与 fine-tune。核心创新点：
+1. 把双向 SSM 用于跨数据集 EEG 基础模型，并发布多任务权重。
+
+- **结果**：下游 TUAB/TUAR/TUSL 结果见原文；本仓库未复现。
+- **局限**：代码 Apache-2.0，权重 CC-BY-ND-4.0（禁止衍生）；依赖固定 patch 与采样率；论文数据集与本地六任务不同。
+- **关联**：RQ-006。
+
+---
+
+#### RW-009 · LuMamba
+
+**LuMamba: Latent Unified Mamba for Electrode Topology-Invariant and Efficient EEG Modeling** · arXiv:2603.19100，EUSIPCO 2026 · [arXiv](https://arxiv.org/abs/2603.19100) · [Github](https://github.com/pulp-bio/BioFoundation) · [权重](https://huggingface.co/PulpBio/LuMamba)
+
+电极拓扑不变的隐空间编码 + 双向 Mamba；约 4.6M 参数。核心创新点：
+1. 让同一模型适配不同导联布局，降低跨数据集迁移成本。
+
+- **结果**：结果见原文；本仓库未复现。
+- **局限**：与 FEMBA 同仓库；权重 CC-BY-ND-4.0；需按其数据契约切 patch。
+- **关联**：RQ-006。
+
+---
+
+#### RW-010 · SAMBA
+
+**SAMBA: Toward an EEG Foundation Model via Differential Mamba and Coordinate-Driven Spatial Embedding** · arXiv:2511.18571，NeurReps 2026 · [arXiv](https://arxiv.org/abs/2511.18571) · [Github](https://github.com/Jiazhen-Hong/SAMBA) · [权重](https://huggingface.co/Dcode-AI/SAMBA-2s)
+
+U 形编码器-解码器 + 多头部差分 Mamba + 3D 坐标空间嵌入；长序列自监督。核心创新点：
+1. 面向长时 EEG 的线性复杂度基础模型，支持异构导联。
+
+- **结果**：13 个数据集结果见原文；本仓库未复现。
+- **局限**：仓库无 LICENSE；权重无明确许可证；长上下文预训练，短窗任务需适配。
+- **关联**：RQ-006。
+
+---
+
+#### RW-011 · EEG-ConvMamba
+
+**EEG-ConvMamba: Motor imagery EEG decoding and visualization via convolutional neural networks and Mamba** · Biomedical Signal Processing and Control, 2026 · [DOI](https://doi.org/10.1016/j.bspc.2026.110357) · [Github](https://github.com/Jianxi-Huang/EEG-ConvMamba)
+
+多分支 CNN 前端 + Mamba 长程建模 + Smooth Grad-CAM，面向运动想象解码与可视化。核心创新点：
+1. 卷积局部特征与 Mamba 全局扫描结合，面向运动想象。
+
+- **结果**：作者报告 BCI-IV-2a 80.06%、High-Gamma 97.09%、OpenBMI 72.26%（subject-dependent）；本仓库未复现。
+- **局限**：无 LICENSE、无权重；依赖 mamba-ssm/causal-conv1d；2a 原生 250 Hz/22 导，与本地 128 Hz 契约不同。
+- **关联**：RQ-006。
+
+---
+
+#### RW-012 · EvoBrain
+
+**EvoBrain: Dynamic Multi-Channel EEG Graph Modeling for Time-Evolving Brain Networks** · NeurIPS 2025 Spotlight · [arXiv](https://arxiv.org/abs/2509.15857) · [Github](https://github.com/Kotoge/EvoBrain)
+
+动态图 + 双流 Mamba，用于癫痫检测/预测。核心创新点：
+1. 把通道图演化与 SSM 结合，面向长时临床 EEG。
+
+- **结果**：TUSZ 检测/预测结果见原文；本仓库未复现。
+- **局限**：MIT；数据用 TUSZ v1.5.2（已停发）；图构建依赖 19 导与固定预处理；无权重。
+- **关联**：RQ-006。
+
+---
+
+#### RW-013 · EEG-Mamba-S
+
+**EEG-Mamba-S: A Lightweight State-Space Model for Few-Channel Wearable Seizure Prediction**（仓库自述，未找到论文/DOI） · 2026 · [Github](https://github.com/majoanne/EEG-Mamba-S)
+
+4 层 Mamba（d_model 200）+ Focal Loss + 随机欠采样；2 通道 30 s。核心创新点：
+1. 面向可穿戴少通道癫痫预测的轻量 SSM。
+
+- **结果**：作者报告 SeizeIT2 ROC-AUC 0.9020 ± 0.0067；CHB-MIT 结果见仓库表；本仓库未复现。
+- **局限**：无同行评议、无 LICENSE；2 通道双极输入，与本地 CHB 18 导不同；仓库 0★，未独立验证。
+- **关联**：RQ-006。
+
+---
+
+#### RW-014 · MSGM
+
+**MSGM: a multi-scale spatiotemporal graph Mamba for EEG emotion recognition** · Frontiers in Neuroscience, 2026 · [DOI](https://doi.org/10.3389/fnins.2026.1665145) · [Github](https://github.com/hanwenliu6825/MSGM)
+
+多窗 rPSD + PCC/曼哈顿/高斯空间先验 + ChebyNet + MSST-Mamba。核心创新点：
+1. 多尺度时空图与 Mamba 融合，面向情绪识别。
+
+- **结果**：结果见原文；本仓库未复现。
+- **局限**：MIT；仓库只有模型、预处理与 smoke forward，无训练循环；SEED/FACED 62/32 导蒙太奇。
+- **关联**：RQ-006。
+
+---
+
+#### RW-015 · EEG-ChiMamba
+
+**EEG-ChiMamba: Towards a Robust Mamba-Based Architecture for Dementia Detection from Resting State Electroencephalography** · bioRxiv 2026 · [DOI](https://doi.org/10.64898/2026.03.23.713697) · [Github](https://github.com/HealthX-Lab/EEG-ChiMamba)
+
+通道解耦 Mamba + 静息态 EEG 分类。核心创新点：
+1. 面向痴呆检测的通道解耦 SSM。
+
+- **结果**：结果见预印本；本仓库未复现。
+- **局限**：Apache-2.0；需外部 CAUEEG 数据；任务与本地六任务不同。
+- **关联**：RQ-006。
+
+---
+
+#### RW-016 · SWIM
+
+**SWIM: Short-Window CNN Integrated with Mamba for EEG-Based Auditory Spatial Attention Decoding** · SLT 2024 · [arXiv](https://arxiv.org/abs/2409.19884) · [Github](https://github.com/windowso/SWIM-ASAD)
+
+短窗 CNN + Mamba 序列建模。核心创新点：
+1. 把长程依赖引入听觉空间注意解码。
+
+- **结果**：作者报告 KUL LOSO 86.2%；本仓库未复现。
+- **局限**：MIT；KUL 64 导数据；任务与本地六任务不同；无权重。
+- **关联**：RQ-006。
+
+---
+
+#### RW-017 · Mamba Meets Sleep
+
+**Mamba Meets Sleep: Do State Space Models Outperform CNNs for EEG Classification?** · IICAI 2026 · [DOI](https://doi.org/10.1109/iicai70155.2026.11620774) · [Github](https://github.com/mostafamehrabii/sleep-stage-classification)
+
+15 个模型系统对比；Mamba small/base 用于单通道睡眠分期。核心创新点：
+1. 在同一 LOSO 协议下比较 SSM 与 CNN。
+
+- **结果**：作者报告 Sleep-EDF LOSO：Mamba Base 93.32%±3.01%，ResNet8 93.20%±2.47%；本仓库未复现。
+- **局限**：MIT；单通道 Sleep-EDF；仓库仅 5 个 py、0★；任务与 HMC 4 导 30 s 不同。
+- **关联**：RQ-006。
+
+---
+
+#### RW-018 · SUMamba
+
+**SUMamba: A Mamba-based deep learning model with multi-scale feature fusion for SSVEP classification** · Biomedical Signal Processing and Control, 2026 · [DOI](https://doi.org/10.1016/j.bspc.2025.108376) · [Github](https://github.com/dlyres/SUMamba)
+
+多尺度特征融合 + Mamba，用于 SSVEP。核心创新点：
+1. 把 SSM 用于 SSVEP 分类。
+
+- **结果**：结果见原文；本仓库未复现。
+- **局限**：无 LICENSE；README 为空，仓库与论文的对应关系待核实；SSVEP 任务与本地六任务不同。
+- **关联**：RQ-006。
+
+---
+
+#### RW-019 · SMEEG
+
+**SMEEG: Spectral Mamba-Driven EEG Temporal and Frequency Representation Learning** · IJCNN 2026 · [DOI](https://doi.org/10.1109/ijcnn69854.2026.11729686) · [Github](https://github.com/huaidan666/SMEEG)
+
+频谱 Mamba + 时频联合表示的自监督学习。核心创新点：
+1. 在频域引入 SSM 的 EEG 表示学习。
+
+- **结果**：结果见原文；本仓库未复现。
+- **局限**：无 LICENSE；README 仅两行，对应关系待核实；无权重。
+- **关联**：RQ-006。
+
+---
 
 ### 部分实现：代码存在，但不能直接作为端到端 baseline
 
-| 文献 ID | 标题 / 来源 | 代码仓库 | 方法 | 可用性问题 | 关联 RQ |
-| --- | --- | --- | --- | --- | --- |
-| RW-020 | SlimSeiz: Efficient Channel-Adaptive Seizure Prediction Using a Mamba-Enhanced Network. arXiv:2410.09998 | [guoruilu/SlimSeiz](https://github.com/guoruilu/SlimSeiz) | 自适应通道选择 + Mamba 增强网络 | 仅 4 个 notebook，无训练脚本；数据在个人 OneDrive 链接；无 LICENSE | RQ-006 |
-| RW-021 | CFSPMNet: Cross-subject Fourier-guided Spatial-Patch Mamba Network for EEG Motor Imagery Decoding in Stroke Patients. arXiv:2605.10111 | [wxk1224/CFSPMNet](https://github.com/wxk1224/CFSPMNet) | Fourier 引导空间 patch + Mamba；跨被试 | 仓库仅模型两个文件，无训练/数据管线；无 LICENSE | RQ-006 |
-| RW-022 | PA-TCNet: Pathology-Aware Temporal Calibration with Physiology-Guided Target Refinement for Cross-Subject Motor Imagery EEG Decoding in Stroke Patients. arXiv:2604.16554 | [wxk1224/PA-TCNet](https://github.com/wxk1224/PA-TCNet) | 病理感知时间校准 + 生理引导目标细化；含 Mamba/SSM 组件 | 有 `Model/train.py`，但缺完整数据准备与评估；无 LICENSE | RQ-006 |
-| RW-023 | NeuroNet: A Novel Hybrid Self-Supervised Learning Framework for Sleep Stage Classification Using Single-Channel EEG. IEEE TNNLS | [dlcjfgmlnasa/NeuroNet](https://github.com/dlcjfgmlnasa/NeuroNet) | 对比学习 + 掩码预测 + Mamba 时间上下文模块 | README 标 “Full code coming soon”，当前不完整；Apache-2.0 | RQ-006 |
-| RW-024 | BiSTS-Mamba: Bidirectional Spatial-Temporal-Spectral Mamba for Multimodal Brain Decoding（仓库自述） | [zhongruizhe123/BiSTS-Mamba](https://github.com/zhongruizhe123/BiSTS-Mamba) | 双向时空谱 Mamba，融合 EEG 与 fMRI | EEG+fMRI，与本地任务不符；无 LICENSE、无权重 | RQ-006 |
+#### RW-020 · SlimSeiz
+
+**SlimSeiz: Efficient Channel-Adaptive Seizure Prediction Using a Mamba-Enhanced Network** · arXiv:2410.09998 · [arXiv](https://arxiv.org/abs/2410.09998) · [Github](https://github.com/guoruilu/SlimSeiz)
+
+方法：自适应通道选择 + Mamba 增强网络，任务为癫痫预测。
+
+- **可用性问题**：仅 4 个 notebook，无训练脚本；数据在个人 OneDrive 链接；无 LICENSE。
+- **关联**：RQ-006。
+
+---
+
+#### RW-021 · CFSPMNet
+
+**CFSPMNet: Cross-subject Fourier-guided Spatial-Patch Mamba Network for EEG Motor Imagery Decoding in Stroke Patients** · arXiv:2605.10111 · [arXiv](https://arxiv.org/abs/2605.10111) · [Github](https://github.com/wxk1224/CFSPMNet)
+
+方法：Fourier 引导空间 patch + Mamba，任务为卒中患者跨被试运动想象。
+
+- **可用性问题**：仓库仅模型两个文件，无训练/数据管线；无 LICENSE。
+- **关联**：RQ-006。
+
+---
+
+#### RW-022 · PA-TCNet
+
+**PA-TCNet: Pathology-Aware Temporal Calibration with Physiology-Guided Target Refinement for Cross-Subject Motor Imagery EEG Decoding in Stroke Patients** · arXiv:2604.16554 · [arXiv](https://arxiv.org/abs/2604.16554) · [Github](https://github.com/wxk1224/PA-TCNet)
+
+方法：病理感知时间校准 + 生理引导目标细化；含 Mamba/SSM 组件。任务为卒中患者跨被试运动想象。
+
+- **可用性问题**：有 `Model/train.py`，但缺完整数据准备与评估；无 LICENSE。
+- **关联**：RQ-006。
+
+---
+
+#### RW-023 · NeuroNet
+
+**NeuroNet: A Novel Hybrid Self-Supervised Learning Framework for Sleep Stage Classification Using Single-Channel EEG** · IEEE TNNLS · [Github](https://github.com/dlcjfgmlnasa/NeuroNet)
+
+方法：对比学习 + 掩码预测 + Mamba 时间上下文模块，任务为单通道睡眠分期。
+
+- **可用性问题**：README 标 “Full code coming soon”，当前不完整；Apache-2.0。
+- **关联**：RQ-006。
+
+---
+
+#### RW-024 · BiSTS-Mamba
+
+**BiSTS-Mamba: Bidirectional Spatial-Temporal-Spectral Mamba for Multimodal Brain Decoding**（仓库自述） · [Github](https://github.com/zhongruizhe123/BiSTS-Mamba)
+
+方法：双向时空谱 Mamba，融合 EEG 与 fMRI。
+
+- **可用性问题**：EEG+fMRI，与本地任务不符；无 LICENSE、无权重。
+- **关联**：RQ-006。
+
+---
 
 ### 未找到可核验仓库：保留为候选，不作为 baseline
 
 “未找到”指本轮未找到可核验仓库，不等于作者没有公开代码。
 
-| 文献 ID | 标题 / 来源 | 任务或方法 | 代码状态 |
-| --- | --- | --- | --- |
-| RW-025 | EEGMamba: Bidirectional State Space Model with Mixture of Experts for EEG Multi-task Classification. Yiyu Gui 等, arXiv:2407.20254 | 双向 SSM + 任务感知 MoE；多任务 EEG | 官方代码标注 “coming soon”；只有第三方 CHB-MIT 重实现（askmy-stack/eeg-seizure-detection），未独立验证 |
-| RW-026 | Mentality: A Mamba-based Approach towards Foundation Models for EEG. Saarang Panchavati, Corey Arnold, William Speier. arXiv:2509.02746 | Mamba 编码器-解码器，TUSZ 自监督重建 | 未找到 |
-| RW-027 | CaMBRAIN: Real-time, Continuous EEG Inference with Causal State Space Models. Abhilash Durgam 等, arXiv:2605.28792 | 因果 SSM，连续 EEG 推理 | 未找到 |
-| RW-028 | FA-STTM: A Hybrid Transformer-Mamba Network for Motor Imagery EEG Classification. Neurocomputing, 2026 | Transformer + Mamba 混合，运动想象 | 未找到 |
-| RW-029 | miMamba: EEG-Based Emotion Recognition With Multi-Scale Inverted Mamba Models. Xin Zhou, Dawei Huang, Xiaojiang Peng, Lijun Yin. IEEE TAFFC, 2025 | 多尺度倒置 Mamba，DEAP/DREAMER/SEED | 未找到官方仓库 |
-| RW-030 | BiT-MamSleep: Bidirectional Temporal Mamba for EEG Sleep Staging. Xinliang Zhou 等, arXiv:2411.01589 | TRCNN + 双向 Mamba，睡眠分期 | 未找到 |
-| RW-031 | Spatial-Temporal Mamba Network for EEG-based Motor Imagery Classification. Xiaoxiao Yang, Ziyu Jia. arXiv:2409.09627 | 空间-时间 Mamba，运动想象 | 未找到 |
-| RW-032 | BioMamba: Leveraging Spectro-Temporal Embedding in Bidirectional Mamba for Enhanced Biosignal Classification. Jian Qian 等, arXiv:2503.11741 | 频谱-时间嵌入 + 双向 Mamba，生理信号 | 未找到官方仓库 |
-| RW-033 | Cortical-SSM: A Deep State Space Model for Motor Imagery Decoding from EEG Signals. Shuntaro Suzuki 等, arXiv:2510.15371 | 深度 SSM，运动想象 | 未找到 |
-| RW-034 | ConvMambaNet: A Hybrid CNN-Mamba State Space Architecture for Accurate and Real-Time EEG Seizure Detection. Md. Nishan Khan 等, arXiv:2601.13234 | CNN + Mamba，癫痫检测 | 未找到 |
-| RW-035 | GamSleepNet: A Lightweight Automatic Sleep Staging Framework Based on Gabor Feature Extraction and Mamba Sequence Modeling. Zihao Wei, Yulin Gong, Yudan Lv. Sensors, 2026 | Gabor 特征 + Mamba，睡眠分期 | 未找到 |
-| RW-036 | MI-Mamba: A hybrid motor imagery electroencephalograph classification model with Mamba's global scanning. M. Guo 等, Annals of the New York Academy of Sciences, 2025 | 单层卷积 + Mamba，运动想象 | 未找到 |
-| RW-037 | STHMA: Decoupling Spatio-Temporal Dynamics in EEG via Hybrid State Space Modeling. S. Yang 等, Brain Sciences, 2026 | Mamba2 解耦时空扫描，情绪识别 | 未找到 |
+#### RW-025 · EEGMamba（双向 SSM + MoE）
+
+**EEGMamba: Bidirectional State Space Model with Mixture of Experts for EEG Multi-task Classification** · arXiv:2407.20254 · [arXiv](https://arxiv.org/abs/2407.20254)
+
+双向 SSM + 任务感知 MoE，用于多任务 EEG 分类。**代码状态**：官方代码标注 “coming soon”；只有第三方 CHB-MIT 重实现（[askmy-stack/eeg-seizure-detection](https://github.com/askmy-stack/eeg-seizure-detection)），未独立验证。**关联**：RQ-006。
+
+---
+
+#### RW-026 · Mentality
+
+**Mentality: A Mamba-based Approach towards Foundation Models for EEG** · arXiv:2509.02746 · [arXiv](https://arxiv.org/abs/2509.02746)
+
+Mamba 编码器-解码器，在 TUSZ 上做自监督重建。**代码状态**：未找到。**关联**：RQ-006。
+
+---
+
+#### RW-027 · CaMBRAIN
+
+**CaMBRAIN: Real-time, Continuous EEG Inference with Causal State Space Models** · arXiv:2605.28792 · [arXiv](https://arxiv.org/abs/2605.28792)
+
+因果 SSM，面向连续 EEG 推理。**代码状态**：未找到。**关联**：RQ-006。
+
+---
+
+#### RW-028 · FA-STTM
+
+**FA-STTM: A Hybrid Transformer-Mamba Network for Motor Imagery EEG Classification** · Neurocomputing, 2026
+
+Transformer + Mamba 混合，运动想象分类。**代码状态**：未找到。**关联**：RQ-006。
+
+---
+
+#### RW-029 · miMamba
+
+**miMamba: EEG-Based Emotion Recognition With Multi-Scale Inverted Mamba Models** · IEEE TAFFC, 2025
+
+多尺度倒置 Mamba，在 DEAP/DREAMER/SEED 上做情绪识别。**代码状态**：未找到官方仓库。**关联**：RQ-006。
+
+---
+
+#### RW-030 · BiT-MamSleep
+
+**BiT-MamSleep: Bidirectional Temporal Mamba for EEG Sleep Staging** · arXiv:2411.01589 · [arXiv](https://arxiv.org/abs/2411.01589)
+
+TRCNN + 双向 Mamba，睡眠分期。**代码状态**：未找到。**关联**：RQ-006。
+
+---
+
+#### RW-031 · Spatial-Temporal Mamba
+
+**Spatial-Temporal Mamba Network for EEG-based Motor Imagery Classification** · arXiv:2409.09627 · [arXiv](https://arxiv.org/abs/2409.09627)
+
+空间-时间 Mamba，运动想象。**代码状态**：未找到。**关联**：RQ-006。
+
+---
+
+#### RW-032 · BioMamba
+
+**BioMamba: Leveraging Spectro-Temporal Embedding in Bidirectional Mamba for Enhanced Biosignal Classification** · arXiv:2503.11741 · [arXiv](https://arxiv.org/abs/2503.11741)
+
+频谱-时间嵌入 + 双向 Mamba，生理信号分类。**代码状态**：未找到官方仓库。**关联**：RQ-006。
+
+---
+
+#### RW-033 · Cortical-SSM
+
+**Cortical-SSM: A Deep State Space Model for Motor Imagery Decoding from EEG Signals** · arXiv:2510.15371 · [arXiv](https://arxiv.org/abs/2510.15371)
+
+深度 SSM，运动想象。**代码状态**：未找到。**关联**：RQ-006。
+
+---
+
+#### RW-034 · ConvMambaNet
+
+**ConvMambaNet: A Hybrid CNN-Mamba State Space Architecture for Accurate and Real-Time EEG Seizure Detection** · arXiv:2601.13234 · [arXiv](https://arxiv.org/abs/2601.13234)
+
+CNN + Mamba，癫痫检测。**代码状态**：未找到。**关联**：RQ-006。
+
+---
+
+#### RW-035 · GamSleepNet
+
+**GamSleepNet: A Lightweight Automatic Sleep Staging Framework Based on Gabor Feature Extraction and Mamba Sequence Modeling** · Sensors, 2026
+
+Gabor 特征 + Mamba，睡眠分期。**代码状态**：未找到。**关联**：RQ-006。
+
+---
+
+#### RW-036 · MI-Mamba
+
+**MI-Mamba: A hybrid motor imagery electroencephalograph classification model with Mamba's global scanning** · Annals of the New York Academy of Sciences, 2025
+
+单层卷积 + Mamba 全局扫描，运动想象。**代码状态**：未找到。**关联**：RQ-006。
+
+---
+
+#### RW-037 · STHMA
+
+**STHMA: Decoupling Spatio-Temporal Dynamics in EEG via Hybrid State Space Modeling** · Brain Sciences, 2026
+
+Mamba2 解耦时空扫描，情绪识别。**代码状态**：未找到。**关联**：RQ-006。
+
+---
 
 ### 相邻路线：不是 Mamba，但常被混入同一列表
 
-| 文献 ID | 标题 / 来源 | 与 Mamba 的区别 | 处理 |
-| --- | --- | --- | --- |
-| RW-038 | mdJPT: Multi-dataset Joint Pre-training of Emotional EEG Enables Generalizable Affective Computing. Qingzhu Zhang 等, NeurIPS 2025 | 代码模型为 MLLA（Mamba-like Linear Attention），属于线性注意力 Transformer，不是选择性 SSM | 可作情绪识别的相邻基线；不计入 Mamba baseline |
+#### RW-038 · mdJPT
+
+**mdJPT: Multi-dataset Joint Pre-training of Emotional EEG Enables Generalizable Affective Computing** · NeurIPS 2025
+
+代码模型为 MLLA（Mamba-like Linear Attention），属于线性注意力 Transformer，不是选择性 SSM。**处理**：可作情绪识别的相邻基线；不计入 Mamba baseline。
+
+---
 
 ### 代码与权重核验记录
 
@@ -117,15 +516,36 @@
 
 - **主基线**：外部已发表 SOTA 实现——EEG-ConvMamba（RW-011，BCI 2a/2b）、EvoBrain（RW-012，CHB-MIT）、FEMBA/LuMamba/SAMBA（RW-008/009/010，foundation frozen probe）。本地 M-011 已放弃，仅保留历史记录。
 - **本地参照**：EEGMamba（RW-006）已有 M-006 集成；用于和外部基础模型对照，不重复计入“外部新基线”。
-- **任务参照**：EEG-Mamba-S（RW-013，CHB-MIT，无论文）、Mamba Meets Sleep（RW-017，睡眠）、MSGM（RW-014，情绪）；它们的数据契约与本地多数据集基准协议（BP-002）不同，只能作为结构参照，不能直接引用指标。
+- **任务参照**：EEG-Mamba-S（RW-013，CHB-MIT，无论文）、Mamba Meets Sleep（RW-017，睡眠）、MSGM（RW-014，情绪）；它们的数据契约与本地跨任务 benchmark（历史编号 BP-002）不同，只能作为结构参照，不能直接引用指标。
 - **不进入 baseline**：RW-020–RW-024 为部分实现；RW-025–RW-037 未找到可核验仓库；RW-038 不是 Mamba。
 
 ## 5. 方向：Transformer 与图注意力用于 EEG 情绪识别
 
-| 文献 ID | 标题 / 作者 / 年份 / 期刊会议 | DOI 或来源链接 | 核心方法 | 创新点 | 结果及原始位置 | 局限性 | 关联 RQ |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| RW-004 | A Novel Fourier Adjacency Transformer for Advanced EEG Emotion Recognition. Jinfeng Wang, Yanhao Huang, Sifan Song, Boqian Wang, Jionglong Su, Jiaman Ding. MICCAI 2025, LNCS 15971:13–23 | 10.1007/978-3-032-05162-2_2 · [arXiv](https://arxiv.org/abs/2503.13465) · [代码](https://github.com/YanhaoHuang23/FAT) | FAL 把 cos/sin 周期分量与线性非周期分量拼接为 Q/K/V；FAA 按头分组并融合可学习通道图 | Fourier 周期建模与图注意力的结合 | Table 1：DEAP-Valence 90.10 ± 2.71%、Arousal 89.18 ± 3.50%，标注 10-fold | 论文未给出 DEAP 的窗长、标签边界、标准化与选模细节；发布代码是逐被试 6/4 划分、测试集选模、训练+测试合并标准化、窗口级准确率。90.10% 的完整口径无法仅由论文与代码唯一确定 | RQ-002 |
-| RW-005 | EEG Conformer: Convolutional Transformer for EEG Decoding and Visualization. Yonghao Song, Qingqing Zheng, Bingchuan Liu, Xiaorui Yang. IEEE TNSRE 31:710–719, 2023 | 10.1109/TNSRE.2022.3230250 | 时域-空间卷积 stem + 轻量 Transformer 编码器 | 卷积归纳偏置与自注意力的组合 | 原论文报告运动想象/BCI 解码结果，不提供 DEAP 情绪分类数值 | 不是情绪识别专用模型；窗口长度、通道与任务不同，不能把原论文数值当作 DEAP 参照 | RQ-002 |
+### RW-004 · FAT
+
+**A Novel Fourier Adjacency Transformer for Advanced EEG Emotion Recognition** · MICCAI 2025, LNCS 15971:13–23 · [DOI](https://doi.org/10.1007/978-3-032-05162-2_2) · [arXiv](https://arxiv.org/abs/2503.13465) · [Github](https://github.com/YanhaoHuang23/FAT)
+
+FAL 把 cos/sin 周期分量与线性非周期分量拼接为 Q/K/V；FAA 按头分组并融合可学习通道图。核心创新点：
+1. Fourier 周期建模与图注意力的结合。
+
+- **结果**：Table 1：DEAP-Valence 90.10 ± 2.71%、Arousal 89.18 ± 3.50%，标注 10-fold。
+- **局限**：论文未给出 DEAP 的窗长、标签边界、标准化与选模细节；发布代码是逐被试 6/4 划分、测试集选模、训练+测试合并标准化、窗口级准确率。90.10% 的完整口径无法仅由论文与代码唯一确定。
+- **关联**：RQ-002。
+
+---
+
+### RW-005 · EEG Conformer
+
+**EEG Conformer: Convolutional Transformer for EEG Decoding and Visualization** · IEEE TNSRE 31:710–719, 2023 · [DOI](https://doi.org/10.1109/TNSRE.2022.3230250)
+
+时域-空间卷积 stem + 轻量 Transformer 编码器。核心创新点：
+1. 卷积归纳偏置与自注意力的组合。
+
+- **结果**：原论文报告运动想象/BCI 解码结果，不提供 DEAP 情绪分类数值。
+- **局限**：不是情绪识别专用模型；窗口长度、通道与任务不同，不能把原论文数值当作 DEAP 参照。
+- **关联**：RQ-002。
+
+---
 
 FAT Table 1 的 DEAP-Valence 一列为 KNN 67.40、SVM 65.80、LSTM 74.76、DGCNN 84.69、Conformer 80.71、FAT 90.10，整列都远高于本仓库公平协议下同模型约 0.47–0.55 的 Macro-F1。差距是整列性的；这支持“共同评估协议差异”而非单个模型结构优势的解释。[Table 1](https://arxiv.org/html/2503.13465v1#S3.T1)
 
@@ -195,7 +615,7 @@ LibEER 的 issue #4 中，提问者报告 DGCNN 用 K-fold 和三路划分得到
 
 ### DEAP 整人留出时的高分与可比性
 
-本次补查覆盖了使用 DEAP 基准协议（BP-001）完全相同的受试者与 trial 索引、参考 LibEER 的统一三路划分、LOSO、跨数据集预训练四种情况。所核外部论文中，尚未找到同时复用 DEAP 基准协议的 20 份 split、1 s 预处理与逐被试等权试次 Macro-F1，并报告 80%–90% 的工作。本地对照及其结果可按原始预测重算。高分文献中确实有采用整名被试留出的工作；划分只说明测量了什么，不能据此判断研究者造假。[本地 16 个模型或控制的同划分结果](03_Methods_Experiments/EXP-002_evidence/baselines.md) · [LibEER Tables V/VI](https://arxiv.org/html/2410.09767v3#S5.T5)
+本次补查覆盖了使用情绪分类协议（历史编号 BP-001）完全相同的受试者与 trial 索引、参考 LibEER 的统一三路划分、LOSO、跨数据集预训练四种情况。所核外部论文中，尚未找到同时复用 DEAP 基准协议的 20 份 split、1 s 预处理与逐被试等权试次 Macro-F1，并报告 80%–90% 的工作。本地对照及其结果可按原始预测重算。高分文献中确实有采用整名被试留出的工作；划分只说明测量了什么，不能据此判断研究者造假。[本地 16 个模型或控制的同划分结果](03_Methods_Experiments/EXP-002_evidence/baselines.md) · [LibEER Tables V/VI](https://arxiv.org/html/2410.09767v3#S5.T5)
 
 | 研究与结果位置 | 作者报告 | 固定源码核对与证据边界 |
 | --- | --- | --- |

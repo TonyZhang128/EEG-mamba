@@ -13,7 +13,7 @@
 | 编号 | 文件 | 类型 | 内容 |
 | --- | --- | --- | --- |
 | 00 | [00_Research_Overview.md](00_Research_Overview.md) | explanation | RQ、假设、进度、里程碑 |
-| 01 | [01_Benchmark_Protocol.md](01_Benchmark_Protocol.md) | reference + normative | 数据集目录；DEAP 基准协议（BP-001）/多数据集基准协议（BP-002）当前规则 |
+| 01 | [01_Benchmark_Protocol.md](01_Benchmark_Protocol.md) | reference + normative | 数据集目录；按任务组织的 benchmark 规则（情绪分类、癫痫检测、睡眠分期、运动想象、临床 EEG 二分类）与跨任务规则 |
 | 02 | [02_Related_Work.md](02_Related_Work.md) | reference | 文献与代码仓库 |
 | 03 | [03_Methods_Experiments/](03_Methods_Experiments/) | reference + evidence | Method、EXP、Run 记录与证据 |
 | 04 | [04_Research_Findings.md](04_Research_Findings.md) | explanation | 发现、负结果与适用边界 |
@@ -22,8 +22,9 @@
 
 ### 2.1 术语
 
-- **DEAP 基准协议（BP-001）**：DEAP 上的固定任务、划分、预处理、指标与统计口径；当前 v2.2。
-- **多数据集基准协议（BP-002）**：CHB-MIT、HMC、CUCOVID、BCI 2a/2b、NMT 六个任务的统一评价协议；当前 v1.3。
+- **任务章节**：`01` §2–§6 分别覆盖情绪分类（DEAP）、癫痫检测（CHB-MIT）、睡眠分期（HMC）、运动想象（BCI 2a/2b）、临床 EEG 二分类（CUCOVID/NMT）。
+- **跨任务规则**：`01` §7 集中指标定义、预处理四档、经典基线、窗口上限、覆盖门槛、敏感性与激活条件。
+- **历史编号**：`BP-001`（DEAP 基准协议）与 `BP-002`（多数据集基准协议）只保留在历史 EXP/Run 的 `protocol` 字段与 `archive/`；当前正文使用任务名，映射见 `01` §7.8。
 - **预处理四档（A0–A3）**：格式基线（A0，只解码、重采样、切窗）、滤波（A1，加 0.5–45 Hz 带通与工频陷波）、伪迹剔除（A2，加坏窗/坏通道剔除）、完整预处理（A3，加逐窗口、逐通道 z-score）。
 - **门槛 G0–G6**：环境与依赖、NMT 纳入、CHB 导联映射、ICA 纳入、特征抽取时限、泄漏审计、激活条件。
 - **经典基线 B1/B1a/B2/B3**：log band power + Hjorth、仅 log band power、ICA 消融、Riemannian + SVM。
@@ -51,9 +52,9 @@
 
 | 变更 | 更新位置 |
 | --- | --- |
-| 新增或更新数据集 | `01` §1；跑 `tools/build_dataset_records.py` |
+| 新增或更新数据集 | `01` §1；跑 `tools/build_dataset_records.py` 与 `tools/check_benchmark_doc.py` |
 | 新增正式 Run 或跨数据集结果 | `06`；跑 `tools/build_results_matrix.py` |
 | 新增服务器配置、脚本或调度器能力 | `05` |
-| 修改 benchmark 规则 | `01` 的变更记录；必要时在 `archive/` 留冻结快照 |
+| 修改 benchmark 规则 | `01` 对应任务章节与 §7.8 变更记录；必要时在 `archive/` 留冻结快照 |
 | 新增研究问题、假设或发现 | `00`、`04` 与对应 EXP |
 | 修改 `AGENTS.md` 规则 | 同步 `.claude/settings.json`；按 `.agents/AGENTS-EVAL.md` 跑场景；`bash scripts/check.sh` 通过 |
