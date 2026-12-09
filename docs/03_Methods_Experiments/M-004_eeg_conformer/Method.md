@@ -1,6 +1,6 @@
 # M-004：EEG Conformer（Braindecode 实现）
 
-状态：实现中。关联问题：RQ-002。协议：[BP-001 v2.1](../../01_Benchmark_Protocol.md)。
+状态：已停止（RQ-002 于 2026-12-09 停止）；实现保留。关联问题：RQ-002。协议：[DEAP 基准协议 v2.1（BP-001）](../../01_Benchmark_Protocol.md)。
 
 ## 算法动机
 
@@ -28,17 +28,17 @@ EEG Conformer 用卷积前端保留局部时域与空间滤波的归纳偏置，
 - 代码入口：`src/models/deap_baselines.py` 的 `RAW_MODELS["eegconformer"]`。
 - 配置：`configs/deap.yaml` 的 `experiments.eegconformer`；`regularized` 候选降低通道数、深度与学习率。
 - 依赖：Braindecode 1.2.0（已锁定），无新增依赖。
-- 设备：训练与评估沿用 BP-001 的 `training.device`，本机为 MPS。
+- 设备：训练与评估沿用 DEAP 基准协议的 `training.device`，本机为 MPS。
 - 1 s 窗口与原始论文的 2–4 s 窗口不同，池化参数按 128 点重新设定；因此这里评估的是适配后的架构，不是原作者报告的窗口设置。
 
 ## 创新点与局限
 
 - 工程适配：把标准 EEG Conformer 接入 DEAP 1 s 窗口、分组划分、验证集选模和试次级指标。
 - 局限：Transformer 在少样本被试内设置中容易过拟合；1 s token 数较少；该模型不解决窗口级/试次级口径差异。
-- 不能把本模型在 BP 下的结果与该论文在其他窗口长度、划分或指标下的数值直接比较。
+- 不能把本模型在 DEAP 基准协议下的结果与该论文在其他窗口长度、划分或指标下的数值直接比较。
 
 ## 实验索引
 
 | EXP | 目的 | 记录 |
 | --- | --- | --- |
-| EXP-003 | 在 BP-001 v2.1 被试内协议下评估，并与已有 Raw 模型及 FAT 对照 | [EXP-003](../EXP-003_deap_gap_analysis.md) |
+| EXP-003 | 在 DEAP 基准协议 v2.1 被试内协议下评估，并与已有 Raw 模型及 FAT 对照 | [EXP-003](../EXP-003_deap_gap_analysis.md) |

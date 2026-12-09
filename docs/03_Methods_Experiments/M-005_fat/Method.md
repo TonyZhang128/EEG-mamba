@@ -1,6 +1,6 @@
 # M-005：Fourier Adjacency Transformer（FAT）移植与复现
 
-状态：实现中。关联问题：RQ-002。外部来源：[YanhaoHuang23/FAT](https://github.com/YanhaoHuang23/FAT)，检出 `3f70685`。
+状态：已停止（RQ-002 于 2026-12-09 停止）；实现保留。关联问题：RQ-002。外部来源：[YanhaoHuang23/FAT](https://github.com/YanhaoHuang23/FAT)，检出 `3f70685`。
 
 ## 算法动机
 
@@ -31,7 +31,7 @@ FAT 用 Fourier Analytic Linear（FAL）替换 Transformer 的 Q/K/V 线性投�
 - FAT 原生特征：`src/dataset/fat_features.py`。按发布代码取刺激期 60 s，2 s 窗、1 s 步长，逐窗 4 阶 Butterworth 带通后计算 DE：
   `0.5 ln(2πe · var(ddof=1))`；频带为 θ[4,7]、α[8,10]、slow α[8,13]、β[14,29]、γ[30,45] Hz；每个通道/频带沿 59 个窗口做 Kalman RTS 平滑（Q=0.01、R=1、P0=1），与 `pykalman` 的 `smooth` 数值一致到 1e-15。按发布脚本的循环重算 s01 第一条 trial 的特征，与本实现的 59×32×5 数组最大绝对差为 1.5e-7。
 - 复现入口：`tools/reproduce_fat.py`。支持发布代码的 `repo6_4` 划分（每类 3 训练 + 2 测试 trial）、论文声称的每人 `paper10fold`、以及把全部被试 trial 合并的 `pooled10fold`。训练默认 Adam、lr 1e-3、weight decay 1e-4、batch 32、200 epoch；可开关 Mixup 与频带缩放/正弦扰动。
-- BP 对照：`configs/deap.yaml` 的 `experiments.fat_de_lds` 把 FAT 接到 BP-001 v2.1 的 1 s LibEER DE-LDS 特征上，用于同划分、同指标对照。该配置不是 FAT 原生预处理。
+- DEAP 基准协议对照：`configs/deap.yaml` 的 `experiments.fat_de_lds` 把 FAT 接到 DEAP 基准协议 v2.1（BP-001）的 1 s LibEER DE-LDS 特征上，用于同划分、同指标对照。该配置不是 FAT 原生预处理。
 - 依赖：无新增；RTS 平滑为自实现，已用 `pykalman` 做数值核对。
 
 ## 发布代码中的评估口径
@@ -53,4 +53,4 @@ FAT 用 Fourier Analytic Linear（FAL）替换 Transformer 的 Q/K/V 线性投�
 
 | EXP | 目的 | 记录 |
 | --- | --- | --- |
-| EXP-003 | 复现 90.10% 口径、拆解窗口/泄露/划分因素，并在 BP-001 v2.1 下评估 | [EXP-003](../EXP-003_deap_gap_analysis.md) |
+| EXP-003 | 复现 90.10% 口径、拆解窗口/泄露/划分因素，并在 DEAP 基准协议 v2.1 下评估 | [EXP-003](../EXP-003_deap_gap_analysis.md) |

@@ -10,14 +10,14 @@
 | [20261201-181100_fat-repro_pooled10fold_valence_norm-subject_combined_sel-test_s42_pooled8_132e7b33](../../../runs/exp-003/20261201-181100_fat-repro_pooled10fold_valence_norm-subject_combined_sel-test_s42_pooled8_132e7b33/) | pooled10fold / Valence | 8 被试、增强开启 | 失败 | MPS 不接受 float64 增强样本；已将增强结果显式转为 float32 后重跑。 |
 | [20261201-181215_fat-repro_pooled10fold_valence_norm-subject_combined_sel-test_s42_smoke_d2f9df4c](../../../runs/exp-003/20261201-181215_fat-repro_pooled10fold_valence_norm-subject_combined_sel-test_s42_smoke_d2f9df4c/) | pooled10fold / Valence | 8 被试、2 epoch | 完成 | 增强 dtype 修复后的 Smoke Test |
 | [20261201-181305_fat-repro_pooled10fold_valence_norm-subject_combined_sel-test_s42_pooled8_b584aaae](../../../runs/exp-003/20261201-181305_fat-repro_pooled10fold_valence_norm-subject_combined_sel-test_s42_pooled8_b584aaae/) | pooled10fold / Valence | 8 被试、2 折、40 epoch、Mixup+增强 | 完成 | 全被试合并划分的试点；窗口 0.6367 ± 0.0517，试次 F1 按折 0.6667、按被试 0.6259。40 epoch 不是论文的 200 epoch，只能作为下界 |
-| [20261201-183205_eegconformer_subject-dependent_valence_s42_baseline_formal_c17922fc](../../../runs/exp-003-bp/20261201-183205_eegconformer_subject-dependent_valence_s42_baseline_formal_c17922fc/) | BP-001 v2.1 被试内 / Valence | EEG Conformer、seed 42 | 完成 | 公平协议（验证集选模、训练集标准化、试次 Macro-F1）；被试 Macro-F1 0.5069 ± 0.1650，池化 0.5695 |
-| [20261201-184609_fat_de_lds_subject-dependent_valence_s42_baseline_formal_84829be5](../../../runs/exp-003-bp/20261201-184609_fat_de_lds_subject-dependent_valence_s42_baseline_formal_84829be5/) | BP-001 v2.1 被试内 / Valence | FAT + DE-LDS、seed 42 | 完成 | 公平协议；被试 Macro-F1 0.4774 ± 0.1910，池化 0.5069 |
+| [20261201-183205_eegconformer_subject-dependent_valence_s42_baseline_formal_c17922fc](../../../runs/exp-003-bp/20261201-183205_eegconformer_subject-dependent_valence_s42_baseline_formal_c17922fc/) | DEAP 基准协议 v2.1（BP-001）被试内 / Valence | EEG Conformer、seed 42 | 完成 | 公平协议（验证集选模、训练集标准化、试次 Macro-F1）；被试 Macro-F1 0.5069 ± 0.1650，池化 0.5695 |
+| [20261201-184609_fat_de_lds_subject-dependent_valence_s42_baseline_formal_84829be5](../../../runs/exp-003-bp/20261201-184609_fat_de_lds_subject-dependent_valence_s42_baseline_formal_84829be5/) | DEAP 基准协议 v2.1 被试内 / Valence | FAT + DE-LDS、seed 42 | 完成 | 公平协议；被试 Macro-F1 0.4774 ± 0.1910，池化 0.5069 |
 | [20261201-185653_fat-repro_repo6_4_valence_norm-train_sel-last_s42_fair-last8_6bca3103](../../../runs/exp-003/20261201-185653_fat-repro_repo6_4_valence_norm-train_sel-last_s42_fair-last8_6bca3103/) | repo6_4 / Valence | 8 被试、200 epoch、仅训练集标准化、末轮 | 完成 | 去除测试集选模与合并标准化；窗口 0.4936、试次 F1 0.3667 |
 | [20261201-190204_fat-repro_repo6_4_valence_norm-train_sel-val_s42_fair-val8_c74a38fb](../../../runs/exp-003/20261201-190204_fat-repro_repo6_4_valence_norm-train_sel-val_s42_fair-val8_c74a38fb/) | repo6_4 / Valence | 8 被试、200 epoch、仅训练集标准化、验证集选模 | 完成 | 验证集只有 2 trial；窗口 0.5000、试次 F1 0.4542 |
 
-## BP-001 被试内正式 Run
+## DEAP 基准协议被试内正式 Run
 
-每个单元格是该 Run 的被试等权试次 Macro-F1，并链接到 `summary.json`。Loss 和混淆矩阵使用同一批 20 个正式 Run。seed 42 Valence 的两个 Run 位于 `runs/exp-003-bp/`，后续 Run 位于 `runs/`。后续 Run 的通用代码版本记录为 BP-001 v2.2，这两个基线沿用 v2.1 的口径。
+每个单元格是该 Run 的被试等权试次 Macro-F1，并链接到 `summary.json`。Loss 和混淆矩阵使用同一批 20 个正式 Run。seed 42 Valence 的两个 Run 位于 `runs/exp-003-bp/`，后续 Run 位于 `runs/`。后续 Run 的通用代码版本记录为 DEAP 基准协议 v2.2，这两个基线沿用 v2.1 的口径。
 
 | 模型与任务 | 42 | 43 | 44 | 45 | 46 |
 | --- | ---: | ---: | ---: | ---: | ---: |

@@ -13,18 +13,26 @@
 | 编号 | 文件 | 类型 | 内容 |
 | --- | --- | --- | --- |
 | 00 | [00_Research_Overview.md](00_Research_Overview.md) | explanation | RQ、假设、进度、里程碑 |
-| 01 | [01_Benchmark_Protocol.md](01_Benchmark_Protocol.md) | reference + normative | 数据集目录；BP-001/BP-002 当前规则 |
+| 01 | [01_Benchmark_Protocol.md](01_Benchmark_Protocol.md) | reference + normative | 数据集目录；DEAP 基准协议（BP-001）/多数据集基准协议（BP-002）当前规则 |
 | 02 | [02_Related_Work.md](02_Related_Work.md) | reference | 文献与代码仓库 |
 | 03 | [03_Methods_Experiments/](03_Methods_Experiments/) | reference + evidence | Method、EXP、Run 记录与证据 |
 | 04 | [04_Research_Findings.md](04_Research_Findings.md) | explanation | 发现、负结果与适用边界 |
 | 05 | [05_Engineering_Runbook.md](05_Engineering_Runbook.md) | how-to + reference | 服务器、同步、调度、排障 |
 | 06 | [06_Results_Matrix.md](06_Results_Matrix.md) | reference | 跨数据集结果矩阵 |
 
+### 2.1 术语
+
+- **DEAP 基准协议（BP-001）**：DEAP 上的固定任务、划分、预处理、指标与统计口径；当前 v2.2。
+- **多数据集基准协议（BP-002）**：CHB-MIT、HMC、CUCOVID、BCI 2a/2b、NMT 六个任务的统一评价协议；当前 v1.3。
+- **预处理四档（A0–A3）**：格式基线（A0，只解码、重采样、切窗）、滤波（A1，加 0.5–45 Hz 带通与工频陷波）、伪迹剔除（A2，加坏窗/坏通道剔除）、完整预处理（A3，加逐窗口、逐通道 z-score）。
+- **门槛 G0–G6**：环境与依赖、NMT 纳入、CHB 导联映射、ICA 纳入、特征抽取时限、泄漏审计、激活条件。
+- **经典基线 B1/B1a/B2/B3**：log band power + Hjorth、仅 log band power、ICA 消融、Riemannian + SVM。
+
 ## 3. 归档
 
 `archive/` 只保存被历史 EXP/Run 引用、但在当前正文中已合并或取代的内容：
 
-- [archive/Protocol_History.md](archive/Protocol_History.md)：BP-001 v1.1 与 BP-002 v1.1–v1.3 的冻结全文。
+- [archive/Protocol_History.md](archive/Protocol_History.md)：DEAP 基准协议 v1.1 与多数据集基准协议 v1.1–v1.3 的冻结全文。
 - [archive/scheduler_validation.md](archive/scheduler_validation.md)：RTX 4090 上的调度器验证记录。
 
 归档文件不更新；需要引用历史规则时链接到具体文件，不把旧规则复制回 01。

@@ -2,7 +2,7 @@
 
 后续的独立数据审计、LibEER 官方数字复核和同划分浅层模型对照见 [EXP-002](EXP-002_deap_diagnosis.md)。
 
-## BP-001 v2.0 · LibEER DEAP Benchmark
+## DEAP 基准协议 v2.0（BP-001） · LibEER DEAP Benchmark
 
 ### 目的与判定标准
 
@@ -10,7 +10,7 @@
 
 ### 协议与配置
 
-- 采用 [BP-001 v2.0](../01_Benchmark_Protocol.md) 和 [统一 YAML](../../configs/deap.yaml)，固定种子 42–46。原始波形读取已核验的官版 MATLAB 缓存。单试次扣除相位基线后，Raw、DE、PSD 默认共用 60 个 1 s 窗口。通道、滤波、标签边界和标准化规则见协议。
+- 采用 [DEAP 基准协议 v2.0](../01_Benchmark_Protocol.md) 和 [统一 YAML](../../configs/deap.yaml)，固定种子 42–46。原始波形读取已核验的官版 MATLAB 缓存。单试次扣除相位基线后，Raw、DE、PSD 默认共用 60 个 1 s 窗口。通道、滤波、标签边界和标准化规则见协议。
 - Raw 为 EEGNet、TSception、ACRNN、LSTM。频带特征为 DGCNN 的 DE、DE-LDS、PSD、PSD-LDS 及 CDCN 的 DE-LDS。各配置的分组完全一致。测试集只用于最终选定 checkpoint 的评价，Tuned 的选择依据验证集。
 - 每个 Run 保存 `config.yaml`、`config.json` 和 SHA-256、`env.json`、`data.json`、`source.tar.gz`、`splits.json`、候选学习曲线、选择依据、参数文件和逐 trial 预测。结果由 `python -m tools.report_deap` 汇总。同 seed 的不同配置必须具有相同划分哈希。
 - 估时在 Apple M5 CPU、4 线程上用 s01、Valence、seed 42、60 窗口、3 epoch 测量。九配置单被试训练合计约 18.1 s。线性外推全部基线两任务 × 两协议 × 五 seed、每组 30 epoch 约 33 小时，LSTM 基线约 2–3 小时。跨被试吞吐、验证、特征预处理和写盘会影响实际耗时。 [估时 Run](../../runs/deap-profile/)
@@ -67,18 +67,18 @@ s01、Valence、Subject-dependent、每个 trial 的全部 60 个窗口，种子
 
 Raw 模型可学习窗口内相位、波形与空间关系，其容量、噪声敏感性和训练量需从验证曲线检查。DE/PSD 降为每通道 5 个频带值，便于描述频带活动，窗口内相位与快速时序被压缩。LDS 进一步平滑试次内变化，适用于离线任务。Raw 与频带结果的架构和表示同时变化，因此只能比较所评估的整套方案。DGCNN 的 DE/PSD 和 LDS 对照可用于隔离频带估计方式及平滑因素。
 
-## 历史实验 BP-001 v1.1 · LSTM/Mamba
+## 历史实验 DEAP 基准协议 v1.1 · LSTM/Mamba
 状态：LSTM seed 42 已完成（valence + arousal）。公司服务器批次按用户要求停止，已回传 LSTM seed 43/44 的部分结果与 Mamba 运行日志，见 [恢复记录](#2026-12-05-公司服务器恢复记录)。关联 RQ：RQ-001；关联方法：[M-001](M-001_lstm/Method.md)、[M-002](M-002_mamba/Method.md)。
 
 ### 目的与判定标准
 
-- 目的：在 DEAP 32 导 EEG 上，按 BP-001 v1.1 比较 LSTM 与 Mamba 对 valence、arousal 两个二分类任务的性能。
+- 目的：在 DEAP 32 导 EEG 上，按 DEAP 基准协议 v1.1 比较 LSTM 与 Mamba 对 valence、arousal 两个二分类任务的性能。
 - 假设：H-001（Mamba 的 macro-F1 不低于 LSTM）。
-- 成功/失败判定：完成全部被试 × 折 × 种子运行并产出汇总指标；假设检验按 BP-001 的配对 Wilcoxon 与 bootstrap CI 执行。运行失败或结果不显著均如实记录，不修改协议以追求显著性。
+- 成功/失败判定：完成全部被试 × 折 × 种子运行并产出汇总指标；假设检验按 DEAP 基准协议的配对 Wilcoxon 与 bootstrap CI 执行。运行失败或结果不显著均如实记录，不修改协议以追求显著性。
 
 ### 协议与配置
 
-- 协议：[Benchmark](../01_Benchmark_Protocol.md)，版本 BP-001 v1.1。
+- 协议：[DEAP 基准协议 v1.1](../01_Benchmark_Protocol.md)。
 - 与协议的偏离及原因：暂无。
 - 实验配置：`configs/lstm.yaml`、`configs/mamba.yaml`；实际有效配置以 Run 目录中的 `config.json` 为准。
 - 模型种子：先运行 42；43、44 待 LSTM 初步结果后再补。数据折划分固定为 `random_state=42`。
@@ -157,7 +157,7 @@ Raw 模型可学习窗口内相位、波形与空间关系，其容量、噪声�
 - H-001 尚未检验；需要 Mamba 在完全相同的折划分、预处理与训练预算下运行。
 - 下一步按公司服务器恢复清单补齐 LSTM seed 43/44 与 Mamba seed 42–44。每个配置覆盖 32 被试 × 5 折后，再用 `scripts/evaluate.sh --min-subjects 32` 生成配对统计。
 - 过拟合是当前最明显的问题。若要引入早停，规范做法是在每个 outer fold 内再划分 validation 集，用 validation 指标选 epoch；不能用 outer test 选 epoch。该改动需要新的协议版本（v1.2）并重跑。
-- 当前 BP-001 v1.1 的结果保留，不做选择性覆盖。
+- 当前 DEAP 基准协议 v1.1 的结果保留，不做选择性覆盖。
 
 ### 2026-12-05 公司服务器恢复记录
 

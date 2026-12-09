@@ -4,17 +4,17 @@
 
 ## 目的与判定标准
 
-- 目的：在 BP-001 v2.2 的固定划分、任务与种子上评估预训练 EEGMamba，并与 BP-001 v2.0/v2.1 的从零训练基线比较。
+- 目的：在 DEAP 基准协议 v2.2（BP-001）的固定划分、任务与种子上评估预训练 EEGMamba，并与 DEAP 基准协议 v2.0/v2.1 的从零训练基线比较。
 - 假设：H-003。若 EEGMamba 的 5 种子试次级 Macro-F1 相对已有最强基线（按任务与协议分别确定）的配对差值 95% bootstrap CI 不跨 0 且均值 > 0，则支持 H-003；若 CI 跨 0 或均值 ≤ 0，则不构成预训练收益的证据。
 - 对照：同划分、同任务、同种子的 EEG Conformer（Raw，1 s 窗口）、LSTM（Raw）与 DGCNN + DE-LDS。输入粒度不同（EEGMamba 为整试次），比较只能解释为“整套方案”的差异。
 
 ## 协议与配置
 
-- 协议：[BP-001 v2.2](../01_Benchmark_Protocol.md)。
+- 协议：[DEAP 基准协议 v2.2](../01_Benchmark_Protocol.md)。
 - 与协议的偏离及原因：
   1. EEGMamba 输入为整试次 60 s `(B,32,7680)`，而非其他 Raw 基线的 1 s 窗口。发布前端固定接收 200 点（200 Hz）patch，单个 1 s/128 点窗口无法构成有意义的 patch 序列。
   2. 模型内部线性插值 128→200 Hz，以匹配发布权重；这是模型内适配，不改变其他基线的预处理。
-  3. 训练配方取发布微调脚本的 lr 1e-4、weight decay 5e-2、batch 8（发布为 32，受本机显存约束）；未启用发布脚本的 1:5 分模块学习率、CosineAnnealingLR、label smoothing 0.1 与 50 epoch，30 epoch 上限来自 BP。
+  3. 训练配方取发布微调脚本的 lr 1e-4、weight decay 5e-2、batch 8（发布为 32，受本机显存约束）；未启用发布脚本的 1:5 分模块学习率、CosineAnnealingLR、label smoothing 0.1 与 50 epoch，30 epoch 上限来自 DEAP 基准协议。
 - 实验配置：`configs/deap.yaml` 的 `experiments.eegmamba`，SHA-256 `b5a9671a…cf055783`（Smoke Run 记录值；正式运行以 Run 内实际配置为准）。
 - 种子：正式运行使用 42–46；Smoke 使用 42。
 

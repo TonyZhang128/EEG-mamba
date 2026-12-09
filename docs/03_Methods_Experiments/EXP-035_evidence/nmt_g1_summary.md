@@ -1,6 +1,6 @@
-# NMT G1 审计摘要（2026-12-08）
+# NMT 纳入门槛（G1）审计摘要（2026-12-08）
 
-结论：**G1 通过**。完整机器可读证据见 [`nmt_g1_audit.json`](nmt_g1_audit.json)，审计脚本为 [`scripts/nmt_g1_audit.py`](../../../scripts/nmt_g1_audit.py)。
+结论：**NMT 纳入门槛通过**。完整机器可读证据见 [`nmt_g1_audit.json`](nmt_g1_audit.json)，审计脚本为 [`scripts/nmt_g1_audit.py`](../../../scripts/nmt_g1_audit.py)。
 
 ## 来源版本
 
@@ -47,19 +47,19 @@
 
 ## EDF 覆盖
 
-- 全部 2417 个 sidecar：`SamplingFrequency=200.0`、`EEGChannelCount=21`（19 导 EEG + A1/A2 参考）。
+- 全部 2417 个 sidecar：`SamplingFrequency=200.0`、`EEGChannelCount=21`（19 导 EEG + 滤波/伪迹剔除参考）。
 - 时长：最短 3.685 s，中位 700.995 s，最长 6747.995 s；合计 488.96 h。极短记录可能没有 4 s 窗口。
 - 24 个等距 EDF 头抽样：24/24 为 200 Hz、21 导，通道集合完全一致（`FP1…CZ,A1,A2`）。
 
 ## 幅度标度与削顶
 
 - EDF 头的 physical dimension 写作 `uV`，但 16-bit 计数覆盖约 ±3 的物理范围；若数值实为 mV，16-bit LSB≈0.05–0.1 µV（符合临床 EEG ADC），典型 std 约 40–700 µV；若按字面 `uV`，LSB≈0.0001 µV 且典型 std≈0.1 µV，不符合。故按 mV 处理，加载时乘 1000 转为 µV（配置 `unit_scale: 1000.0`）。
-- NMT EDF 的 physical min/max 等于各通道自身数据范围，数字上下限不构成可核验的 ADC 饱和；配置 `artifacts.use_edf_rails: false`，A2 只硬剔除 NaN/Inf 与平直（std < 1 µV）。
+- NMT EDF 的 physical min/max 等于各通道自身数据范围，数字上下限不构成可核验的 ADC 饱和；配置 `artifacts.use_edf_rails: false`，伪迹剔除规则只硬剔除 NaN/Inf 与平直（std < 1 µV）。
 - 这两项是数据集级实现选择，已写入配置与 Run 元数据；正式冻结前需用更多记录或源文档复核标度。
 
 ## 后续覆盖核验
 
-BP-002 v1.3 的 NMT 标签/被试覆盖核验 Run `20261208-nmt-coverage` 通过：train normal/abnormal 1401/291、val 301/62、test 300/62；每 split 两类均出现；1 条 train normal 记录 3.685 s 无 4 s 窗口。证据见 [`nmt_coverage.json`](nmt_coverage.json)。
+多数据集基准协议 v1.3（BP-002）的 NMT 标签/被试覆盖核验 Run `20261208-nmt-coverage` 通过：train normal/abnormal 1401/291、val 301/62、test 300/62；每 split 两类均出现；1 条 train normal 记录 3.685 s 无 4 s 窗口。证据见 [`nmt_coverage.json`](nmt_coverage.json)。
 
 ## 复现
 

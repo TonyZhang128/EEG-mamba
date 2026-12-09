@@ -6,7 +6,7 @@
 
 本方法不是新的 Mamba 变体，而是把 [M-002](../M-002_mamba/Method.md) 的纯 PyTorch 选择性 SSM 骨架固定为多数据集共享的 raw EEG 基线。目的有三点：
 
-- 在同一 BP-002 v1.3 划分与评价入口下，给后续 Mamba 改动提供一个不随数据集改结构的控制组；
+- 在同一多数据集基准协议 v1.3（BP-002）划分与评价入口下，给后续 Mamba 改动提供一个不随数据集改结构的控制组；
 - 把“架构效应”与 EXP-035 的“特征 + LinearSVC”测量分开，避免用不同预处理/分类器解释差异；
 - 保持实现不依赖 `mamba-ssm`/CUDA kernel，使本机与 AutoDL 都能运行，便于先做冒烟再上 GPU。
 
@@ -61,9 +61,9 @@ y_t  = C_t · h_t
 - 代码入口（复用）：`src/models/mamba.py` 的 `MambaClassifier`；扫描：`src/modules/selective_scan.py`。
 - 训练入口（待新增）：`scripts/multidataset_mamba_train.py`。
 - 配置（待新增）：`configs/multidataset/mamba.yaml`；数据集路径、通道、窗长与标签仍来自 `configs/multidataset/<dataset>.yaml`。
-- 数据读取：`src/preprocess/store.py` 读取 A0 波形；按窗口键切窗后，在训练/评价时按 A3 定义逐窗口、逐通道 z-score（分母 `max(std, 1e-6)`，不落盘），并用 `masks/A3.parquet` 过滤有效窗口。
+- 数据读取：`src/preprocess/store.py` 读取格式基线波形；按窗口键切窗后，在训练/评价时按完整预处理定义逐窗口、逐通道 z-score（分母 `max(std, 1e-6)`，不落盘），并用 `masks/A3.parquet` 过滤有效窗口。
 - 训练：按训练集类别频率加权的交叉熵；AdamW，lr `1e-3`，weight decay `1e-4`，梯度裁剪 1.0；最多 50 epoch，验证 macro-F1 连续 10 epoch 不提升则早停。权重只由训练单元计算。
-- 验证：HMC/CUCOVID/NMT 用 BP-002 的 val split；BCI 2a/2b 的 LOSO 每折留 1 名验证被试、7 名训练被试、1 名测试被试，并在同一 7/1/1 划分上重跑 A3 LinearSVC 作配对控制。test 只在最终评价使用。
+- 验证：HMC/CUCOVID/NMT 用多数据集基准协议的 val split；BCI 2a/2b 的 LOSO 每折留 1 名验证被试、7 名训练被试、1 名测试被试，并在同一 7/1/1 划分上重跑完整预处理 LinearSVC 作配对控制。test 只在最终评价使用。
 - 依赖：只依赖 PyTorch/NumPy/pandas/pyarrow/zarr；不引入 `mamba-ssm`。数值稳定性由分块长度自适应与 `A` 负值约束保证，复用 M-002 的单元测试。
 - 资源：单 Run 的 batch、序列长度与显存关系见 EXP-036；HMC 的 30 s 序列使用 batch 32，其余用 64。
 
@@ -71,9 +71,9 @@ y_t  = C_t · h_t
 
 | 项目 | M-002 | M-011 |
 | --- | --- | --- |
-| 数据集 | DEAP 单数据集 | BP-002 六任务，按任务实例化 |
+| 数据集 | DEAP 单数据集 | 多数据集基准协议六任务，按任务实例化 |
 | 输入 | `(B, 32, 7680)`、2 类 | `(B, C, T)`、二/四/五类 |
-| 输入标准化 | 数据管线内 z-score | 固定 A3 逐窗 z-score，模型内不再标准化 |
+| 输入标准化 | 数据管线内 z-score | 固定完整预处理逐窗 z-score，模型内不再标准化 |
 | 损失 | 普通交叉熵 | 类别频率加权交叉熵 |
 | 验证 | DEAP 折内验证 | holdout val 或 LOSO 7/1/1 |
 | 目的 | Mamba vs LSTM | 多数据集固定对照，供后续 Mamba 改动比较 |
@@ -84,11 +84,11 @@ y_t  = C_t · h_t
 - 纯 PyTorch 分块扫描比官方 CUDA kernel 慢；只报告本实现的吞吐，不评价 Mamba 的最优效率。
 - 超参数为固定先验，不做测试集搜索；不同任务的最优容量可能不同，后续改动须在同一预算下比较。
 - BCI 只有 9 名被试，跨被试 CI 会很宽；结论只作方向性参考。
-- CHB-MIT 尚未进入正式矩阵；chb09 已归档 Exploratory，是否纳入由 BP-002 的新决定控制。
+- CHB-MIT 尚未进入正式矩阵；chb09 已归档 Exploratory，是否纳入由多数据集基准协议的新决定控制。
 - 预训练基础模型（EEGMamba/FEMBA/LuMamba/SAMBA）有各自的输入契约，不能直接与本方法的输入形状互换；比较时按 frozen 与 fine-tune 分列。
 
 ## 实验索引
 
 | EXP | 目的 | 记录 |
 | --- | --- | --- |
-| EXP-036 | 在 BP-002 六任务上建立从零训练的 Mamba 基线，并与 A3 + LinearSVC 及预训练 frozen backbone 对照 | [EXP-036](../EXP-036_multidataset_mamba_baseline.md) |
+| EXP-036 | 在多数据集基准协议六任务上建立从零训练的 Mamba 基线，并与完整预处理 + LinearSVC 及预训练 frozen backbone 对照 | [EXP-036](../EXP-036_multidataset_mamba_baseline.md) |

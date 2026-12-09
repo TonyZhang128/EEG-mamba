@@ -1,6 +1,6 @@
 # EXP-001 DEAP 正式 Baseline 结果
 
-2026-11-28 在 CUDA 服务器完成 BP-001 v2.0 的 **180 个正式固定配置 Run**。9 个配置覆盖被试内与跨被试、Valence 与 Arousal，以及 seed 42–46。主指标为试次级被试平均 Macro-F1。打开下方任一组合，点击模型或 Seed 即可直接查看该 Run 的 Loss、Accuracy 折线图、计数及归一化混淆矩阵、逐被试柱状图和测试指标。 [实验设计与历史记录](../EXP-001_deap_baselines.md) · [Benchmark Protocol](../../01_Benchmark_Protocol.md)
+2026-11-28 在 CUDA 服务器完成 DEAP 基准协议 v2.0（BP-001）的 **180 个正式固定配置 Run**。9 个配置覆盖被试内与跨被试、Valence 与 Arousal，以及 seed 42–46。主指标为试次级被试平均 Macro-F1。打开下方任一组合，点击模型或 Seed 即可直接查看该 Run 的 Loss、Accuracy 折线图、计数及归一化混淆矩阵、逐被试柱状图和测试指标。 [实验设计与历史记录](../EXP-001_deap_baselines.md) · [Benchmark Protocol](../../01_Benchmark_Protocol.md)
 
 ## 四组结果与 Run 索引
 
