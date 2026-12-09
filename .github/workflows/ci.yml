@@ -13,5 +13,5 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
-      - run: uv sync --locked
+      - run: uv sync --locked --all-groups
       - run: bash scripts/check.sh
