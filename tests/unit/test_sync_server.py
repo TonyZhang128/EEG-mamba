@@ -1,12 +1,14 @@
 import json
 
+import pytest
+
 from tools import sync_server
 
 
 def test_autodl_config_parses_section(tmp_path):
-    config = tmp_path / "AGENTS.md"
+    config = tmp_path / "autodl.local.md"
     config.write_text(
-        "# x\n\n## 5. AutoDL\n"
+        "# x\n\n## AutoDL\n"
         "- instance_id: abc-123\n"
         "- ssh_alias: autodl-demo\n"
         "- data_dir: /root/autodl-tmp\n"
@@ -15,6 +17,32 @@ def test_autodl_config_parses_section(tmp_path):
     parsed = sync_server.autodl_config(config)
     assert parsed["instance_id"] == "abc-123"
     assert parsed["remote_root"] == "/root/autodl-tmp/eeg-mamba"
+
+
+def test_autodl_config_defaults_to_local_file():
+    assert sync_server.AUTODL_CONFIG == sync_server.ROOT / ".autodl/autodl.local.md"
+
+
+def test_missing_autodl_config_has_actionable_error(tmp_path):
+    with pytest.raises(SystemExit, match="autodl.example.md"):
+        sync_server.autodl_config(tmp_path / "missing.md")
+
+
+def test_autodl_template_keeps_contract():
+    parsed = sync_server.autodl_config(sync_server.ROOT / ".agents/autodl.example.md")
+    for key in ("instance_id", "ssh_alias", "data_dir", "env_setup"):
+        assert parsed[key], f"AutoDL template is missing {key!r}"
+
+
+def test_agents_md_has_no_server_parameters():
+    text = (sync_server.ROOT / "AGENTS.md").read_text()
+    for key in ("instance_id", "ssh_alias", "data_dir", "env_setup"):
+        assert f"- {key}:" not in text
+
+
+def test_claude_md_imports_local_autodl_config():
+    text = (sync_server.ROOT / "CLAUDE.md").read_text()
+    assert "@.autodl/autodl.local.md" in text
 
 
 def test_manifest_is_stable_and_skips_caches(tmp_path, monkeypatch):

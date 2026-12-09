@@ -23,8 +23,10 @@ runs/*
 .sync/
 .scheduler/
 scheduler-smoke-state/
-.autodl/
-.claude/
+# .autodl/
+.autodl/power_log.jsonl
+.claude/*
+!.claude/settings.json
 # .agents/skills/autodl-autogpu/
 # .agents/skills/claude-eeg/
 .spec-workflow/

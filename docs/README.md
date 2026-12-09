@@ -6,6 +6,7 @@
 - 文件编号保持稳定；重命名映射见 §4。
 - 协议正文只保留当前版本；冻结历史放在 `archive/`，不参与日常维护。
 - 文档类型按 Diátaxis 区分：tutorial / how-to / reference / explanation。
+- `AGENTS.md` 是常驻行为契约（normative），不参与 00–06 编号；评审标准见 `.agents/AGENTS-EVAL.md`。
 
 ## 2. 当前文档
 
@@ -47,3 +48,4 @@
 | 新增服务器配置、脚本或调度器能力 | `05` |
 | 修改 benchmark 规则 | `01` 的变更记录；必要时在 `archive/` 留冻结快照 |
 | 新增研究问题、假设或发现 | `00`、`04` 与对应 EXP |
+| 修改 `AGENTS.md` 规则 | 同步 `.claude/settings.json`；按 `.agents/AGENTS-EVAL.md` 跑场景 |

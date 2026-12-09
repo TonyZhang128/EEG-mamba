@@ -63,7 +63,15 @@ tensorboards/
 """
 
 
-def autodl_config(path: Path = ROOT / "AGENTS.md") -> dict[str, str]:
+AUTODL_CONFIG = ROOT / ".autodl/autodl.local.md"
+AUTODL_TEMPLATE = ROOT / ".agents/autodl.example.md"
+
+
+def autodl_config(path: Path = AUTODL_CONFIG) -> dict[str, str]:
+    if not path.is_file():
+        raise SystemExit(
+            f"{path} not found; copy {AUTODL_TEMPLATE} to {path} and fill in the instance settings"
+        )
     text = path.read_text()
     match = re.search(r"^##\s+(?:\d+\.\s+)?AutoDL\s*$", text, flags=re.MULTILINE)
     if not match:

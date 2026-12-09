@@ -87,7 +87,9 @@ bash scripts/sync_to_server.sh verify --scope run --run <run-id>
 
 `--run` 接受 Run ID，也接受 `<output-root>/<run-id>`。只给 ID 时会在 `runs/` 下一层内查找，因此 `--output-root runs/deap-lstm` 产生的 Run 也能回传；本地统一落到 `runs/<run-id>/`。
 
-脚本先从 `AGENTS.md` 的 `## 5. AutoDL` 段读取 `instance_id`、`ssh_alias`、`data_dir`，再调用 `ctl check` 核对实例主机名，之后才执行 `rsync`。使用 `rsync` 而不是 `ctl push/pull` 的原因是后者不支持 include/exclude 白名单和增量校验。
+脚本先从 `.autodl/autodl.local.md` 的 `## AutoDL` 段读取 `instance_id`、`ssh_alias`、`data_dir`，再调用 `ctl check` 核对实例主机名，之后才执行 `rsync`。使用 `rsync` 而不是 `ctl push/pull` 的原因是后者不支持 include/exclude 白名单和增量校验。
+
+该文件由 `CLAUDE.md` 导入；`autodl-autogpu` 技能读同一段。首次在新机器上：`mkdir -p .autodl && cp .agents/autodl.example.md .autodl/autodl.local.md`，填入实例参数。`tests/unit/test_sync_server.py` 校验模板包含必需键，并检查 `AGENTS.md` 不再内联这些参数。
 
 ### 5.2 调度器
 
@@ -154,7 +156,7 @@ uv pip sync requirements.txt --require-hashes \
 
 之后 `uv run --locked` 只校验并使用已填充的 `.venv`，不再从镜像解析包。
 
-重建后把 `AGENTS.md` §5 的 `env_setup` 设为：
+重建后把 `.autodl/autodl.local.md` 的 `env_setup` 设为：
 
 ```text
 env_setup: cd /root/autodl-tmp/eeg-mamba && source .venv/bin/activate
@@ -169,7 +171,7 @@ env_setup: cd /root/autodl-tmp/eeg-mamba && source .venv/bin/activate
 5. 数据盘只放 `/root/autodl-tmp`；不要往系统盘写数据集或 Run 产物。
 6. 无卡模式只有 0.5 核 / 2 GB 内存，无法在 1.26 GB DEAP 缓存上训练；无卡只用于传数据、建环境和轻量脚本，实验必须切到有卡模式。
    - 2026-12-02 实测：无卡 CPU smoke（EEGMamba、frozen、s01、2 epoch）在写出 `standardizer.npz` 后约 100 s 被 SIGKILL（rc=137），未进入第一个 epoch。已回传 `runs/20261202-144047_..._a179c2d7/` 的 8 个记录文件并通过 SHA-256 校验；该 Run 作为失败记录保留。
-7. 控制台定时关机与空闲关机的设置见 `AGENTS.md` §5；长任务启动前检查是否会跑过关机时刻。
+7. 控制台定时关机与空闲关机的设置见 `.autodl/autodl.local.md`；长任务启动前检查是否会跑过关机时刻。
 
 ## 9. 单节点 GPU 调度器
 

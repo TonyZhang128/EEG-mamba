@@ -70,6 +70,8 @@ bash scripts/sync_to_server.sh data --checksum
 bash scripts/sync_to_server.sh down
 ```
 
+AutoDL 实例参数在 `.autodl/autodl.local.md`（换服务器时只改这里，`CLAUDE.md` 导入）。首次在新机器上从 `.agents/autodl.example.md` 复制并填写。
+
 单节点调度器：
 
 ```bash
@@ -127,10 +129,7 @@ project/
 
 ## 3. 研究约定
 
-- 协议、划分与指标以 [Benchmark Protocol](docs/01_Benchmark_Protocol.md) 为唯一来源；正文只保留当前版本（BP-001 v2.2、BP-002 v1.3），冻结历史见 [archive](docs/archive/)。
-- 方法与实验记录见 [03](docs/03_Methods_Experiments/)；RQ、假设与进度见 [00](docs/00_Research_Overview.md)。
-- 不做测试集调参；标准化器只在训练折拟合；不覆盖历史 Run，不删除失败记录。
-- 研究进展与结论只引用真实运行结果；尚未运行的实验不得写成已完成。
+规则以 [AGENTS.md](AGENTS.md) 为准，README 不重复。协议、划分与指标见 [Benchmark Protocol](docs/01_Benchmark_Protocol.md)；方法与实验记录见 [03](docs/03_Methods_Experiments/)；RQ、假设与进度见 [00](docs/00_Research_Overview.md)。修改规则的验收见 [AGENTS 评审](.agents/AGENTS-EVAL.md)。
 
 ## 4. 文档导航
 
