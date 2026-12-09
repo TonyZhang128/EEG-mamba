@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shlex
 import subprocess
 import tempfile
@@ -62,12 +63,13 @@ tensorboards/
 """
 
 
-def autodl_config(path: Path = ROOT / "CLAUDE.md") -> dict[str, str]:
+def autodl_config(path: Path = ROOT / "AGENTS.md") -> dict[str, str]:
     text = path.read_text()
-    if "## AutoDL" not in text:
-        raise SystemExit(f"{path} has no '## AutoDL' section")
+    match = re.search(r"^##\s+(?:\d+\.\s+)?AutoDL\s*$", text, flags=re.MULTILINE)
+    if not match:
+        raise SystemExit(f"{path} has no 'AutoDL' section")
     config: dict[str, str] = {}
-    for line in text.split("## AutoDL", 1)[1].splitlines():
+    for line in text[match.end():].splitlines():
         if line.startswith("## "):
             break
         line = line.strip()

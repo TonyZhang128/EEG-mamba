@@ -2,7 +2,7 @@
 
 每条记录注明证据性质，并关联实验协议与原始 Run。
 
-## Key Findings
+## 1. Key Findings
 
 | 发现 ID | 关联 RQ | 结论与证据性质 | 支持 EXP/结果链接 | 适用边界与不确定性 |
 | --- | --- | --- | --- | --- |
@@ -30,15 +30,15 @@
 | F-022 | RQ-002、RQ-004 | 在官方预处理 DEAP 缓存的 40,960 个试次 × 通道单元中，刺激段 1 秒周期分量的方差占比中位数在 `libeer` 校正下为 31.61%，在 `dc_mean` 校正下为 1.61%。描述性波形审计，两个校正方式的配对差中位数为 29.93 个百分点。 | [审计原始指标](../runs/claude-eeg-audit/20261204-150013_claude-eeg-first-audit_5ec80e22/metrics.json) · [基线校正实现](../src/dataset/deap_benchmark.py#L81) | 该指标描述波形。对试次 Macro-F1 和条件 log loss 的影响待受控配对试验核验。 |
 | F-023 | RQ-004 / EXP-033 | 仅将 `libeer` 换成 `dc_mean`，Valence 条件 log loss 配对增益为 +0.0850 [−0.0464, +0.2242]，Arousal 为 +0.0179 [−0.1129, +0.1406] nats/quartet，均未达到扩大验证门槛。 | [EXP-033](03_Methods_Experiments/M-007_conditional_eeg/EXP-033.md) · [主结果 CSV](../runs/exp-033/20261204-150956_deap-baseline-ablation_d6e28f2d/primary.csv) | DEAP 探索性敏感性分析，区间为条件于已拟合预测的 97.5% 双向簇区间。 |
 | F-024 | RQ-003 / EXP-034 | EEGMamba 同一轨迹从 90 步延长到 270 步，平均验证 Macro-F1 变化 +0.0031，平均验证 log loss 增加 0.4791。四人的训练 loss 均下降且验证 log loss 均上升。试点未达到扩大验证门槛。 | [EXP-034](03_Methods_Experiments/M-006_eegmamba/EXP-034.md) · [逐人指标](../runs/exp-034/20261204-151826_eegmamba-step-pilot_21827c8f/paired.csv) | 两个站点各两人，Valence、单 seed、固定步数，观察范围为验证集。 |
-| F-025 | RQ-005 | 经典基线 B1 LinearSVC 在六个 BP-002 任务上的 A3−A0 均未显示正向收益：CHB −0.0432 [−0.0643, −0.0203]，HMC +0.0255 [−0.0009, 0.0539]，CUCOVID +0.1481 [−0.1115, 0.3951]，BCI 2a +0.0309 [−0.0086, 0.0725]，BCI 2b +0.0156 [−0.0017, 0.0328]，NMT −0.0208 [−0.0507, 0.0091]。DEAP 的 LibEER RBF-SVM 在被试内 Valence/Arousal 为 0.5516/0.5126。 | [Results Matrix](08_Results_Matrix.md) · [EXP-035](03_Methods_Experiments/EXP-035_multidataset_preprocessing_baselines.md) | 任务单元与协议不同，不能直接比较绝对分数；CUCOVID exploratory、NMT 单 seed，故 `confirmatory=false`。 |
+| F-025 | RQ-005 | 经典基线 B1 LinearSVC 在六个 BP-002 任务上的 A3−A0 均未显示正向收益：CHB −0.0432 [−0.0643, −0.0203]，HMC +0.0255 [−0.0009, 0.0539]，CUCOVID +0.1481 [−0.1115, 0.3951]，BCI 2a +0.0309 [−0.0086, 0.0725]，BCI 2b +0.0156 [−0.0017, 0.0328]，NMT −0.0208 [−0.0507, 0.0091]。DEAP 的 LibEER RBF-SVM 在被试内 Valence/Arousal 为 0.5516/0.5126。 | [Results Matrix](06_Results_Matrix.md) · [EXP-035](03_Methods_Experiments/EXP-035_multidataset_preprocessing_baselines.md) | 任务单元与协议不同，不能直接比较绝对分数；CUCOVID exploratory、NMT 单 seed，故 `confirmatory=false`。 |
 
-## Negative Results
+## 2. Negative Results
 
 | 关联 EXP | 负结果 | 可能原因 | 后续验证 |
 | --- | --- | --- | --- |
 | EXP-002 | 跨被试 DE + LR 未胜过历史参照，严格 CPU/CUDA 概率容差在部分 checkpoint 上失败。 | 同样本的类别、逐窗口概率差与 calibration 已留档。 | 未见被试与推理后端仍需分别验证。 [重放证据](03_Methods_Experiments/EXP-002_deap_diagnosis.md#过拟合塌缩与校准) |
 
-## Research Decisions
+## 3. Research Decisions
 
 | 日期 | 决策 | 证据 | 权衡 | 后续行动 |
 | --- | --- | --- | --- | --- |
@@ -53,11 +53,11 @@
 | 2026-12-02 | EEGMamba 的 Mamba2 使用纯 PyTorch chunked SSD，不依赖 mamba_ssm | 本机无 CUDA/triton；SSD 与逐时刻递推最大误差 ≤ 6e-8，且 chunk 长度不改变输出 | 比官方 CUDA kernel 慢，不能评价最优训练效率 | 保留单元测试，正式运行记录设备与耗时 |
 | 2026-12-02 | 正式对比保持 FP32，不启用 TF32 | TF32 pilot（s01/Valence/30 epoch）训练 12.78 s → 12.03 s，仅快 5.8%，F1 与 loss 基本一致 | 混用精度会破坏同表 Run 的可比性，收益不足以抵消 | P2/P3 继续 FP32；`EEG_MATMUL_PRECISION` 保留为可选开关 |
 
-## Potential Contributions
+## 4. Potential Contributions
 
 待提出并验证；不要把代码结构或合成数据上的成功运行当作科研创新。
 
-## Supporting Evidence
+## 5. Supporting Evidence
 
 只维护指向实验记录与结果的索引，不重复维护指标数值。
 
@@ -66,6 +66,6 @@
 - EXP-001：`runs/20261127-165549_lstm_arousal_s42_formal/{summary.json,metrics.jsonl,history.jsonl,tensorboards/}`（LSTM，arousal，seed 42）。
 - 实验设计与偏差记录见 [EXP-001](03_Methods_Experiments/EXP-001_deap_baselines.md)。
 
-## Paper Outline
+## 6. Paper Outline
 
 [ICML 2027 匿名稿](../paper/manuscript/main.tex)以 RQ-002 的评分口径审计为主线，包含固定预测复算、LibEER SVM 复现、trial 标签打乱对照与 FAT 固定轨迹选模复算。

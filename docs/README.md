@@ -1,0 +1,49 @@
+# Docs 索引
+
+## 1. 编号与类型
+
+- 文件编号 00–06；章节使用 decimal numbering（ISO 2145）：`1.` / `1.1` / `1.1.1`。
+- 文件编号保持稳定；重命名映射见 §4。
+- 协议正文只保留当前版本；冻结历史放在 `archive/`，不参与日常维护。
+- 文档类型按 Diátaxis 区分：tutorial / how-to / reference / explanation。
+
+## 2. 当前文档
+
+| 编号 | 文件 | 类型 | 内容 |
+| --- | --- | --- | --- |
+| 00 | [00_Research_Overview.md](00_Research_Overview.md) | explanation | RQ、假设、进度、里程碑 |
+| 01 | [01_Benchmark_Protocol.md](01_Benchmark_Protocol.md) | reference + normative | 数据集目录；BP-001/BP-002 当前规则 |
+| 02 | [02_Related_Work.md](02_Related_Work.md) | reference | 文献与代码仓库 |
+| 03 | [03_Methods_Experiments/](03_Methods_Experiments/) | reference + evidence | Method、EXP、Run 记录与证据 |
+| 04 | [04_Research_Findings.md](04_Research_Findings.md) | explanation | 发现、负结果与适用边界 |
+| 05 | [05_Engineering_Runbook.md](05_Engineering_Runbook.md) | how-to + reference | 服务器、同步、调度、排障 |
+| 06 | [06_Results_Matrix.md](06_Results_Matrix.md) | reference | 跨数据集结果矩阵 |
+
+## 3. 归档
+
+`archive/` 只保存被历史 EXP/Run 引用、但在当前正文中已合并或取代的内容：
+
+- [archive/Protocol_History.md](archive/Protocol_History.md)：BP-001 v1.1 与 BP-002 v1.1–v1.3 的冻结全文。
+- [archive/scheduler_validation.md](archive/scheduler_validation.md)：RTX 4090 上的调度器验证记录。
+
+归档文件不更新；需要引用历史规则时链接到具体文件，不把旧规则复制回 01。
+
+## 4. 重命名映射
+
+| 旧路径 | 新路径 |
+| --- | --- |
+| `docs/07_Datasets.md` | `docs/01_Benchmark_Protocol.md` §1 |
+| `docs/08_Results_Matrix.md` | `docs/06_Results_Matrix.md` |
+| `docs/08_Results_Matrix.csv` | `docs/06_Results_Matrix.csv` |
+| `docs/05_Local_Server_Sync.md` | `docs/05_Engineering_Runbook.md` |
+| `docs/06_Scheduler.md` | `docs/05_Engineering_Runbook.md` §9；验证记录在 `docs/archive/scheduler_validation.md` |
+
+## 5. 维护触发条件
+
+| 变更 | 更新位置 |
+| --- | --- |
+| 新增或更新数据集 | `01` §1；跑 `tools/build_dataset_records.py` |
+| 新增正式 Run 或跨数据集结果 | `06`；跑 `tools/build_results_matrix.py` |
+| 新增服务器配置、脚本或调度器能力 | `05` |
+| 修改 benchmark 规则 | `01` 的变更记录；必要时在 `archive/` 留冻结快照 |
+| 新增研究问题、假设或发现 | `00`、`04` 与对应 EXP |

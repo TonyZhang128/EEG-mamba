@@ -1,6 +1,6 @@
 # EXP-035：多数据集预处理有效性基线
 
-> 数据集现状与最终状态见 [数据集目录](../07_Datasets.md)；B1 LinearSVC 的跨数据集结果见 [结果矩阵](../08_Results_Matrix.md)。本文件保留实验设计、Run 细节与历史记录。
+> 数据集现状与最终状态见 [数据集目录](../01_Benchmark_Protocol.md)；B1 LinearSVC 的跨数据集结果见 [结果矩阵](../06_Results_Matrix.md)。本文件保留实验设计、Run 细节与历史记录。
 
 状态：RQ-005/H-005 已登记，[BP-002 v1.3](../01_Benchmark_Protocol.md) 于 2026-12-08 冻结；全量覆盖核验通过后才进入正式训练与评价。配套方法见 [M-010](M-010_multidataset_preprocessing/Method.md)。NMT 的 G1 于 2026-12-08 通过（Zenodo 10909103 `Labels.csv` 与 BIDS sidecar 一一匹配 2417/2417），已完成最小预处理试点与覆盖核验；全量预处理已完成，正式训练已完成采样种子 42（`20261208-nmt-full-preprocess`、`20261208-nmt-formal-b1`）；单种子主结果未显示 A3 相对 A0 的正向收益，BP 要求的种子 43/44 待补。
 

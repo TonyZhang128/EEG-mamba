@@ -4,9 +4,9 @@ from tools import sync_server
 
 
 def test_autodl_config_parses_section(tmp_path):
-    config = tmp_path / "CLAUDE.md"
+    config = tmp_path / "AGENTS.md"
     config.write_text(
-        "# x\n\n## AutoDL\n"
+        "# x\n\n## 5. AutoDL\n"
         "- instance_id: abc-123\n"
         "- ssh_alias: autodl-demo\n"
         "- data_dir: /root/autodl-tmp\n"

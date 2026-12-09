@@ -1,30 +1,30 @@
 # Related Work
 
-按研究方向分类。只录入可核实的论文；未核实的 Mamba-EEG 工作在 TODO 中标记，不生成虚构引用或数值。
+按研究方向分类。只录入可核实文献；未核实条目在 TODO 中标记，不虚构引用或数值。
 
-## 方向：情绪 EEG 数据集
+## 1. 方向：情绪 EEG 数据集
 
 | 文献 ID | 标题 / 作者 / 年份 / 期刊会议 | DOI 或来源链接 | 核心方法 | 创新点 | 结果及原始位置 | 局限性 | 关联 RQ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | RW-001 | DEAP: A Database for Emotion Analysis using Physiological Signals. Koelstra et al., 2012, IEEE Transactions on Affective Computing 3(1):18–31 | 10.1109/T-AFFC.2011.15 | 32 名被试观看 40 段音乐视频，记录 32 导 EEG 与 8 导外周生理信号，采集 valence/arousal/dominance/liking 自评 | 同时提供 EEG、外周生理与面部视频的多模态情绪数据 | 数据集描述与统计见原文；本项目未复制其数值 | 样本量小、单会话、实验室诱发情绪；跨被试泛化困难 | RQ-001 |
 
-## 方向：序列模型
+## 2. 方向：序列模型
 
 | 文献 ID | 标题 / 作者 / 年份 / 期刊会议 | DOI 或来源链接 | 核心方法 | 创新点 | 结果及原始位置 | 局限性 | 关联 RQ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | RW-002 | Long Short-Term Memory. Hochreiter & Schmidhuber, 1997, Neural Computation 9(8):1735–1780 | 10.1162/neco.1997.9.8.1735 | 门控循环单元，缓解梯度消失 | 长程依赖建模的经典循环结构 | 方法论文；结果见原文 | 逐时刻递推，长序列训练并行度低 | RQ-001 |
 | RW-003 | Mamba: Linear-Time Sequence Modeling with Selective State Spaces. Gu & Dao, 2023, arXiv:2312.00752（COLM 2024） | arXiv:2312.00752 | 输入相关的 selective SSM，配合硬件感知并行扫描 | 线性时间、内容感知的序列建模 | 语言/音频/DNA 等任务结果见原文；本项目未复现其数值 | 官方高效实现依赖 CUDA/triton；纯 PyTorch 实现速度受限 | RQ-001 |
 
-## 方向：Mamba 与 EEG 基础模型
+## 3. 方向：Mamba 与 EEG 基础模型
 
 | 文献 ID | 标题 / 作者 / 年份 / 期刊会议 | DOI 或来源链接 | 核心方法 | 创新点 | 结果及原始位置 | 局限性 | 关联 RQ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | RW-006 | EEGMamba: An EEG foundation model with Mamba. Jiquan Wang, Sha Zhao, Zhiling Luo, Yangxuan Zhou, Shijian Li, Gang Pan. Neural Networks, 2025 | 10.1016/j.neunet.2025.107816 · [代码](https://github.com/wjq-learning/EEGMamba) · [权重](https://huggingface.co/weighting666/EEGMamba) | 200 点 patch 的时域卷积 + FFT 幅值嵌入；12 层 Mamba2 编码器，层间 flip token 序列（criss-cross）；大规模多数据集自监督预训练 | 把 Mamba2 与 criss-cross 结构用于 EEG 基础模型，并发布预训练权重 | 论文报告 6 个下游数据集的结果；本仓库未核实其中是否包含 DEAP，未复制任何论文数值 | 预训练语料与 DEAP 的采集、通道、采样率不同；下游适配依赖 200 Hz/200 点 patch；不同论文的下游划分与指标不可直接比较 | RQ-003 |
 | RW-007 | CBraMod: A Criss-Cross Brain Foundation Model for EEG Decoding. Jiquan Wang et al., ICLR 2025 | [OpenReview](https://openreview.net/forum?id=NPNUHgHF2w) | 把 EEG 切成通道 × patch token，用双向 criss-cross Transformer 编码并自监督预训练 | EEG 基础模型的 criss-cross 表示学习 | 结果见原文；本仓库未复现 | EEGMamba 的仓库结构与 criss-cross 序列翻转来自该工作；两者不是同一模型 | RQ-003 |
 
-## 方向：Mamba 用于 EEG 分类与基础模型（2024–2026）
+## 4. 方向：Mamba 用于 EEG 分类与基础模型（2024–2026）
 
-2026-12-08 核验。下表只记录本轮实际打开过论文页/仓库页的条目；仓库对应关系、许可证与可用性按当日 GitHub API、文件树、README 与 LICENSE 的读取结果记录。未运行任何外部仓库，未复现任何论文数值。RW-006 已记录 EEGMamba 基础模型，本节不重复。
+2026-12-08 核验。下表只记录实际打开过论文页或仓库页的条目；仓库对应关系、许可证与可用性按当日 GitHub API、文件树、README 与 LICENSE 记录。未运行外部仓库，未复现论文数值；RW-006 已记录 EEGMamba，本节不重复。
 
 ### 已核验代码仓库、可作为候选 baseline
 
@@ -55,7 +55,7 @@
 
 ### 未找到可核验仓库：保留为候选，不作为 baseline
 
-“未找到”指本轮检索未找到可核验仓库，不等于作者没有公开代码。
+“未找到”指本轮未找到可核验仓库，不等于作者没有公开代码。
 
 | 文献 ID | 标题 / 来源 | 任务或方法 | 代码状态 |
 | --- | --- | --- | --- |
@@ -120,7 +120,7 @@
 - **任务参照**：EEG-Mamba-S（RW-013，CHB-MIT，无论文）、Mamba Meets Sleep（RW-017，睡眠）、MSGM（RW-014，情绪）；它们的数据契约与本地 BP-002 不同，只能作为结构参照，不能直接引用指标。
 - **不进入 baseline**：RW-020–RW-024 为部分实现；RW-025–RW-037 未找到可核验仓库；RW-038 不是 Mamba。
 
-## 方向：Transformer 与图注意力用于 EEG 情绪识别
+## 5. 方向：Transformer 与图注意力用于 EEG 情绪识别
 
 | 文献 ID | 标题 / 作者 / 年份 / 期刊会议 | DOI 或来源链接 | 核心方法 | 创新点 | 结果及原始位置 | 局限性 | 关联 RQ |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -129,7 +129,7 @@
 
 FAT Table 1 的 DEAP-Valence 一列为 KNN 67.40、SVM 65.80、LSTM 74.76、DGCNN 84.69、Conformer 80.71、FAT 90.10，整列都远高于本仓库公平协议下同模型约 0.47–0.55 的 Macro-F1。差距是整列性的；这支持“共同评估协议差异”而非单个模型结构优势的解释。[Table 1](https://arxiv.org/html/2503.13465v1#S3.T1)
 
-## Research Gaps
+## 6. Research Gaps
 
 | 缺口 | 文献证据 | 可验证的问题 | 与本项目关联 | 证据状态 |
 | --- | --- | --- | --- | --- |
@@ -140,7 +140,7 @@ FAT Table 1 的 DEAP-Valence 一列为 KNN 67.40、SVM 65.80、LSTM 74.76、DGCN
 
 比较实验数值前核对数据版本、划分、预处理与指标。不能将不同基准下的数字直接排名。
 
-## DEAP Benchmark 与 Baseline 复现
+## 7. DEAP Benchmark 与 Baseline 复现
 
 LibEER 论文的 Benchmarks 章节给出标准划分、预处理和评价，Library 章节描述读取、特征提取、数据划分与训练模块。仓库采用 Commit `dddff9776dbdae21195fe320dff0a5ba61628a18`。其 README 的方法复现表汇总了不同原始设定，DEAP baseline 以各脚本的数据形状与显式参数为证据。 [Liu H., Yang S., Zhang Y. 等，2025，IEEE Transactions on Affective Computing](https://doi.org/10.1109/TAFFC.2025.3605833) · [论文 III–IV 节](https://arxiv.org/html/2410.09767v3) · [固定代码](https://github.com/XJTU-EEG/LibEER/tree/dddff9776dbdae21195fe320dff0a5ba61628a18)
 
@@ -168,7 +168,7 @@ LibEER 的 RGNN、GCBNet、DBN 示例采用 DE-LDS，适合后续增加图模型
 
 其他数据集的格式和可访问性以官方页面及固定 Commit 的 loader 为准，当前只接入和读取 DEAP。 [LibEER loader](https://github.com/XJTU-EEG/LibEER/blob/dddff9776dbdae21195fe320dff0a5ba61628a18/LibEER/data_utils/load_data.py)
 
-## EXP-002 原文与代码核对
+## 8. EXP-002 原文与代码核对
 
 2026-12-01。Zotero 本机 API 查询时连接被拒，在配置所指馆藏用只读 SQLite 核对标题和附件。找到 Apicella 等的综述（条目 D2V73TKY、PDF 附件 8ISG76SH），已读取 PDF 的索引原文；按题名检索未命中 LibEER、TSception 或 DEAP 原始论文。下表针对这些论文使用公开原文。Apicella 等在讨论部分指出 UDA 可在训练时看见目标域无标签数据，其可用性取决于应用；仅在训练被试上拟合的跨被试协议应与这种设置分列。[综述 DOI 及 Discussion 中 DA methods challenges](https://doi.org/10.1016/j.neucom.2024.128354)
 
@@ -219,7 +219,7 @@ EEGain 用 4 s 无重叠窗口、Low ≤ 4.5，seed 2025。公开 loader 将一�
 
 基线选择按目标区分。校验能否重现外部数字用 LibEER 官方 SVM。被试内比较同时列 DE + LR 和 DGCNN + DE-LDS，跨被试比较同时列训练多数类和已实测的 CDCN + DE-LDS、DGCNN + PSD-LDS。论文间找相似任务先看 EEGain 与 LibEER；GRN 是直接检验“高分能否迁移到 BP”的候选。MOABB 可参考评估工程，其运动想象分数不构成 DEAP 情绪识别的成绩参照。[本地配对结果](03_Methods_Experiments/EXP-002_evidence/baselines.md)
 
-## EXP-003 原文与代码核对
+## 9. EXP-003 原文与代码核对
 
 FAT 的公开仓库在检出 `3f70685`（shallow clone，HEAD `Update README.md`）中给出模型与两份 DEAP 预处理脚本，但没有一个把 DEAP 特征接入训练的完整入口。以下核对用于界定 90.10% 的可复现范围。 [仓库](https://github.com/YanhaoHuang23/FAT)
 
@@ -232,14 +232,14 @@ FAT 的公开仓库在检出 `3f70685`（shallow clone，HEAD `Update README.md`
 
 结论边界：90.10% 至少混合了“窗口级准确率、测试集选模、合并标准化、小测试集、划分/预处理未完全公开”等因素。复现必须把这些因素分别开关，不能把原数字直接当作公平协议下的性能上限。
 
-## 投稿稿件的相近评估工作
+## 10. 投稿稿件的相近评估工作
 
 - Lei, Wu, Yi & Mo（2025），*Impact of Trial-wise and Test Data Leakage on EEG-Based Emotion Classification*，4DMR@IJCAI，CEUR-WS 4115。用 DEAP 三分类和六个深度模型交叉比较试次跨分区与测试集选模。本文关注固定预测之后的两维评分复算。 [论文](https://ceur-ws.org/Vol-4115/paper7.pdf)
 - Pandilova et al.（2026），*Participant identity and evaluation leakage in EEG-based emotion recognition*，Frontiers in Neuroinformatics。比较被试身份、标签先验、标准化和刺激重合，并对被试与刺激做训练量匹配设计。本文的跨被试设置保留相同刺激，外推范围仅限该条件。 [论文](https://doi.org/10.3389/fninf.2026.1953177)
 - Suo, Wang & Li（2026），*Checkpoint Selection and Evaluation in EEG Emotion Recognition*，arXiv:2607.27655。SEED 系列上的固定轨迹 checkpoint 比较考察选模收益在独立 trial 池能否保持。本文只在 FAT 的八名被试上直接复算同一测试集的选择增益，未估计迁移到独立数据的收益。 [预印本](https://arxiv.org/abs/2607.27655)
 - Kukhilava et al.（2025），*Evaluation in EEG Emotion Recognition: State-of-the-Art Review and Unified Framework*，arXiv:2505.18175。回顾 216 篇论文并提出 EEGain，覆盖标签、指标、划分等不一致。本文补充在同一预测归档上测量评分口径导致的排序变化。 [预印本](https://arxiv.org/abs/2505.18175)
 
-## 个体与刺激交互的评估
+## 11. 个体与刺激交互的评估
 
 - Cui, Zhu, Huang & Xu（2026），*Stimulus overlap confounds generalization in EEG foundation-model benchmarks*，bioRxiv。固定测试单元和训练量，检验刺激重合是否抬高预训练表示的表现。EXP-005 的独立问题是，固定两人及两段视频的标签边际后，模型是否识别相反偏好的配对布局。 [预印本](https://doi.org/10.64898/2026.10.07.757228)
 - Mugnier，*On the Existence of Conditional Maximum Likelihood Estimates of the Binary Logit Model with Fixed Effects*，arXiv:2009.09998。双向条件 logit 的先行工作。EXP-005 使用 2×2 子表对加性行列效应消元，条件 logit 的恒等式本身已有先例。 [预印本](https://arxiv.org/abs/2009.09998)

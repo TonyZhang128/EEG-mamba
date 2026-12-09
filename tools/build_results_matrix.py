@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build docs/08_Results_Matrix.csv from existing run metrics.
+"""Build docs/06_Results_Matrix.csv from existing run metrics.
 
 The matrix currently records the classical baseline family:
   - DEAP: DE + LinearSVC, PSD + LinearSVC, DE-LDS + LibEER RBF-SVM
@@ -18,7 +18,7 @@ import pandas as pd
 
 PROJECT = Path(__file__).resolve().parents[1]
 DATASET_ROOT = Path("/Users/zinnia/research/dataset")
-OUT = PROJECT / "docs/08_Results_Matrix.csv"
+OUT = PROJECT / "docs/06_Results_Matrix.csv"
 DEAP_BASELINE = PROJECT / "runs/exp-002/20261201-163037_statistics_83a465fe/baseline.csv"
 
 FIELDS = [

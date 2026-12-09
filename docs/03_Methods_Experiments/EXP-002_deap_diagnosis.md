@@ -1,6 +1,6 @@
 # EXP-002 · DEAP 接近随机的原因与同协议基线
 
-2026-12-01，本机 CPU。关联 [M-003](M-003_trial_supervised_linear/Method.md)、RQ-001、EXP-001 和 BP-001 v2.0。正式阶梯共用归档划分、输入数据指纹、刺激期和训练集归一化规则。本文的协议变体仅用于诊断。[完整阶梯、区间与检验](EXP-002_evidence/baselines.md) · [文献与外部 benchmark](../02_Related_Work.md#exp-002-原文与代码核对) · [BP-001](../01_Benchmark_Protocol.md)
+2026-12-01，本机 CPU。关联 [M-003](M-003_trial_supervised_linear/Method.md)、RQ-001、EXP-001 和 BP-001 v2.0。正式阶梯共用归档划分、输入数据指纹、刺激期和训练集归一化规则。本文的协议变体仅用于诊断。[完整阶梯、区间与检验](EXP-002_evidence/baselines.md) · [文献与外部 benchmark](../02_Related_Work.md#8-exp-002-原文与代码核对) · [BP-001](../01_Benchmark_Protocol.md)
 
 ## 三个问题的回答
 
@@ -95,7 +95,7 @@ uv run --locked python -m tools.deap_prototypes
 uv run --locked python -m tools.deap_checkpoint_audit
 ```
 
-外部源码的 commit 与组件入口见下方文献表。TorchEEG 组件需额外可导入 lmdb 1.7.3、xmltodict 0.14.2，本次放在临时目录。外部对照可用 `python -m tools.deap_external_controls <TorchEEG-checkout> <TSception-checkout>` 和 `python -m tools.deap_moabb_check <MOABB-checkout>` 重放。MOABB 只载入原版 splitter 模块，与完整工具包的环境要求分别记录。[外部验证](../02_Related_Work.md#exp-002-原文与代码核对)
+外部源码的 commit 与组件入口见下方文献表。TorchEEG 组件需额外可导入 lmdb 1.7.3、xmltodict 0.14.2，本次放在临时目录。外部对照可用 `python -m tools.deap_external_controls <TorchEEG-checkout> <TSception-checkout>` 和 `python -m tools.deap_moabb_check <MOABB-checkout>` 重放。MOABB 只载入原版 splitter 模块，与完整工具包的环境要求分别记录。[外部验证](../02_Related_Work.md#8-exp-002-原文与代码核对)
 
 [Run 索引与校验记录](EXP-002_evidence/runs.md) 列出每次执行（含中断或失败）、使用的归档和两次完整重放。
 

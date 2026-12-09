@@ -1,8 +1,8 @@
 # 结果矩阵（Results Matrix）
 
-状态：2026-12-08 执行。本文件记录跨数据集的可比较结果；当前只录入**经典基线（classical baseline）**：`LinearSVC` / SVM。EEGMamba、外部 SOTA 与 foundation probe 在各自 EXP 中，待统一录入同一张矩阵。
+状态：2026-12-08 执行；2026-12-09 从 `08_Results_Matrix.md` 重命名为 `06_Results_Matrix.md`，内容未变。本文件记录跨数据集的可比较结果；当前只录入**经典基线（classical baseline）**：`LinearSVC` / SVM。EEGMamba、外部 SOTA 与 foundation probe 在各自 EXP 中，待统一录入同一张矩阵。
 
-机器可读版本：[`08_Results_Matrix.csv`](08_Results_Matrix.csv)。数据集现状见 [07_Datasets.md](07_Datasets.md)；协议规则见 [01_Benchmark_Protocol.md](01_Benchmark_Protocol.md)。
+机器可读版本：[`06_Results_Matrix.csv`](06_Results_Matrix.csv)。数据集现状见 [01_Benchmark_Protocol.md](01_Benchmark_Protocol.md) §1；协议规则见 [01_Benchmark_Protocol.md](01_Benchmark_Protocol.md) §2–§3。
 
 ## 1. 阅读规则
 
