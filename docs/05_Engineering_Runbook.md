@@ -181,17 +181,7 @@ env_setup: cd /root/autodl-tmp/eeg-mamba && source .venv/bin/activate
 
 ### 9.2 模块
 
-| 文件 | 职责 |
-| --- | --- |
-| `src/scheduler/models.py` | JobSpec、Job、GpuSpec/MigSpec、Resources 与状态常量 |
-| `src/scheduler/config.py` | `configs/scheduler.yaml`、`nvidia-smi` 自动探测、MPS/MIG 配置校验 |
-| `src/scheduler/store.py` | SQLite 持久队列、事件日志、取消/重试/抢占/重启恢复、makespan/JCT 统计 |
-| `src/scheduler/policy.py` | 纯函数调度策略：LPT、短作业回填、显存/CPU 装箱 |
-| `src/scheduler/executor.py` | 子进程启动、`CUDA_VISIBLE_DEVICES`、MPS 环境、CPU 绑核、walltime、遥测采样、产物 manifest |
-| `src/scheduler/telemetry.py` | `nvidia-smi` 快照与可选 `dcgmi dmon` SM/DRAM 活动解析 |
-| `src/scheduler/artifacts.py` | 递归 SHA-256 manifest 与校验 |
-| `src/scheduler/cli.py` | `submit/run/status/logs/stats/report/manifest/verify/doctor` 等控制平面 |
-| `tools/scheduler_smoke.py` | 本机/服务器端到端 smoke：CPU、假 GPU 环境注入、可选真实 CUDA |
+职责见 `src/scheduler/` 的模块 docstring 与 `python -m src.scheduler --help`；端到端 smoke 用 `tools/scheduler_smoke.py`。
 
 ### 9.3 调度策略
 
@@ -244,10 +234,6 @@ env_setup: cd /root/autodl-tmp/eeg-mamba && source .venv/bin/activate
 - 决定是否偶尔拉回小模型权重；当前默认不拉。
 - 更换 GPU、实例或驱动后，重跑 `tools/scheduler_smoke.py` 并把新记录追加到 [archive/scheduler_validation.md](archive/scheduler_validation.md)。
 
-## 11. 验证摘要
+## 11. 验证记录
 
-- **本地（macOS，CPU）**：`uv run --locked pytest -q` 70 passed；`tools/scheduler_smoke.py --fake-gpu` 的 CPU 与假 GPU 两作业均 overlap=true；通过调度器运行 LSTM smoke（1 名被试、2 epoch）completed，manifest 校验 21 个 Run 产物文件通过。
-- **AutoDL 无卡（Linux）**：CPU 与假 GPU smoke 均完成，`cpu_affinity_supported=true`；无卡模式没有 `nvidia-smi`，未做真实 CUDA 采样。
-- **AutoDL 有卡（RTX 4090 24 GB）**：GPU 两作业同卡 overlap=true；启动 MPS 后仍 overlap=true；通过调度器运行 `deap_run.py` LSTM smoke completed，10.34 s，manifest 校验 21 个文件通过；Run ID `20261202-151416_lstm_subject-dependent_valence_s42_baseline_smoke_b7ba9491` 已回传并校验。
-- **服务器环境（2026-12-02）**：`uv run --locked` 可直接运行；服务器上 9 个非数据测试通过，2 个需要 checkpoint 的测试待数据上传完成后复跑。
-- 完整记录、命令输出与限制见 [archive/scheduler_validation.md](archive/scheduler_validation.md)。
+历史验证摘要（本地、AutoDL 无卡/有卡、服务器环境）与命令输出见 [archive/scheduler_validation.md](archive/scheduler_validation.md)。当前验证入口是 `bash scripts/check.sh`。

@@ -6,7 +6,6 @@ from __future__ import annotations
 import argparse
 import json
 from datetime import datetime
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -53,7 +52,7 @@ def _bootstrap(values: np.ndarray, n_boot: int = 10000, seed: int = 42) -> dict:
         "mean": float(values.mean()),
         "ci_low": float(np.percentile(boots, 2.5)),
         "ci_high": float(np.percentile(boots, 97.5)),
-        "n_subjects": int(len(values)),
+        "n_subjects": len(values),
     }
 
 
@@ -104,7 +103,7 @@ def main() -> None:
                     "test_units": sorted(test_units),
                     "train_idx": train_idx,
                     "test_idx": test_idx,
-                    "n_train_pos": int(len(train_pos)),
+                    "n_train_pos": len(train_pos),
                     "n_train_neg": int(take_neg),
                 }
             )
@@ -158,7 +157,7 @@ def main() -> None:
             metrics[f"{kind}_{arm}"] = {
                 "subject_macro_f1_mean": float(values.mean()),
                 "subject_macro_f1_std": float(values.std()),
-                "n_subjects": int(len(values)),
+                "n_subjects": len(values),
             }
 
     # Paired A3-A0 per patient, averaged over repeats.

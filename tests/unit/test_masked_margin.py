@@ -50,8 +50,8 @@ def test_six_edge_cycle_has_information_without_complete_quartets():
     assert support_dimension(fiber.variable_cells()) == 1
     np.testing.assert_allclose(np.exp(fiber.log_size), 2)
     indices, _ = quartets(y)
-    i, j, k, l = indices.T
-    assert not (mask[i, k] & mask[i, l] & mask[j, k] & mask[j, l]).any()
+    i, j, k, m = indices.T
+    assert not (mask[i, k] & mask[i, m] & mask[j, k] & mask[j, m]).any()
     assert log_e(fiber, y, y) > 0
     assert cellwise_oscillation_bound(y, fiber.variable_cells(), 0.5) == 3
 

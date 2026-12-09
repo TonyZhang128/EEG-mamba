@@ -21,6 +21,7 @@ from ..edf_clipping import edf_rail_mask
 from ..types import Inventory, RecordingInfo, SegmentData, UnitInfo, Window
 from ..windows import grid_starts
 
+
 def _sha256(path: Path) -> str:
     digest = sha256()
     with path.open("rb") as f:

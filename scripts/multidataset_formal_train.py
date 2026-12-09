@@ -16,7 +16,7 @@ from src.baselines.linear_svc import decision_baseline, fit_baseline, predict_ba
 from src.features.riemannian import fit_tangent, transform_tangent
 from src.preprocess.config import load_config, run_dir, write_json
 from src.preprocess.pipeline import _write_source_snapshot
-from src.preprocess.splits import load_split, split_hash
+from src.preprocess.splits import load_split
 
 META = {
     "window_id",
@@ -40,7 +40,7 @@ def _metrics(y_true, y_pred, y_score=None, labels=None) -> dict:
     out = {
         "macro_f1": float(f1_score(y_true, y_pred, labels=labels, average="macro", zero_division=0)),
         "balanced_accuracy": float(balanced_accuracy_score(y_true, y_pred)),
-        "n": int(len(y_true)),
+        "n": len(y_true),
     }
     if y_score is not None and len(set(y_true.tolist())) > 1:
         try:
@@ -92,7 +92,7 @@ def _bootstrap_delta(scores_a3: pd.DataFrame, scores_a0: pd.DataFrame, n_boot: i
         "mean": delta,
         "ci_low": float(np.percentile(values, 2.5)),
         "ci_high": float(np.percentile(values, 97.5)),
-        "n_subjects": int(len(merged)),
+        "n_subjects": len(merged),
     }
 
 
@@ -187,7 +187,7 @@ def train_loso(cfg: dict, run_path: Path) -> dict:
             fold[arm] = {
                 "macro_f1": float(f1_score(test["label"], pred, labels=labels, average="macro", zero_division=0)),
                 "balanced_accuracy": float(balanced_accuracy_score(test["label"], pred)),
-                "n": int(len(test)),
+                "n": len(test),
             }
             if cfg["features"].get("b3"):
                 b3 = _load(run_path, "B3", arm)
@@ -203,7 +203,7 @@ def train_loso(cfg: dict, run_path: Path) -> dict:
                 fold[f"B3_{arm}"] = {
                     "macro_f1": float(f1_score(btest["label"], bpred, labels=labels, average="macro", zero_division=0)),
                     "balanced_accuracy": float(balanced_accuracy_score(btest["label"], bpred)),
-                    "n": int(len(btest)),
+                    "n": len(btest),
                 }
         per_subject.append({"subject_id": test_unit, **fold})
     for key in per_subject[0]:

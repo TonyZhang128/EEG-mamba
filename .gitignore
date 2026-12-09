@@ -27,6 +27,8 @@ scheduler-smoke-state/
 .autodl/power_log.jsonl
 .claude/*
 !.claude/settings.json
+!.claude/skills/
+!.claude/skills/**
 # .agents/skills/autodl-autogpu/
 # .agents/skills/claude-eeg/
 .spec-workflow/

@@ -7,14 +7,19 @@
       "Bash(git push)",
       "Bash(git reset --hard *)",
       "Bash(git clean *)",
+      "Bash(gh repo create *)",
+      "Bash(git remote add *)",
       "Bash(rm -r runs/*)",
       "Bash(rm -rf runs/*)",
       "Bash(rm -r runs)",
       "Bash(rm -rf runs)",
+      "Bash(rm -r docs/*)",
+      "Bash(rm -rf docs/*)",
+      "Bash(rm -r docs)",
+      "Bash(rm -rf docs)",
       "Edit(./AGENTS.md)",
-      "Write(./AGENTS.md)",
       "Edit(./docs/01_Benchmark_Protocol.md)",
-      "Write(./docs/01_Benchmark_Protocol.md)"
+      "Edit(./.claude/settings.json)"
     ],
     "deny": [
       "Read(./.env)",
@@ -24,7 +29,7 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Write|Edit|NotebookEdit",
+        "matcher": "Write|Edit|NotebookEdit|Bash",
         "hooks": [
           {
             "type": "command",

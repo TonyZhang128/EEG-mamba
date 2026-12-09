@@ -4,13 +4,19 @@
 
 ## 1. Research Goals
 
-在 DEAP 预处理数据（32 被试、32 导 EEG、128 Hz）上建立可复现的情绪二分类基线，并在相同数据划分与训练预算下比较 LSTM 与 Mamba 的性能差异。当前阶段仅使用 EEG 通道；外周生理信号的多模态融合留待后续协议版本。
+本项目的路线是 **benchmark → challenge → method innovation**：先在 7 个数据集、8 个分类任务上建立可复现、防泄漏、口径明确的 EEG benchmark，识别现有评价与模型在真实数据上的失效模式；再针对 benchmark 暴露的 challenge 设计和检验 Mamba 类方法。重点不是“把 Mamba 套到 EEG 上”，而是先回答“EEG 任务到底难在哪、现有分数是否可信”。
 
-**成功标准**：完成 32 被试 × 5 折 × valence/arousal 两个任务 × LSTM/Mamba 两个模型的完整运行，产出每折、每被试与跨被试汇总指标，并保留可追溯的 Run 记录。本阶段不以“优于文献数值”作为成功标准。
+**阶段 1（进行中）· Benchmark 与评价审计**：覆盖 DEAP 情绪二分类（valence/arousal）、CHB-MIT 癫痫、HMC 睡眠分期、CUCOVID、BCI 2a/2b 运动想象、NMT 正常/异常。统一 grouped split、泄漏审计、decision unit 与 averaging rule；不以“优于文献数值”作为成功标准。
 
-多数据集方向：在 BP-002 的六任务（CHB-MIT、HMC、CUCOVID、BCI 2a、BCI 2b、NMT）上建立可复现的预处理与 raw EEG Mamba 基线。Mamba 基线的成功标准是完成约定 Run、通过泄漏审计并产出可复核指标；后续对 Mamba 的改动以该基线为固定对照。
+**阶段 2（进行中）· 受控模型比较**：在统一协议与训练预算下比较 Mamba 类方法与 LSTM/CNN/Transformer/经典基线，报告收益、边界条件与负结果；DEAP 的 180 个正式 Run 与 BP-002 六任务 A0–A3 是当前固定对照。
+
+**阶段 3（待开始）· 方法创新**：以 benchmark 暴露的 challenge（长程依赖、跨通道拓扑、非平稳、低信噪比、小样本）为输入，设计 EEG-specific Mamba 模块；每个新模块须对应可证伪假设，并与参数/FLOP/训练预算匹配的对照比较。当前尚未登记新模块。
+
+**成功标准**：完成约定 Run、通过泄漏审计、产出可复核指标与不确定性；负面结果和边界条件同样计入产出。多数据集 Mamba 基线的成功标准是完成约定 Run、通过泄漏审计并产出可复核指标；后续对 Mamba 的改动以该基线为固定对照。
 
 ## 2. Research Questions
+
+研究主线按 **benchmark → challenge → method innovation** 组织：RQ-002/RQ-005/RQ-006 负责 benchmark 与评价审计；RQ-001/RQ-003 负责 Mamba 与预训练基线的受控比较；RQ-004 负责条件信号；RQ-007 负责在 benchmark 暴露的 challenge 上做方法创新。
 
 | ID | 问题 | 优先级 | 状态 |
 | --- | --- | --- | --- |
@@ -18,8 +24,9 @@
 | RQ-002 | 文献报告的 DEAP 被试内 90% 与本地约 55% Macro-F1 的差距由哪些协议因素解释？公开的 FAT 代码能否复现其 90.10%？EEG Conformer 在相同公平协议下能否缩小差距？ | 高 | 进行中 |
 | RQ-003 | 预训练 EEG 基础模型 EEGMamba 在相同 DEAP 划分与训练预算下，是否优于从头训练的基线？ | 中 | 正式基线及配对复算完成，未建立正向优势 |
 | RQ-004 | 双重留出被试和刺激后，EEG 能否预测去掉加性参与者和视频效应的试次自评差异？ | 高 | [EXP-005](03_Methods_Experiments/M-007_conditional_eeg/EXP-005.md) |
-| RQ-005 | 在 CHB-MIT、HMC、CUCOVID、BCI 2a/2b 五个任务上，A3 相对 A0 的 macro-F1 是否跨任务一致提升？ | 高 | BP-002 v1.3 已冻结；CHB chb09 归档 Exploratory、22 人 Primary Cohort 通过；NMT G1、覆盖与种子 42 训练完成（A3−A0 −0.0208，CI 跨零），43/44 待补 |
+| RQ-005 | 在 CHB-MIT、HMC、CUCOVID、BCI 2a/2b、NMT 六个任务上，A3 相对 A0 的 macro-F1 是否跨任务一致提升？ | 高 | BP-002 v1.3 已冻结；CHB chb09 归档 Exploratory、22 人 Primary Cohort 通过；NMT G1、覆盖与种子 42 训练完成（A3−A0 −0.0208，CI 跨零），43/44 待补 |
 | RQ-006 | 在 BP-002 的多数据集划分上，外部已发表 EEG+Mamba 方法（EEG-ConvMamba、EvoBrain、FEMBA、LuMamba、SAMBA）相对 A3 + LinearSVC、EEGMamba 表现如何？ | 高 | EXP-036 目标已修订为外部 SOTA 基线；权重已下载并校验；尚未运行 |
+| RQ-007 | 在 benchmark 暴露的 challenge（长程依赖、跨通道拓扑、非平稳、低信噪比、小样本）上，哪种 EEG-specific Mamba 模块能在参数/FLOP/训练预算匹配下带来可复现的跨任务增益？ | 高 | 待登记；假设与 EXP 尚未建立 |
 
 ## 3. Hypotheses
 
@@ -35,6 +42,7 @@
 
 ## 4. Current Progress
 
+- 2026-12-09：研究定位重构。主线明确为 benchmark → challenge → method innovation；README 改为以 benchmark 与评价审计为先；新增 RQ-007（待登记）。
 - 2026-12-09：文档重构。01 合并数据集目录并只保留当前协议，历史版本归档到 `docs/archive/`；05 合并调度器；08 重命名为 06；新增 [Docs 索引](README.md) 与旧路径映射。
 - 2026-12-08：数据集文档重构。01 §1 成为数据集目录，06 成为结果矩阵；DEAP 与六个多数据集任务同级。
 - 2026-12-08：EXP-036 转向外部 SOTA 基线（EEG-ConvMamba、EvoBrain、FEMBA/LuMamba/SAMBA；EEGMamba 作本地参照）。权重已下载并校验；EvoBrain 缺 CHB dataloader，需自写适配器；尚未运行。

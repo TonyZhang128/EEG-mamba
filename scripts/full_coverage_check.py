@@ -163,6 +163,8 @@ def check_chbmit(
 
 def check_hmc_test() -> dict:
     cfg = with_overrides(load_config("configs/multidataset/hmc.yaml"), store_id="hmc-test-coverage-v1")
+    channel_level = cfg.get("artifacts", {}).get("clipping_policy") == "channel_level"
+    min_valid_channels = int(cfg.get("artifacts", {}).get("min_valid_channels", 1))
     adapter = get_adapter("hmc")
     run_id = "20261208-hmc-test-coverage"
     path = run_dir(cfg, run_id)

@@ -1,10 +1,10 @@
 # EXP-035 多数据集预处理试点报告
 
-> 数据集现状见 [数据集目录](../01_Benchmark_Protocol.md)；跨数据集结果见 [结果矩阵](../06_Results_Matrix.md)。本文件保留试点记录。
+> 数据集现状见 [数据集目录](../../01_Benchmark_Protocol.md)；跨数据集结果见 [结果矩阵](../../06_Results_Matrix.md)。本文件保留试点记录。
 
-状态：试点完成；BP-002 v1.2 已冻结；CUCOVID/BCI 全量预处理与正式训练已启动，HMC 全量预处理运行中，CHB Primary Cohort 待全量特征。日期：2026-12-08。关联 [EXP-035](EXP-035_multidataset_preprocessing_baselines.md)、[M-010](M-010_multidataset_preprocessing/Method.md) 与 [BP-002 v1.3](../01_Benchmark_Protocol.md)。本轮只验证 A0→A3 + B1/B1a/B3 的数据流、标签、通道、耗时与内存；不训练分类器，不评价性能。
+状态：试点完成；BP-002 v1.2 已冻结；CUCOVID/BCI 全量预处理与正式训练已启动，HMC 全量预处理运行中，CHB Primary Cohort 待全量特征。日期：2026-12-08。关联 [EXP-035](../EXP-035_multidataset_preprocessing_baselines.md)、[M-010](../M-010_multidataset_preprocessing/Method.md) 与 [BP-002 v1.3](../../01_Benchmark_Protocol.md)。本轮只验证 A0→A3 + B1/B1a/B3 的数据流、标签、通道、耗时与内存；不训练分类器，不评价性能。
 
-本报告对应 A2 修订后的 `rev1` Run（store `pilot-v2`）。此前的 `pilot-v1` Run 保留作修订前对照。NMT 在 G1 通过后单独运行最小试点（store `pilot-v3`），其标签映射证据见 [nmt_g1_audit.json](EXP-035_evidence/nmt_g1_audit.json)。
+本报告对应 A2 修订后的 `rev1` Run（store `pilot-v2`）。此前的 `pilot-v1` Run 保留作修订前对照。NMT 在 G1 通过后单独运行最小试点（store `pilot-v3`），其标签映射证据见 [nmt_g1_audit.json](nmt_g1_audit.json)。
 
 ## Run 清单
 
@@ -37,7 +37,7 @@
 | 门槛 | 本轮结果 |
 | --- | --- |
 | G0 | 通过。`zarr 2.18.3`、`pyarrow 25.0.1`、`moabb 1.4.3` 加入 `multidataset` 依赖组并锁定；磁盘 ≥ 40 GB。MOABB 1.5.0 因移除 `BNCI2014001` 别名而破坏 braindecode 1.2.0 导入，故固定为 1.4.x。 |
-| G1 | **通过（2026-12-08）**。Zenodo 10909103 `Labels.csv` 的 2417 个 `recordname` 与 2417 个 BIDS sidecar 的 `OriginalFilename` 唯一匹配（匹配率 1.000000；重复 0；未匹配 0）。2002 normal / 415 abnormal；每个 subject 恰有一条 recording。证据：[nmt_g1_audit.json](EXP-035_evidence/nmt_g1_audit.json) 与 [nmt_g1_summary.md](EXP-035_evidence/nmt_g1_summary.md)。 |
+| G1 | **通过（2026-12-08）**。Zenodo 10909103 `Labels.csv` 的 2417 个 `recordname` 与 2417 个 BIDS sidecar 的 `OriginalFilename` 唯一匹配（匹配率 1.000000；重复 0；未匹配 0）。2002 normal / 415 abnormal；每个 subject 恰有一条 recording。证据：[nmt_g1_audit.json](nmt_g1_audit.json) 与 [nmt_g1_summary.md](nmt_g1_summary.md)。 |
 | G2 | 通过（带排除）。686 个 CHB EDF 中 683 个可映射到统一 18 导双极清单；`chb12_27/28/29.edf` 为 CS2 参考或单极导联，已从主分析排除，涉及 13 次发作（6+1+6）。 |
 | G3 | 未执行。本轮不做 B2/ICA，无法判定 ICA 耗时与剔除率。 |
 | G4 | 试点通过。各数据集特征抽取 0.67–6.2 s（3 条 recording），远低于 1 h；全量外推仍待实测。 |
@@ -156,7 +156,7 @@ SN032 仅提供 97/91,479 个训练窗口（0.11%），纳入/排除差异 <0.00
 
 ### NMT
 
-- G1 通过：`Labels.csv` 2417 行与 2417 个 BIDS sidecar 唯一匹配；重复 0、未匹配 0；2002 normal / 415 abnormal；每个 subject 一条 recording。来源与逐项统计见 [nmt_g1_audit.json](EXP-035_evidence/nmt_g1_audit.json)。
+- G1 通过：`Labels.csv` 2417 行与 2417 个 BIDS sidecar 唯一匹配；重复 0、未匹配 0；2002 normal / 415 abnormal；每个 subject 一条 recording。来源与逐项统计见 [nmt_g1_audit.json](nmt_g1_audit.json)。
 - 本地划分：1692 / 363 / 362（seed 42，按 label 分层）；三类 split 的 normal:abnormal 为 1401:291 / 301:62 / 300:62。原始 `loc=train/eval` 未用于本地划分。
 - 试点 recording：sub-0002（abnormal，275 窗）、sub-0004（abnormal，404 窗）、sub-0095（normal，351 窗），均在 train。
 - 窗口 1,030；A2 保留 100%（1,030/1,030），无 flat/clipped/nonfinite；513 个窗口带 `amp_mad`、100 个带高幅值质量标记，均不剔除。
@@ -164,7 +164,7 @@ SN032 仅提供 97/91,479 个训练窗口（0.11%），纳入/排除差异 <0.00
 - 验证：`nmt_pilot_verify.py` 9 项检查全部通过（标签与 `Labels.csv` 一致、label code 一致、pilot 仅在 train、subject/recording 一一对应、两类均出现、四臂与特征共享窗口 ID）；`check_multidataset_artifacts.py` 通过（windows=1030，features=8）。
 - 耗时：inventory 158.2 s（USB 盘争用）、store 3.4 s、features 0.81 s、总计 162.5 s；峰值 RSS 527 MB；store 11 MB。store SHA-256 `235d7f4a…cfd21`，split SHA-256 `5e3d0ee7…de85d8`。
 - 修订记录：首跑 `20261208-nmt-g1-pilot-fold0`（store `pilot-v2`）按字面 µV 读取，A2 仅保留 1/1030；原因是源数值实为 mV。该 Run 与 store 保留为失败记录，本报告数值均来自 `rev1`（store `pilot-v3`）。
-- 全量预处理 Run `20261208-nmt-full-preprocess`（store `nmt-full-v1`）：2417 条 recording、877,202 窗口；train/val/test 614,779 / 128,268 / 134,155（normal:abnormal 504,106:110,673 / 106,329:21,939 / 109,961:24,194）。A2/A3 保留 100%，无 flat/clipped/nonfinite；`amp_mad` 386,331、高幅值 62,162 为质量标记。store 8.7 GB、特征 3.3 GB；总耗时 1,714.6 s，峰值 RSS 5.5 GB。`check_multidataset_artifacts.py` 通过（windows=877202, features=8）。正式训练未启动，待授权。证据见 [nmt_full_preprocess.json](EXP-035_evidence/nmt_full_preprocess.json)。
+- 全量预处理 Run `20261208-nmt-full-preprocess`（store `nmt-full-v1`）：2417 条 recording、877,202 窗口；train/val/test 614,779 / 128,268 / 134,155（normal:abnormal 504,106:110,673 / 106,329:21,939 / 109,961:24,194）。A2/A3 保留 100%，无 flat/clipped/nonfinite；`amp_mad` 386,331、高幅值 62,162 为质量标记。store 8.7 GB、特征 3.3 GB；总耗时 1,714.6 s，峰值 RSS 5.5 GB。`check_multidataset_artifacts.py` 通过（windows=877202, features=8）。正式训练未启动，待授权。证据见 [nmt_full_preprocess.json](nmt_full_preprocess.json)。
 
 ## 聚合表
 

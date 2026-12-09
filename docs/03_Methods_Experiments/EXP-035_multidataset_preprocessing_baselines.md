@@ -195,7 +195,7 @@ Run 通过 `store_id` + SHA-256 引用共享波形，不复制 `eeg.zarr`。
 
 - 协议：RQ-005/H-005 已登记，[BP-002 v1.3](../01_Benchmark_Protocol.md) 于 2026-12-08 冻结；全量覆盖核验通过后启动正式训练。
 - 配置路径与 SHA-256：`configs/multidataset/*.yaml`；每个 Run 的 `effective_config.json` 与 `run.json:config_sha256`。
-- 划分清单、数据版本与校验值：试点 rev1 Run 的 `splits/fold-0.json`、`metadata/inventory.json`、store `store_manifest.json`；store/split SHA-256 见 [试点报告](EXP-035_pilot_report.md#产物与校验)。
+- 划分清单、数据版本与校验值：试点 rev1 Run 的 `splits/fold-0.json`、`metadata/inventory.json`、store `store_manifest.json`；store/split SHA-256 见 [试点报告](EXP-035_evidence/pilot_report.md#产物与校验)。
 - Git commit、dirty 状态、源码快照：`run.json:provenance` 与 `metadata/source.tar.gz`；试点时为 commit `9f5b720ab610263c3ec84e1d50ab820bd03a9463`、dirty。
 - Python/依赖锁文件、硬件、运行时间：Python 3.10、`pyproject.toml`/`uv.lock` 的 `multidataset` 组；运行时间与峰值内存见各 Run 的 `run.json`。
 - 日志、特征表与掩码：`<dataset>/runs/<run_id>/{logs,features,masks}/`。
@@ -203,7 +203,7 @@ Run 通过 `store_id` + SHA-256 引用共享波形，不复制 `eeg.zarr`。
 
 ## 结果
 
-2026-12-08 完成五个数据集的试点（每数据集 3 条 train recording），并在同日按 A2 修订、CHB 文件排除和 CUCOVID 无刺激区间规则重跑（`rev1`，store `pilot-v2`），未训练分类器、未评价性能。同日 NMT G1 通过后，另用 `20261208-nmt-g1-pilot-rev1-fold0`（store `pilot-v3`）完成最小试点。Run ID、窗口/标签计数、A2 保留率/质量标记、耗时、峰值内存与阻塞项见 [EXP-035 试点报告](EXP-035_pilot_report.md)。
+2026-12-08 完成五个数据集的试点（每数据集 3 条 train recording），并在同日按 A2 修订、CHB 文件排除和 CUCOVID 无刺激区间规则重跑（`rev1`，store `pilot-v2`），未训练分类器、未评价性能。同日 NMT G1 通过后，另用 `20261208-nmt-g1-pilot-rev1-fold0`（store `pilot-v3`）完成最小试点。Run ID、窗口/标签计数、A2 保留率/质量标记、耗时、峰值内存与阻塞项见 [EXP-035 试点报告](EXP-035_evidence/pilot_report.md)。
 
 - CHB：A2 整体保留 92.3%，seizure 73.9%；剩余 24 个被拒发作窗口全部是可核验 EDF 削顶。`chb01_03` 发作窗口由 3/21（旧 p99.99 规则）变为 21/21。`chb12_27/28/29` 排除，涉及 13 次发作。
 - HMC：`median ± 8×MAD` 已成为质量标记；试点 3 人 A2 保留 62.4%（W 44.3%、N1 18.3%），但 train+val 全量 A2 有效 109,594/116,334（94.2%）。SN032 因 EDF 削顶只剩 8.2% 窗口；相同验证集纳入 vs 排除 SN032 的 macro-F1 为 0.6216 vs 0.6220，主方案保留 SN032，差异登记为敏感性分析。

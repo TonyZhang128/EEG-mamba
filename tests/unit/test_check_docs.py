@@ -1,0 +1,131 @@
+import json
+
+from tools import check_docs, new_record
+
+
+def agent_root(tmp_path):
+    (tmp_path / "AGENTS.md").write_text("# 规则\n\n见 [protocol](docs/01_Benchmark_Protocol.md)。\n")
+    (tmp_path / "CLAUDE.md").write_text("@AGENTS.md\n@.autodl/autodl.local.md\n")
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "01_Benchmark_Protocol.md").write_text("# Protocol\n")
+    settings = {
+        "permissions": {"ask": list(check_docs.REQUIRED_ASKS), "deny": []},
+        "hooks": {
+            "PreToolUse": [
+                {"matcher": "Write", "hooks": [{"command": "python3 tools/guard_runs.py"}]}
+            ]
+        },
+    }
+    (tmp_path / ".claude").mkdir()
+    (tmp_path / ".claude/settings.json").write_text(json.dumps(settings))
+    for name in check_docs.REQUIRED_SKILLS:
+        skill = tmp_path / f".claude/skills/{name}"
+        skill.mkdir(parents=True)
+        (skill / "SKILL.md").write_text(
+            f"---\nname: {name}\ndescription: demo skill\n---\n"
+        )
+    return tmp_path
+
+
+def test_links_resolve_and_code_fences_are_ignored(tmp_path):
+    (tmp_path / "a.md").write_text("[ok](b.md)\n```\n[bad](missing.md)\n```\n")
+    (tmp_path / "b.md").write_text("# b\n")
+    assert check_docs.check_links(tmp_path) == []
+
+    (tmp_path / "a.md").write_text("[bad](missing.md)\n")
+    assert "broken link" in check_docs.check_links(tmp_path)[0]
+
+
+def test_links_into_runs_are_skipped(tmp_path):
+    (tmp_path / "a.md").write_text("[run](runs/x/summary.json)\n")
+    assert check_docs.check_links(tmp_path) == []
+
+
+def test_duplicate_experiment_ids_are_rejected(tmp_path):
+    records = tmp_path / "docs/03_Methods_Experiments"
+    records.mkdir(parents=True)
+    (records / "EXP-001_one.md").write_text("# EXP-001\n")
+    (records / "EXP-001_two.md").write_text("# EXP-001\n")
+    assert any("duplicate EXP-001" in error for error in check_docs.check_ids(tmp_path))
+
+
+def test_undefined_reference_is_rejected(tmp_path):
+    records = tmp_path / "docs/03_Methods_Experiments"
+    records.mkdir(parents=True)
+    (records / "EXP-001_one.md").write_text("# EXP-001\n")
+    (tmp_path / "note.md").write_text("see EXP-009\n")
+    assert any("undefined EXP-009" in error for error in check_docs.check_ids(tmp_path))
+
+
+def test_agent_contract_catches_missing_rule_and_dated_state(tmp_path):
+    root = agent_root(tmp_path)
+    assert check_docs.check_agent_contract(root) == []
+
+    settings = json.loads((root / ".claude/settings.json").read_text())
+    settings["permissions"]["ask"].remove("Bash(git push *)")
+    (root / ".claude/settings.json").write_text(json.dumps(settings))
+    assert any("git push" in error for error in check_docs.check_agent_contract(root))
+
+    (root / "AGENTS.md").write_text("# 规则\n状态：2026-12-09\n")
+    assert any("dated state" in error for error in check_docs.check_agent_contract(root))
+
+
+def test_agent_contract_rejects_dead_write_rule(tmp_path):
+    root = agent_root(tmp_path)
+    settings = json.loads((root / ".claude/settings.json").read_text())
+    settings["permissions"]["ask"].append("Write(./AGENTS.md)")
+    (root / ".claude/settings.json").write_text(json.dumps(settings))
+    errors = check_docs.check_agent_contract(root)
+    assert any("never matches" in error for error in errors)
+
+
+def test_agent_contract_catches_unregistered_skill(tmp_path):
+    root = agent_root(tmp_path)
+    (root / ".claude/skills/broken").mkdir()
+    errors = check_docs.check_agent_contract(root)
+    assert any("SKILL.md not found" in error for error in errors)
+
+
+def test_template_sections_are_required(tmp_path):
+    (tmp_path / ".agents/templates").mkdir(parents=True)
+    (tmp_path / ".agents/templates/Method.md").write_text("# M-xxx\n")
+    errors = check_docs.check_templates(tmp_path)
+    assert any("missing section" in error for error in errors)
+
+
+def test_results_matrix_header_must_match_builder(tmp_path):
+    from tools.build_results_matrix import FIELDS
+
+    path = tmp_path / "docs/06_Results_Matrix.csv"
+    path.parent.mkdir()
+    path.write_text(",".join(FIELDS) + "\n")
+    assert check_docs.check_results_matrix(tmp_path) == []
+
+    path.write_text("wrong,header\n")
+    assert check_docs.check_results_matrix(tmp_path)
+
+
+def test_new_record_allocates_and_refuses_overwrite(tmp_path):
+    (tmp_path / "docs/03_Methods_Experiments").mkdir(parents=True)
+    (tmp_path / ".agents/templates").mkdir(parents=True)
+    (tmp_path / ".agents/templates/Method.md").write_text(
+        "# M-xxx：方法名称\n\n## 实验索引\n\n| EXP | 目的 | 记录 |\n| --- | --- | --- |\n"
+    )
+    (tmp_path / ".agents/templates/Experiment.md").write_text("# EXP-xxx：实验名称\n")
+
+    method = new_record.create_method(tmp_path, "demo", "演示方法")
+    assert method.read_text().startswith("# M-001：演示方法")
+    experiment = new_record.create_experiment(tmp_path, "M-001_demo", "演示实验")
+    assert experiment.read_text().startswith("# EXP-001：演示实验")
+    assert "| EXP-001 | 演示实验 | [EXP-001](EXP-001.md) |" in method.read_text()
+    assert new_record.next_id(tmp_path, "EXP") == "EXP-002"
+
+
+def test_completed_record_with_placeholder_is_rejected(tmp_path):
+    records = tmp_path / "docs/03_Methods_Experiments"
+    records.mkdir(parents=True)
+    (records / "EXP-001.md").write_text("# EXP-001\n\n状态：完成\n\n待填写\n")
+    (records / "EXP-002.md").write_text("# EXP-002\n\n状态：计划\n\n待填写\n")
+    errors = check_docs.check_records(tmp_path)
+    assert len(errors) == 1 and "EXP-001" in errors[0]

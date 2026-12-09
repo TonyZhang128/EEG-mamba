@@ -48,4 +48,4 @@
 | 新增服务器配置、脚本或调度器能力 | `05` |
 | 修改 benchmark 规则 | `01` 的变更记录；必要时在 `archive/` 留冻结快照 |
 | 新增研究问题、假设或发现 | `00`、`04` 与对应 EXP |
-| 修改 `AGENTS.md` 规则 | 同步 `.claude/settings.json`；按 `.agents/AGENTS-EVAL.md` 跑场景 |
+| 修改 `AGENTS.md` 规则 | 同步 `.claude/settings.json`；按 `.agents/AGENTS-EVAL.md` 跑场景；`bash scripts/check.sh` 通过 |

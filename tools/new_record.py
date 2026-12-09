@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Scaffold a Method or Experiment record with the next free ID.
+
+IDs are allocated from existing file names, so a new record cannot reuse an
+ID. The templates live in .agents/templates/.
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RECORDS = Path("docs/03_Methods_Experiments")
+TEMPLATES = Path(".agents/templates")
+
+
+def next_id(root: Path, prefix: str) -> str:
+    numbers = []
+    for path in (root / RECORDS).rglob("*.md"):
+        match = re.match(rf"{prefix}-(\d{{3}})", path.name)
+        if match:
+            numbers.append(int(match.group(1)))
+    return f"{prefix}-{max(numbers, default=0) + 1:03d}"
+
+
+def create_method(root: Path, slug: str, title: str) -> Path:
+    if not re.fullmatch(r"[a-z0-9]+(?:_[a-z0-9]+)*", slug):
+        raise SystemExit("method slug must be lower_snake_case")
+    record_id = next_id(root, "M")
+    target = root / RECORDS / f"{record_id}_{slug}"
+    if target.exists():
+        raise SystemExit(f"refuse to overwrite {target}")
+    text = (root / TEMPLATES / "Method.md").read_text(encoding="utf-8")
+    text = text.replace("# M-xxx：方法名称", f"# {record_id}：{title}", 1)
+    target.mkdir(parents=True)
+    (target / "Method.md").write_text(text, encoding="utf-8")
+    return target / "Method.md"
+
+
+def create_experiment(root: Path, method: str, title: str) -> Path:
+    method_dir = root / RECORDS / method
+    if not (method_dir / "Method.md").is_file():
+        raise SystemExit(f"method record not found: {method_dir / 'Method.md'}")
+    record_id = next_id(root, "EXP")
+    target = method_dir / f"{record_id}.md"
+    if target.exists():
+        raise SystemExit(f"refuse to overwrite {target}")
+    text = (root / TEMPLATES / "Experiment.md").read_text(encoding="utf-8")
+    text = text.replace("# EXP-xxx：实验名称", f"# {record_id}：{title}", 1)
+    target.write_text(text, encoding="utf-8")
+
+    index = method_dir / "Method.md"
+    lines = index.read_text(encoding="utf-8").splitlines()
+    start = next((i for i, line in enumerate(lines) if line.startswith("## 实验索引")), None)
+    if start is None:
+        raise SystemExit(f"{index} has no 实验索引 section")
+    end = next(
+        (i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines)
+    )
+    last_row = max(
+        (i for i in range(start, end) if lines[i].startswith("|")), default=start + 1
+    )
+    lines.insert(last_row + 1, f"| {record_id} | {title} | [{record_id}]({record_id}.md) |")
+    index.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return target
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=ROOT)
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    method = commands.add_parser("method")
+    method.add_argument("slug")
+    method.add_argument("title")
+
+    experiment = commands.add_parser("experiment")
+    experiment.add_argument("--method", required=True)
+    experiment.add_argument("title")
+
+    args = parser.parse_args()
+    if args.command == "method":
+        path = create_method(args.root, args.slug, args.title)
+    else:
+        path = create_experiment(args.root, args.method, args.title)
+    print(path.relative_to(args.root))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

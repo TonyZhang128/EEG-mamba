@@ -100,7 +100,7 @@ def run(source, out, *, projection):
                 average = mean_exp(mean_exp(all_blocks, axis=-1), axis=0)
                 bound = np.log(1 / cfg["alpha_per_task"])
                 for j, truth in enumerate(STRENGTHS):
-                    for l, standardization in enumerate(("frozen_raw", "unsupervised_rms")):
+                    for scale_index, standardization in enumerate(("frozen_raw", "unsupervised_rms")):
                         for method, ratio in (("joint", joint), ("mean", average)):
                             results.append(
                                 {
@@ -110,7 +110,7 @@ def run(source, out, *, projection):
                                     "strength": truth,
                                     "score_scale": standardization,
                                     "aggregation": method,
-                                    "rejection_rate": (ratio[j, l] >= bound).mean(),
+                                    "rejection_rate": (ratio[j, scale_index] >= bound).mean(),
                                 }
                             )
     table = pd.DataFrame(results)
