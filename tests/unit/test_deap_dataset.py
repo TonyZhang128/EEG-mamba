@@ -1,8 +1,15 @@
+from pathlib import Path
+
 import numpy as np
+import pytest
 
 from src.dataset.deap import binarize_labels, load_deap_cache, make_folds
 
+CACHE = Path("data/processed/deap/X_eeg.npy")
+requires_cache = pytest.mark.skipif(not CACHE.is_file(), reason="DEAP cache not available")
 
+
+@requires_cache
 def test_cache_shapes() -> None:
     cache = load_deap_cache()
     assert cache.x.shape == (32, 40, 32, 8064)
@@ -16,6 +23,7 @@ def test_binarize_labels() -> None:
     assert binarize_labels(labels, "arousal").tolist() == [0, 1]
 
 
+@requires_cache
 def test_folds_are_disjoint_and_complete() -> None:
     cache = load_deap_cache()
     folds = make_folds(cache, 0, "valence")
@@ -31,6 +39,7 @@ def test_folds_are_disjoint_and_complete() -> None:
         assert fold.x_test.shape == (8, 32, 7680)
 
 
+@requires_cache
 def test_standardization_fits_train_only() -> None:
     cache = load_deap_cache()
     fold = make_folds(cache, 0, "valence")[0]
