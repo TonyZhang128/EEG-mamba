@@ -191,6 +191,7 @@ DATASETS = [
         "split_sha256": "be6928ca7a2e2b4488d2a0dcd0de63c8101c391d8acf0d33d1458c61668dec28",
         "store_id": "bci2a-full-v1",
         "store_path": DATASET_ROOT / "bci2a/store/bci2a-full-v1",
+        "preprocessed": "preprocessed",
         "store_sha256": "3462711509c1c46d1d63737d062b2937d9343ec9468207eabb60ff5e2afaa7ac",
         "status": "complete: formal LOSO",
         "source": "http://bnci-horizon-2020.eu/database/data-sets",
@@ -307,12 +308,23 @@ def write_description(spec: dict) -> None:
         "Exclusions": spec["exclusions"],
         "Notes": spec["notes"],
     }
+    if "preprocessed" in spec:
+        desc["Preprocessed"] = f"{spec['preprocessed']}/"
     out = spec["root"] / "dataset_description.json"
     out.write_text(json.dumps(desc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def write_readme(spec: dict) -> None:
     store_display = "../../DEAP/deap" if spec["id"] == "deap" else f"store/{spec['store_id']}/"
+    preprocessed = spec.get("preprocessed")
+    output_dir = f"{preprocessed}/" if preprocessed else "runs/"
+    preprocessing_note = ""
+    if preprocessed:
+        preprocessing_note = (
+            "\n`preprocessed/` contains window indexes, feature tables, quality masks, "
+            "and subject splits for model input. Experiment results and run logs are "
+            "in [EEG-mamba/runs](../../EEG-mamba/runs/).\n"
+        )
     text = f"""# {spec['name']}
 
 - Dataset ID: `{spec['id']}`
@@ -336,9 +348,9 @@ def write_readme(spec: dict) -> None:
   README.md
   raw -> {raw_target(spec)}
   {store_display}
-  runs/
+  {output_dir}
 ```
-
+{preprocessing_note}
 ## Preprocessing
 
 Shared pipeline (M-010): read → channel select → 128 Hz resample → 0.5–45 Hz
@@ -413,8 +425,22 @@ def write_manifest(spec: dict) -> None:
             "DEAP float32 cache; aggregate checksum from docs/deap_dataset.json.",
         )
 
+    preprocessed = spec.get("preprocessed")
+    if preprocessed:
+        for artifact in sorted((root / preprocessed).glob("*/index.parquet")):
+            directory = artifact.parent
+            add(
+                "processed",
+                str(directory.relative_to(root)),
+                str(directory),
+                sha256_file(artifact),
+                du_bytes(directory),
+                "store",
+                "Window indexes, features, masks, and splits; SHA-256 is for index.parquet.",
+            )
+
     runs_dir = root / "runs"
-    if runs_dir.exists():
+    if not preprocessed and runs_dir.exists():
         for run in sorted(p for p in runs_dir.iterdir() if p.is_dir()):
             metric = run / "metrics.json"
             meta = run / "run.json"

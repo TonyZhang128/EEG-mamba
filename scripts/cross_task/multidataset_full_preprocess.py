@@ -10,7 +10,13 @@ from datetime import datetime
 
 import pandas as pd
 
-from src.common.preprocess.config import load_config, run_dir, with_overrides, write_json
+from src.common.preprocess.config import (
+    full_preprocess_dir,
+    load_config,
+    run_dir,
+    with_overrides,
+    write_json,
+)
 from src.common.preprocess.pipeline import (
     _class_coverage,
     _mask_summary,
@@ -38,9 +44,12 @@ def main() -> None:
     name = cfg["name"]
     run_id = args.run_id or datetime.now().strftime("%Y%m%d-%H%M%S") + f"_{name}-full-preprocess"
     run_path = run_dir(cfg, run_id)
-    run_path.mkdir(parents=True, exist_ok=True)
-    for sub in ("splits", "masks", "features", "metadata", "logs"):
-        (run_path / sub).mkdir(parents=True, exist_ok=True)
+    data_path = full_preprocess_dir(cfg, run_id)
+    if data_path != run_path and (data_path.exists() or run_path.exists()):
+        raise FileExistsError(f"{run_id} already exists; use a new Run ID")
+    for sub in ("splits", "masks", "features", "metadata"):
+        (data_path / sub).mkdir(parents=True, exist_ok=True)
+    (run_path / "logs").mkdir(parents=True, exist_ok=True)
     write_json(run_path / "effective_config.json", cfg)
     stop, peak = _start_peak_monitor()
     adapter = get_adapter(name)
@@ -48,9 +57,9 @@ def main() -> None:
     t0 = time.perf_counter()
     inventory = adapter.inventory(cfg)
     split = build_split(cfg, inventory)
-    write_split(run_path / "splits" / "fold-0.json", split)
+    write_split(data_path / "splits" / "fold-0.json", split)
     write_json(
-        run_path / "metadata" / "inventory.json",
+        data_path / "metadata" / "inventory.json",
         {
             "dataset": inventory.dataset,
             "units": [{"unit_id": u.unit_id, "labels": u.labels, "n_recordings": u.n_recordings} for u in inventory.units],
@@ -70,7 +79,7 @@ def main() -> None:
     t_windows = time.perf_counter()
     windows = windows_for_recordings(cfg, adapter, manifest, recordings)
     index = pd.DataFrame([w.as_row() for w in windows])
-    index.to_parquet(run_path / "index.parquet", compression="zstd", index=False)
+    index.to_parquet(data_path / "index.parquet", compression="zstd", index=False)
     windows_s = time.perf_counter() - t_windows
 
     t_features = time.perf_counter()
@@ -80,9 +89,9 @@ def main() -> None:
     acc = extraction["accumulators"]
     mask_frames = [frame for arm in ("A0", "A1", "A2", "A3") for frame in acc["masks"][arm]]
     masks = pd.concat(mask_frames, ignore_index=True).sort_values(["arm", "window_id"]).reset_index(drop=True)
-    masks.to_parquet(run_path / "masks" / "all_arms.parquet", compression="zstd", index=False)
+    masks.to_parquet(data_path / "masks" / "all_arms.parquet", compression="zstd", index=False)
     for arm in ("A0", "A1", "A2", "A3"):
-        masks[masks["arm"] == arm].to_parquet(run_path / "masks" / f"{arm}.parquet", compression="zstd", index=False)
+        masks[masks["arm"] == arm].to_parquet(data_path / "masks" / f"{arm}.parquet", compression="zstd", index=False)
 
     feature_rows = {}
     for arm in ("A0", "A1", "A2", "A3"):
@@ -90,7 +99,7 @@ def main() -> None:
             if not acc[arm][kind]:
                 continue
             feature_rows[f"{kind}_{arm}"] = _write_frames(
-                acc[arm][kind], run_path / "features" / f"{kind}_{arm}.parquet"
+                acc[arm][kind], data_path / "features" / f"{kind}_{arm}.parquet"
             )
 
     stop.set()
@@ -122,6 +131,8 @@ def main() -> None:
         },
         "peak_memory_mb": round(peak[0] / (1024.0 * 1024.0), 1),
     }
+    if data_path != run_path:
+        write_json(data_path / "effective_config.json", cfg)
     summary["source_snapshot"] = _write_source_snapshot(run_path)
     write_json(run_path / "run.json", summary)
     (run_path / "logs" / "pilot.log").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

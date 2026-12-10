@@ -14,7 +14,13 @@ from sklearn.metrics import balanced_accuracy_score, f1_score, roc_auc_score
 
 from src.common.baselines.linear_svc import decision_baseline, fit_baseline, predict_baseline
 from src.common.features.riemannian import fit_tangent, transform_tangent
-from src.common.preprocess.config import dataset_config, load_config, run_dir, write_json
+from src.common.preprocess.config import (
+    dataset_config,
+    full_preprocess_dir,
+    load_config,
+    run_dir,
+    write_json,
+)
 from src.common.preprocess.pipeline import _write_source_snapshot
 from src.common.preprocess.splits import load_split
 
@@ -263,10 +269,10 @@ def main() -> None:
     args = parser.parse_args()
 
     cfg = load_config(dataset_config(args.dataset))
-    preprocess_path = run_dir(cfg, args.preprocess_run)
+    preprocess_path = full_preprocess_dir(cfg, args.preprocess_run)
     run_id = args.run_id or datetime.now().strftime("%Y%m%d-%H%M%S") + f"_{args.dataset}-formal"
     path = run_dir(cfg, run_id)
-    path.mkdir(parents=True, exist_ok=True)
+    path.mkdir(parents=True, exist_ok=args.dataset != "bci2a")
     (path / "metadata").mkdir(parents=True, exist_ok=True)
     (path / "logs").mkdir(parents=True, exist_ok=True)
     output = {
