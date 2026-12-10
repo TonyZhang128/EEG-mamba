@@ -15,7 +15,7 @@ A0 选导联、解码、重采样、按标注切 epoch；A1 加 0.5–45 Hz 零�
 - B1 为 Welch log band power + Hjorth，B1a 为 Welch log band power，均用固定 `LinearSVC(C=1.0)`。仅在训练折拟合中位数填补、`StandardScaler` 和分类器。正式固定基线直接执行登记配置，敏感性使用验证集；B2 通过 ICA 门槛后启用。 [基线定义](04_baselines.md#2-多数据集经典基线)
 - 逐测试 epoch 预测，在每名被试的 epoch 上算五类 Macro-F1，再报告被试无权均值、样本标准差和全集池化指标；另报 Balanced Accuracy、每类 F1。Macro-F1 按五个固定标签计，零除贡献为 0。
 - 主比较为 B1 A3−A0，在同一 A3 有效 epoch 上评估，按 subject 配对 bootstrap 10,000 次并报 95% CI。另报各档、各分期保留率与质量标记率，其他臂差值按探索性报告。
-- 正式 `20261208-hmc-formal-b1` 的被试汇总用总体标准差（`ddof=0`），入口输出 Macro-F1、Balanced Accuracy、逐被试与池化结果；配对区间见实验汇总。 [正式入口](../../scripts/cross_task/multidataset_formal_train.py) · [EXP-035 试点和正式结果](../03_Methods_Experiments/cross_task/EXP-035_evidence/pilot_report.md)
+- 正式 `20261208-hmc-formal-b1` 的被试汇总用总体标准差（`ddof=0`），入口输出 Macro-F1、Balanced Accuracy、逐被试与池化结果；配对区间见实验汇总。 [正式入口](../../scripts/cross_task/multidataset_formal_train.py) · [EXP-038 HMC 预处理基线](../03_Methods_Experiments/sleep/EXP-038_hmc_preprocessing_baseline.md)
 
 ## 4. 覆盖门槛、敏感性与版本
 

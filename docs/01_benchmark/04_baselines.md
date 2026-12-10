@@ -48,4 +48,34 @@ B3 的协方差采用 Ledoit–Wolf 收缩，形如 $\Sigma_{\lambda}=(1-\lambda
 
 B2 按记录拟合 ICA，记录不跨 split。G3 要求 ICA 单数据集总耗时 ≤ 2 h、ICLabel 剔除率合理，且 CHB 必须检查发作窗在处理前后的变化可接受。通过后才用 A2 与 ICA 有效窗口交集评价并记录剔除率。当前正式 A0–A3 矩阵与该条件性消融分列。
 
-[ICA 方法](../03_Methods_Experiments/cross_task/M-010_multidataset_preprocessing/Method.md) · [纳入门槛与比较方案](../03_Methods_Experiments/cross_task/EXP-035_multidataset_preprocessing_baselines.md)
+[ICA 算法与掩码规则](02_splits_preprocessing.md#2-多数据集波形与产物) · [逐任务实验记录](../03_Methods_Experiments/)
+
+## 3. 外部 EEG+Mamba 基线
+
+RQ-006 使用已发表、有可核验官方仓库的外部 EEG+Mamba 方法作为基线；本地简化实现不再作为主基线。外部方法只允许在**输入适配层**改动：重采样、通道选择/映射、补零/裁剪、方法自身规定的归一化、分类头维度。不得改动 split、窗口定义、测试集使用规则，也不得在测试集上调参。
+
+| 方法 | 发表 | 任务 | 本地数据集 | 代码 / 权重 | 输入契约 | 适配工作 |
+| --- | --- | --- | --- | --- | --- | --- |
+| EEG-ConvMamba（RW-011） | BSPC 2026 | 运动想象 | BCI 2a、2b | [代码](https://github.com/Jianxi-Huang/EEG-ConvMamba)，无权重 | 22 导 × 1000 点 @250 Hz，4 类，subject-dependent | 128 Hz 重采样到 250 Hz；2b 改 3 导/2 类头；LOSO 外层包装；依赖 `mamba_ssm` |
+| EvoBrain（RW-012） | NeurIPS 2025 Spotlight | 癫痫检测/预测 | CHB-MIT | [代码](https://github.com/Kotoge/EvoBrain)，无权重 | 19 节点、200 Hz、FFT 特征 `input_dim=100` | 公共仓库缺 `data/dataloader_chb.py`，需补 CHB loader；18 双极导联映射/补齐到 19 节点；重采样到 200 Hz；依赖 `mamba_ssm` |
+| FEMBA（RW-008） | EMBC 2025 | EEG 基础模型 | HMC、CUCOVID、NMT、BCI | [代码](https://github.com/pulp-bio/BioFoundation) + [权重](https://huggingface.co/PulpBio/FEMBA) | 默认 22 导 × 1280 点 @256 Hz、5 s；支持替代蒙太奇/窗长 | 重采样到 256 Hz，补/裁到 5 s；写 HDF5 适配器；先 frozen probe，再 fine-tune；依赖 `mamba_ssm` |
+| LuMamba（RW-009） | EUSIPCO 2026 | EEG 基础模型 | 六任务 | [代码](https://github.com/pulp-bio/BioFoundation) + [权重](https://huggingface.co/PulpBio/LuMamba) | 128 slices、拓扑不变编码 | 与 FEMBA 共用 BioFoundation 适配器；先 frozen probe；依赖 `mamba_ssm` |
+| SAMBA（RW-010） | NeurReps 2026 | 长上下文 EEG 基础模型 | 六任务，尤其 HMC 30 s | [代码](https://github.com/Jiazhen-Hong/SAMBA) + [权重](https://huggingface.co/Dcode-AI/SAMBA-2s) | `signals [B,C,T]` + `positions [C,3]`，可变 C/T | 为每个数据集提供 10–20 电极 3D 坐标；frozen probe；released checkpoint 走 Mamba-2 fused path，需 `mamba_ssm` |
+| EEGMamba（本地参照，RW-006） | Neural Networks 2025 | EEG 基础模型 | 六任务 | [代码](https://github.com/wjq-learning/EEGMamba) + [权重](https://huggingface.co/weighting666/EEGMamba) | 200 Hz、200 点 patch | 已有 DEAP 集成（[M-006](../03_Methods_Experiments/emotion/M-006_eegmamba/Method.md)）；多数据集需重采样到 200 Hz 并切 patch；作参照，不重复计入“外部新基线” |
+
+不进入本矩阵：MSGM（无训练循环）、EEG-ChiMamba/SWIM/SUMamba（任务不匹配）、Mamba Meets Sleep（非 SOTA、单通道）、SlimSeiz/CFSPMNet/PA-TCNet/NeuroNet（部分实现）、miMamba/BiT-MamSleep/BioMamba 等（无代码）。
+
+**两种口径。** 每个方法分别记录：
+
+1. **原生协议**：尽量按作者 README/论文设置跑，用于检查“我们是否把方法跑对”；
+2. **本地协议**：同一多数据集划分、窗口与指标，用于与完整预处理 LinearSVC、EEGMamba 比较。
+
+两者分开报告，不混用数字。外部方法的原生结果只主张“本地实测”，不主张复现论文分数。
+
+**选择与停止规则。** 仓库在固定 commit 上无法复现其 README 的最小命令时，记录错误并换下一个候选，不把“跑不通”写成“方法无效”。输入契约无法在不改变划分/窗口的前提下对齐时，该方法标为“不可比”，只报原生协议结果，不进入 H-006/H-007。连续 3 个种子低于多数类基线，按负结果报告，不在 test 上调参。
+
+**阶段门槛。** P0 五个仓库各完成 1 个 batch 的前向/反向冒烟，记录依赖、CUDA/triton 状态、输入形状和峰值显存，至少 3/5 通过；P1 任务匹配方法至少各完成一个被试/病人的端到端 Run；P2 至少两个 foundation 模型在 ≥4 个任务上产出 frozen probe 指标；P3 扩到全折正式 Run。每阶段都要求划分快照、有效配置、泄漏审计、逐被试/逐折指标与预测，test 只评价一次。
+
+**权重与许可证。** 本地文件、SHA-256、上游版本与许可证见[工程手册第 11 节](../05_Engineering_Runbook.md#11-外部基线权重与许可证)。权重不提交仓库，不随仓库分发。
+
+逐任务计划与状态见各任务目录：CHB-MIT [EXP-043](../03_Methods_Experiments/seizure/EXP-043_chbmit_external_baselines.md)，HMC [EXP-044](../03_Methods_Experiments/sleep/EXP-044_hmc_external_baselines.md)，BCI 2a [EXP-045](../03_Methods_Experiments/motor_imagery/EXP-045_bci2a_external_baselines.md)，BCI 2b [EXP-046](../03_Methods_Experiments/motor_imagery/EXP-046_bci2b_external_baselines.md)，CUCOVID [EXP-047](../03_Methods_Experiments/clinical_binary/EXP-047_cucovid_external_baselines.md)，NMT [EXP-048](../03_Methods_Experiments/clinical_binary/EXP-048_nmt_external_baselines.md)。

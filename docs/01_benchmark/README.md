@@ -23,7 +23,7 @@
 ## 3. 正式评价激活条件
 
 1. 登记研究问题和多数据集 Benchmark 版本并冻结。
-2. 核验并记录 G0–G5 证据，包括环境与依赖、NMT 纳入、CHB 导联映射、ICA 纳入、特征抽取时限和泄漏审计。各门槛的应用范围见 [EXP-035 多数据集预处理基线](../03_Methods_Experiments/cross_task/EXP-035_multidataset_preprocessing_baselines.md)。
+2. 核验并记录 G0–G5 证据，包括环境与依赖、NMT 纳入、CHB 导联映射、ICA 纳入、特征抽取时限和泄漏审计。各门槛的应用范围见各任务预处理实验：[EXP-037 CHB-MIT](../03_Methods_Experiments/seizure/EXP-037_chbmit_preprocessing_baseline.md)、[EXP-038 HMC](../03_Methods_Experiments/sleep/EXP-038_hmc_preprocessing_baseline.md)、[EXP-039 BCI 2a](../03_Methods_Experiments/motor_imagery/EXP-039_bci2a_preprocessing_baseline.md)、[EXP-040 BCI 2b](../03_Methods_Experiments/motor_imagery/EXP-040_bci2b_preprocessing_baseline.md)、[EXP-041 CUCOVID](../03_Methods_Experiments/clinical_binary/EXP-041_cucovid_preprocessing_baseline.md)、[EXP-042 NMT](../03_Methods_Experiments/clinical_binary/EXP-042_nmt_preprocessing_baseline.md)。
 3. CUCOVID 排除前后分别统计两组人数、时长和窗口数，确认满足预设覆盖门槛。
 4. 确定 HMC SN032 等削顶记录的通道或记录处理。
 5. 报告 CHB 削顶造成的发作窗口损失并获准。
@@ -42,8 +42,9 @@
 
 历史 Run 保留自己的 `protocol` 值。冻结全文与版本继承关系见[协议历史](../archive/Protocol_History.md)。多数据集协议冻结于 2026-12-08。
 
-- **2026-12-10 评价协议对账。** 在[划分与预处理](02_splits_preprocessing.md)补充 within-session/cross-session/cross-subject 命名、折内拟合范围、每数据集协议与外部出处；不改变任何划分成员、种子或已有 Run。DEAP 维持 seed 42–46 的重复划分，固定测试 + 变动训练/验证记为下一版协议选项。影响：无 Run 重跑；EXP-035 与 DEAP 180 个归档 Run 的划分保持不变。
-- **2026-12-10 文档拆分与对账。** 用本机数据和已归档 Run 补充实际路径、覆盖与执行口径。DEAP 记录真实源和缓存路径，NMT 保留旧短记录描述与正式索引之间的证据差异，各任务页标出正式实现的指标与汇总限制。涉及 [EXP-001 DEAP 基线](../03_Methods_Experiments/emotion/EXP-001_deap_baselines.md)、[EXP-004 EEGMamba 基线](../03_Methods_Experiments/emotion/EXP-004_eegmamba_baseline.md)和 [EXP-035 多数据集预处理基线](../03_Methods_Experiments/cross_task/EXP-035_multidataset_preprocessing_baselines.md) 的文档引用。
-- **2026-12-09 按任务重构。** 按配置与正式 Run 修订 NMT 训练上限和独立单元、陷波频率、HMC holdout 和 137,243 窗、CUCOVID 的 17,162／19,108 窗。影响 EXP-035 对 CHB、HMC、BCI 2a/2b、CUCOVID 和 NMT 的正式 Run 说明。
+- **2026-12-10 实验记录按任务拆分。** `docs/03_Methods_Experiments/` 取消 `cross_task/`，改为五个任务目录（`emotion/`、`seizure/`、`sleep/`、`motor_imagery/`、`clinical_binary/`）。原多数据集预处理实验按数据集拆为 CHB-MIT [EXP-037](../03_Methods_Experiments/seizure/EXP-037_chbmit_preprocessing_baseline.md)、HMC [EXP-038](../03_Methods_Experiments/sleep/EXP-038_hmc_preprocessing_baseline.md)、BCI 2a [EXP-039](../03_Methods_Experiments/motor_imagery/EXP-039_bci2a_preprocessing_baseline.md)、BCI 2b [EXP-040](../03_Methods_Experiments/motor_imagery/EXP-040_bci2b_preprocessing_baseline.md)、CUCOVID [EXP-041](../03_Methods_Experiments/clinical_binary/EXP-041_cucovid_preprocessing_baseline.md)、NMT [EXP-042](../03_Methods_Experiments/clinical_binary/EXP-042_nmt_preprocessing_baseline.md)；原外部 SOTA 基线实验拆为各任务的外部基线实验（见各任务目录）。共享的预处理与基线规格归并到本目录，未改动划分、指标、Run 产物或结果。
+- **2026-12-10 评价协议对账。** 在[划分与预处理](02_splits_preprocessing.md)补充 within-session/cross-session/cross-subject 命名、折内拟合范围、每数据集协议与外部出处；不改变任何划分成员、种子或已有 Run。DEAP 维持 seed 42–46 的重复划分，固定测试 + 变动训练/验证记为下一版协议选项。影响：无 Run 重跑；各任务预处理实验与 DEAP 180 个归档 Run 的划分保持不变。
+- **2026-12-10 文档拆分与对账。** 用本机数据和已归档 Run 补充实际路径、覆盖与执行口径。DEAP 记录真实源和缓存路径，NMT 保留旧短记录描述与正式索引之间的证据差异，各任务页标出正式实现的指标与汇总限制。涉及 [EXP-001 DEAP 基线](../03_Methods_Experiments/emotion/EXP-001_deap_baselines.md)、[EXP-004 EEGMamba 基线](../03_Methods_Experiments/emotion/EXP-004_eegmamba_baseline.md)和 [各任务预处理实验](../03_Methods_Experiments/) 的文档引用。
+- **2026-12-09 按任务重构。** 按配置与正式 Run 修订 NMT 训练上限和独立单元、陷波频率、HMC holdout 和 137,243 窗、CUCOVID 的 17,162／19,108 窗。影响 CHB-MIT、HMC、BCI 2a/2b、CUCOVID 和 NMT 的预处理实验正式 Run 说明。
 
 [研究问题与进度](../00_Research_Overview.md) · [方法与实验](../03_Methods_Experiments/) · [结果矩阵](../06_Results_Matrix.md)

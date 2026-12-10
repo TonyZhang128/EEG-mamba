@@ -299,7 +299,7 @@ def write_description(spec: dict) -> None:
         "Status": spec["status"],
         "GeneratedBy": {
             "Name": "EEG-mamba preprocessing",
-            "Method": "M-010 multidataset preprocessing",
+            "Method": "Multi-dataset benchmark preprocessing (docs/01_benchmark/02_splits_preprocessing.md)",
             "Code": "src/common/preprocess/, scripts/cross_task/multidataset_pilot.py",
         },
         "Manifest": "manifest.csv",
@@ -348,7 +348,7 @@ def write_readme(spec: dict) -> None:
 {preprocessing_note}
 ## Preprocessing
 
-Shared pipeline (M-010): read → channel select → 128 Hz resample → 0.5–45 Hz
+Shared pipeline (docs/01_benchmark/02_splits_preprocessing.md): read → channel select → 128 Hz resample → 0.5–45 Hz
 zero-phase FIR → notch → artifact mask → window → per-window z-score. Arms:
 A0 format baseline, A1 + filtering, A2 + artifact mask, A3 + z-score.
 Features: B1 log band power + Hjorth; B1a log band power only; classifier

@@ -1,6 +1,6 @@
 """CUCOVID adapter: stimulation-free eyes-closed resting windows.
 
-The events.tsv vocabulary is richer than the original EXP-035 note: besides
+The events.tsv vocabulary is richer than the original multi-dataset protocol note: besides
 ``ojos cerrados``/``ojos abiertos`` and ``discontinuity`` there are
 ``photic stimulation`` (flashes), ``fotoestimulacion`` (block marker),
 ``recuperacion`` (recovery marker) and ``LLAMANDO`` (call annotation).

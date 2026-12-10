@@ -1,4 +1,4 @@
-"""Configuration loading and path conventions for EXP-035."""
+"""Configuration loading and path conventions for the multi-dataset benchmark."""
 
 from __future__ import annotations
 

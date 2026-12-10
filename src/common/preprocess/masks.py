@@ -1,4 +1,4 @@
-"""A2 artifact masks (EXP-035 / M-010, revised 2026-12-08).
+"""A2 artifact masks (docs/01_benchmark/02_splits_preprocessing.md, revised 2026-12-08).
 
 Hard rejection is limited to non-finite samples, flat channels and verifiable
 ADC rail clipping in the original EDF.  High amplitude (record p99.99) and the

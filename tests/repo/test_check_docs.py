@@ -138,6 +138,18 @@ def test_new_record_allocates_and_refuses_overwrite(tmp_path):
     assert "| EXP-001 | 演示实验 | [EXP-001](EXP-001_demo.md) |" in method.read_text()
     assert new_record.next_id(tmp_path, "EXP") == "EXP-002"
 
+    task_dir = tmp_path / "docs/03_Methods_Experiments/seizure"
+    task_dir.mkdir()
+    (task_dir / "README.md").write_text(
+        "# 癫痫检测\n\n## 实验索引\n\n| EXP | 目的 | 记录 |\n| --- | --- | --- |\n"
+    )
+    task_experiment = new_record.create_task_experiment(tmp_path, "seizure", "demo", "任务实验")
+    assert task_experiment.read_text().startswith("# EXP-002：任务实验")
+    assert "| EXP-002 | 任务实验 | [EXP-002](EXP-002_demo.md) |" in (
+        task_dir / "README.md"
+    ).read_text()
+    assert new_record.next_id(tmp_path, "EXP") == "EXP-003"
+
 
 def test_record_names_require_slug(tmp_path):
     records = tmp_path / "docs/03_Methods_Experiments/emotion"

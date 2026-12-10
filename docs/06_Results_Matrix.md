@@ -52,7 +52,7 @@ DEAP 使用 LibEER 风格的 1 s 窗口、DE/PSD 特征；与六任务的四档�
 - **经典基线的跨数据集证据**：六任务完整预处理−格式基线的 95% CI 均未显示正向收益；CHB 的 CI 完全为负，其余跨零。H-005 目前没有正向证据。
 - **DEAP 内部**：LibEER RBF-SVM 在两个被试内任务上高于 DE/PSD + LinearSVC；跨被试四组都接近 0.4，不能外推到六任务。
 - **不要混用**：DEAP 的 DE/PSD 1 s 特征与六任务的四档预处理波形臂不是同一输入；把两表放在一起时只比较“经典方法在同一数据集内的相对位置”。
-- B1a（仅 band power）是 B1 的特征消融，数值见 [EXP-035](03_Methods_Experiments/cross_task/EXP-035_multidataset_preprocessing_baselines.md) 与各 Run 的 `metrics.json`；本表主矩阵只列 B1。
+- B1a（仅 band power）是 B1 的特征消融，数值见各任务预处理实验记录与各 Run 的 `metrics.json`；本表主矩阵只列 B1。
 
 ## 5. 来源与更新
 

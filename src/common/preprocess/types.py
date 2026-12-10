@@ -1,4 +1,4 @@
-"""Shared records for the multi-dataset preprocessing pipeline (EXP-035)."""
+"""Shared records for the multi-dataset preprocessing pipeline for the multi-dataset benchmark."""
 
 from __future__ import annotations
 

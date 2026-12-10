@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RECORDS = Path("docs/03_Methods_Experiments")
 TEMPLATES = Path(".agents/templates")
-TASKS = ("emotion", "seizure", "sleep", "motor_imagery", "clinical_binary", "cross_task")
+TASKS = ("emotion", "seizure", "sleep", "motor_imagery", "clinical_binary")
 
 
 def next_id(root: Path, prefix: str) -> str:
@@ -42,6 +42,21 @@ def create_method(root: Path, task: str, slug: str, title: str) -> Path:
     return target / "Method.md"
 
 
+def append_experiment_index(index: Path, record_id: str, title: str, filename: str) -> None:
+    lines = index.read_text(encoding="utf-8").splitlines()
+    start = next((i for i, line in enumerate(lines) if line.startswith("## 实验索引")), None)
+    if start is None:
+        raise SystemExit(f"{index} has no 实验索引 section")
+    end = next(
+        (i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines)
+    )
+    last_row = max(
+        (i for i in range(start, end) if lines[i].startswith("|")), default=start + 1
+    )
+    lines.insert(last_row + 1, f"| {record_id} | {title} | [{record_id}]({filename}) |")
+    index.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def create_experiment(root: Path, method: str, slug: str, title: str) -> Path:
     if not re.fullmatch(r"[a-z0-9]+(?:_[a-z0-9]+)*", slug):
         raise SystemExit("experiment slug must be lower_snake_case")
@@ -61,20 +76,26 @@ def create_experiment(root: Path, method: str, slug: str, title: str) -> Path:
     text = (root / TEMPLATES / "Experiment.md").read_text(encoding="utf-8")
     text = text.replace("# EXP-xxx：实验名称", f"# {record_id}：{title}", 1)
     target.write_text(text, encoding="utf-8")
+    append_experiment_index(method_dir / "Method.md", record_id, title, filename)
+    return target
 
-    index = method_dir / "Method.md"
-    lines = index.read_text(encoding="utf-8").splitlines()
-    start = next((i for i, line in enumerate(lines) if line.startswith("## 实验索引")), None)
-    if start is None:
-        raise SystemExit(f"{index} has no 实验索引 section")
-    end = next(
-        (i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines)
-    )
-    last_row = max(
-        (i for i in range(start, end) if lines[i].startswith("|")), default=start + 1
-    )
-    lines.insert(last_row + 1, f"| {record_id} | {title} | [{record_id}]({filename}) |")
-    index.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+def create_task_experiment(root: Path, task: str, slug: str, title: str) -> Path:
+    """Create an experiment directly under a task directory and update its index."""
+    if task not in TASKS:
+        raise SystemExit(f"unknown task {task!r}; choose from {TASKS}")
+    if not re.fullmatch(r"[a-z0-9]+(?:_[a-z0-9]+)*", slug):
+        raise SystemExit("experiment slug must be lower_snake_case")
+    record_id = next_id(root, "EXP")
+    filename = f"{record_id}_{slug}.md"
+    target = root / RECORDS / task / filename
+    if target.exists():
+        raise SystemExit(f"refuse to overwrite {target}")
+    text = (root / TEMPLATES / "Experiment.md").read_text(encoding="utf-8")
+    text = text.replace("# EXP-xxx：实验名称", f"# {record_id}：{title}", 1)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8")
+    append_experiment_index(target.parent / "README.md", record_id, title, filename)
     return target
 
 
@@ -89,13 +110,17 @@ def main() -> int:
     method.add_argument("title")
 
     experiment = commands.add_parser("experiment")
-    experiment.add_argument("--method", required=True)
+    target = experiment.add_mutually_exclusive_group(required=True)
+    target.add_argument("--task", choices=TASKS)
+    target.add_argument("--method")
     experiment.add_argument("slug")
     experiment.add_argument("title")
 
     args = parser.parse_args()
     if args.command == "method":
         path = create_method(args.root, args.task, args.slug, args.title)
+    elif args.task:
+        path = create_task_experiment(args.root, args.task, args.slug, args.title)
     else:
         path = create_experiment(args.root, args.method, args.slug, args.title)
     print(path.relative_to(args.root))

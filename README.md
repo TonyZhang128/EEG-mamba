@@ -46,7 +46,10 @@ project/
 │   ├── 02_Related_Work.md
 │   ├── 03_Methods_Experiments/
 │   │   ├── emotion/                  # DEAP 方法与实验记录
-│   │   └── cross_task/               # 多数据集方法与实验记录
+│   │   ├── seizure/                  # CHB-MIT 实验记录
+│   │   ├── sleep/                    # HMC 实验记录
+│   │   ├── motor_imagery/            # BCI 2a/2b 实验记录
+│   │   └── clinical_binary/          # CUCOVID/NMT 实验记录
 │   ├── 04_Research_Findings.md
 │   ├── 05_Engineering_Runbook.md     # 服务器、同步、调度
 │   ├── 06_Results_Matrix.md          # 跨数据集结果

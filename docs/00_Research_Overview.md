@@ -28,7 +28,7 @@
 | ID | 问题 | 优先级 | 状态 |
 | --- | --- | --- | --- |
 | RQ-005 | 在 CHB-MIT、HMC、CUCOVID、BCI 2a/2b、NMT 六个任务上，完整预处理（A3）相对格式基线（A0）的 macro-F1 是否跨任务一致提升？ | 高 | 多数据集基准协议 v1.3 已冻结；CHB chb09 归档 Exploratory、22 人 Primary Cohort 通过；NMT 纳入门槛、覆盖与种子 42 训练完成（完整预处理−格式基线 −0.0208，CI 跨零），种子 43/44 待补 |
-| RQ-006 | 在多数据集基准协议的划分上，外部已发表 EEG+Mamba 方法（EEG-ConvMamba、EvoBrain、FEMBA、LuMamba、SAMBA）相对“完整预处理 + LinearSVC”、EEGMamba 表现如何？ | 高 | EXP-036 目标已修订为外部 SOTA 基线；权重已下载并校验；尚未运行 |
+| RQ-006 | 在多数据集基准协议的划分上，外部已发表 EEG+Mamba 方法（EEG-ConvMamba、EvoBrain、FEMBA、LuMamba、SAMBA）相对“完整预处理 + LinearSVC”、EEGMamba 表现如何？ | 高 | 外部基线已按任务拆分为独立实验记录；权重已下载并校验；尚未运行 |
 | RQ-007 | 在 benchmark 暴露的难点（长程依赖、跨通道拓扑、非平稳、低信噪比、小样本）上，哪种 EEG-specific Mamba 模块能在参数/FLOP/训练预算匹配下带来可复现的跨任务增益？ | 高 | 待登记；假设与实验尚未建立 |
 
 ### 2.1 已停止的研究问题
@@ -48,9 +48,9 @@ RQ-001～RQ-004 经确认研究价值不足，于 2026-12-09 停止，不再补�
 
 | ID | 关联 RQ | 可证伪假设 | 验证/反驳标准 | 关联方法与实验 |
 | --- | --- | --- | --- | --- |
-| H-005 | RQ-005 | 在每个合格任务上，完整预处理（A3）的 macro-F1 相对格式基线（A0）有正提升，且按独立单元 bootstrap 的 95% CI 下界 > 0 | 合格任务数由 NMT 纳入门槛决定：NMT 门槛与覆盖核验已于 2026-12-08 通过，按六任务中至少 4 个任务成立的预注册规则执行；若后续复核发现 NMT 覆盖不足则降为五任务中至少 4 个；否则按任务依赖或无证据报告，不做事后改判 | M-010、EXP-035、多数据集基准协议 |
-| H-006 | RQ-006 | 在任务匹配的数据集上（BCI：EEG-ConvMamba；CHB：EvoBrain；HMC：FEMBA-TUSL；CUCOVID/NMT：FEMBA-TUAB），外部 SOTA 方法的 macro-F1 高于“完整预处理 + LinearSVC” | 按独立单元配对 bootstrap 的 95% CI 下界 > 0 计为支持；至少 3/5 个任务成立才主张“外部 SOTA 优于经典基线”；需在同一 7/1/1（BCI）或同一 holdout 划分上重跑完整预处理 + LinearSVC 作为配对控制 | EXP-036 |
-| H-007 | RQ-006 | frozen foundation probe（FEMBA/LuMamba/SAMBA/EEGMamba）在至少 3/6 个任务上高于“完整预处理 + LinearSVC” | 多数据集基准协议的同一划分上，linear probe 的 macro-F1 配对差值 95% CI 下界 > 0；至少 3 个任务成立才主张“预训练表示优于经典特征” | EXP-036 |
+| H-005 | RQ-005 | 在每个合格任务上，完整预处理（A3）的 macro-F1 相对格式基线（A0）有正提升，且按独立单元 bootstrap 的 95% CI 下界 > 0 | 合格任务数由 NMT 纳入门槛决定：NMT 门槛与覆盖核验已于 2026-12-08 通过，按六任务中至少 4 个任务成立的预注册规则执行；若后续复核发现 NMT 覆盖不足则降为五任务中至少 4 个；否则按任务依赖或无证据报告，不做事后改判 | 各任务预处理实验、多数据集基准协议 |
+| H-006 | RQ-006 | 在任务匹配的数据集上（BCI：EEG-ConvMamba；CHB：EvoBrain；HMC：FEMBA-TUSL；CUCOVID/NMT：FEMBA-TUAB），外部 SOTA 方法的 macro-F1 高于“完整预处理 + LinearSVC” | 按独立单元配对 bootstrap 的 95% CI 下界 > 0 计为支持；至少 3/5 个任务成立才主张“外部 SOTA 优于经典基线”；需在同一 7/1/1（BCI）或同一 holdout 划分上重跑完整预处理 + LinearSVC 作为配对控制 | 各任务外部基线实验 |
+| H-007 | RQ-006 | frozen foundation probe（FEMBA/LuMamba/SAMBA/EEGMamba）在至少 3/6 个任务上高于“完整预处理 + LinearSVC” | 多数据集基准协议的同一划分上，linear probe 的 macro-F1 配对差值 95% CI 下界 > 0；至少 3 个任务成立才主张“预训练表示优于经典特征” | 各任务外部基线实验 |
 
 ## 4. Current Progress
 
@@ -58,9 +58,10 @@ RQ-001～RQ-004 经确认研究价值不足，于 2026-12-09 停止，不再补�
 - 2026-12-09：研究定位重构。主线明确为 benchmark → challenge → method innovation；README 改为以 benchmark 与评价审计为先；新增 RQ-007（待登记）。
 - 2026-12-09：文档重构。01 合并数据集目录并只保留当前协议，历史版本归档到 `docs/archive/`；05 合并调度器；08 重命名为 06；新增 [Docs 索引](README.md) 与旧路径映射。
 - 2026-12-08：数据集文档重构。01 §1 成为数据集目录，06 成为结果矩阵；DEAP 与六个多数据集任务同级。
-- 2026-12-08：EXP-036 转向外部 SOTA 基线（EEG-ConvMamba、EvoBrain、FEMBA/LuMamba/SAMBA；EEGMamba 作本地参照）。权重已下载并校验；EvoBrain 缺 CHB dataloader，需自写适配器；尚未运行。
+- 2026-12-10：实验记录按任务重构。`docs/03_Methods_Experiments/` 取消 `cross_task/`，改为五个任务目录；原多数据集预处理实验按数据集拆分，外部 SOTA 基线按任务拆分。共享预处理与基线规格归并到 [Benchmark 协议](01_benchmark/README.md)，未改动划分、指标或已有 Run。
+- 2026-12-08：外部 SOTA 基线转向（EEG-ConvMamba、EvoBrain、FEMBA/LuMamba/SAMBA；EEGMamba 作本地参照）。权重已下载并校验；EvoBrain 缺 CHB dataloader，需自写适配器；尚未运行。
 - 2026-12-08：NMT 纳入门槛与覆盖核验通过，多数据集基准协议 v1.3 纳入 NMT（六任务）。种子 42 的完整预处理−格式基线 = −0.0208，95% CI [−0.0507, 0.0091] 跨零；种子 43/44 待补。
-- 2026-12-08：RQ-005/EXP-035 完成六任务四档预处理与经典基线。完整预处理−格式基线：CHB −0.0432、HMC +0.0255、CUCOVID +0.1481、BCI 2a +0.0309、BCI 2b +0.0156、NMT −0.0208；均无正向证据。 [EXP-035](03_Methods_Experiments/cross_task/EXP-035_multidataset_preprocessing_baselines.md)
+- 2026-12-08：RQ-005 完成六任务四档预处理与经典基线。完整预处理−格式基线：CHB −0.0432、HMC +0.0255、CUCOVID +0.1481、BCI 2a +0.0309、BCI 2b +0.0156、NMT −0.0208；均无正向证据。 [各任务预处理实验](03_Methods_Experiments/)
 - 2026-12-05：RQ-001 公司服务器批次停止并回传；LSTM 170/640 折可复用，Mamba 0/960 折。 [恢复记录](03_Methods_Experiments/emotion/EXP-001_deap_baselines.md#2026-12-05-公司服务器恢复记录)
 - 2026-12-04：EXP-033/034 完成。EEGMamba 90→270 步的平均验证 Macro-F1 +0.0031，验证 log loss 上升；未达扩大验证门槛。
 - 2026-12-04：ClaudeEEG 首轮审计完成。200 个正式 Run 的划分可重建，EXP-005 的 20 个矩形覆盖 1,280 个测试格各一次。 [审计 Run](../runs/claude-eeg-audit/20261204-150013_claude-eeg-first-audit_5ec80e22/metrics.json)
@@ -80,7 +81,8 @@ RQ-001～RQ-004 经确认研究价值不足，于 2026-12-09 停止，不再补�
 ## 5. TODO
 
 - 补齐 NMT 种子 43/44，完成六任务完整统计（RQ-005）。
-- 运行 EXP-036 外部 SOTA 基线（RQ-006）；EvoBrain 需先补 CHB dataloader。
+- 预处理遗留核查：45 Hz 低通后 50/60 Hz 陷波的额外作用、CUCOVID 短闭眼段滤波边缘、量化误差与削顶拒绝率、逐窗 z-score 对 Hjorth `activity` 的影响；在下一版协议或方法论文中处理。
+- 运行外部 SOTA 基线（RQ-006）；EvoBrain 需先补 CHB dataloader。
 - 登记 RQ-007 的可证伪假设与实验（阶段 3）。
 - Mamba 部分已录入 [Related Work](02_Related_Work.md)（RW-008–RW-038，2026-12-08 核验）；EEG 情绪识别的旧条目仍待补。
 - 明确外周生理信号的多模态扩展协议，并决定是否需要经典特征基线。

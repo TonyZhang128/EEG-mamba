@@ -11,7 +11,7 @@ Usage:
       python -m scripts.clinical_binary.nmt_pilot_verify \
         --config configs/clinical_binary/nmt.yaml \
         --run-dir /Users/zinnia/research/EEG-mamba/runs/<run_id> \
-        --out docs/03_Methods_Experiments/cross_task/EXP-035_evidence/nmt_pilot_verify.json
+        --out docs/03_Methods_Experiments/clinical_binary/EXP-042_evidence/nmt_pilot_verify.json
 """
 
 from __future__ import annotations

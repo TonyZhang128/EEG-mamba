@@ -8,7 +8,7 @@
 
 **基线与评价。** 比较 B1（Welch log band power + Hjorth）、B1a（Welch log band power）与 B3（Riemannian 切线空间）；均用固定 `LinearSVC(C=1.0)`。每折只用 8 名训练被试拟合中位数、scaler、分类器及 B3 参考。B2 仅通过 ICA 门槛后启用。逐测试 trial 分类，在被试内按四类计算 Macro-F1，零除贡献为 0；报 Balanced Accuracy、每类 F1，跨被试报告无权均值和样本标准差。B1 A3−A0 在同一有效窗上比较，按被试配对 bootstrap 10,000 次报 95% CI，其余差值按探索性分析。 [基线规格](04_baselines.md#2-多数据集经典基线)
 
-**覆盖与实现。** 每折测试被试的每类至少 10 个有效 trial；2a 实测每人每类 72 个，9／9 通过。正式 `20261208-bci2a-formal-loso` 入口产出 B1、B3 的 Macro-F1 和 Balanced Accuracy，汇总用总体标准差（`ddof=0`）；B1a 的特征已落盘，配对区间见实验汇总。 [正式入口](../../scripts/cross_task/multidataset_formal_train.py) · [EXP-035 试点和正式结果](../03_Methods_Experiments/cross_task/EXP-035_evidence/pilot_report.md)
+**覆盖与实现。** 每折测试被试的每类至少 10 个有效 trial；2a 实测每人每类 72 个，9／9 通过。正式 `20261208-bci2a-formal-loso` 入口产出 B1、B3 的 Macro-F1 和 Balanced Accuracy，汇总用总体标准差（`ddof=0`）；B1a 的特征已落盘，配对区间见实验汇总。 [正式入口](../../scripts/cross_task/multidataset_formal_train.py) · [EXP-039 BCI 2a 预处理基线](../03_Methods_Experiments/motor_imagery/EXP-039_bci2a_preprocessing_baseline.md)
 
 ## 2. BCI Competition IV 2b
 
@@ -18,7 +18,7 @@
 
 **基线与评价。** 比较 B1（Welch log band power + Hjorth）、B1a（Welch log band power）与 B3（Riemannian 切线空间）；均用固定 `LinearSVC(C=1.0)`。每折只用 8 名训练被试拟合中位数、scaler、分类器及 B3 参考。B2 仅通过 ICA 门槛后启用。逐测试 trial 分类，在被试内按两类计算 Macro-F1，零除贡献为 0；报 Balanced Accuracy、每类 F1，跨被试报告无权均值和样本标准差。B1 A3−A0 在同一有效窗上比较，按被试配对 bootstrap 10,000 次报 95% CI，其余差值按探索性分析。 [基线规格](04_baselines.md#2-多数据集经典基线)
 
-**覆盖与实现。** 每折测试被试的每类至少 10 个有效 trial；2b 实测每人每类 200–220 个，9／9 通过。正式 `20261208-bci2b-formal-loso` 入口产出 B1、B3 的 Macro-F1 和 Balanced Accuracy，汇总用总体标准差（`ddof=0`）；B1a 的特征已落盘，配对区间见实验汇总。 [正式入口](../../scripts/cross_task/multidataset_formal_train.py) · [EXP-035 试点和正式结果](../03_Methods_Experiments/cross_task/EXP-035_evidence/pilot_report.md)
+**覆盖与实现。** 每折测试被试的每类至少 10 个有效 trial；2b 实测每人每类 200–220 个，9／9 通过。正式 `20261208-bci2b-formal-loso` 入口产出 B1、B3 的 Macro-F1 和 Balanced Accuracy，汇总用总体标准差（`ddof=0`）；B1a 的特征已落盘，配对区间见实验汇总。 [正式入口](../../scripts/cross_task/multidataset_formal_train.py) · [EXP-040 BCI 2b 预处理基线](../03_Methods_Experiments/motor_imagery/EXP-040_bci2b_preprocessing_baseline.md)
 
 ## 3. 版本
 

@@ -92,7 +92,7 @@
 
 #### 版本变更
 
-- **v1.3（2026-12-08）**：NMT Gate G1 通过，NMT 纳入主分析，合格任务数由 5 增至 6。Zenodo 10909103 `Labels.csv` 的 2417 个 `recordname` 与本地 BIDS sidecar 的 `OriginalFilename` 唯一匹配 **2417/2417**（重复 0、未匹配 0）；2002 normal / 415 abnormal；每个 subject 恰有一条 recording。审计见 [`EXP-035_evidence/nmt_g1_audit.json`](../03_Methods_Experiments/cross_task/EXP-035_evidence/nmt_g1_audit.json)。
+- **v1.3（2026-12-08）**：NMT Gate G1 通过，NMT 纳入主分析，合格任务数由 5 增至 6。Zenodo 10909103 `Labels.csv` 的 2417 个 `recordname` 与本地 BIDS sidecar 的 `OriginalFilename` 唯一匹配 **2417/2417**（重复 0、未匹配 0）；2002 normal / 415 abnormal；每个 subject 恰有一条 recording。审计见 [`EXP-042_evidence/nmt_g1_audit.json`](../03_Methods_Experiments/clinical_binary/EXP-042_evidence/nmt_g1_audit.json)。
 - NMT 任务为 recording 级 **normal vs abnormal**；4 s 窗口、2 s 步长；19 导 EEG（排除 A1/A2 参考）；200 → 128 Hz；50 Hz 陷波。
 - NMT 标度：源 EDF 头标 `uV`，但 16-bit 计数对应约 ±3 mV 满量程，数值实为 mV；固定 `unit_scale: 1000` 转为 µV。该选择由 EDF 量程与临床 EEG ADC 分辨率支持，正式结果必须报告。
 - NMT EDF 的 physical min/max 等于各通道自身数据范围，数字 rail 不是可核验的 ADC 饱和；关闭 `use_edf_rails`，A2 仅硬剔除 NaN/Inf 与平直（std < 1 µV）。该数据集级处理需在敏感性分析中复核。
@@ -127,7 +127,7 @@ NMT 的 G1、覆盖核验、全量预处理与正式训练状态统一见 [数�
 
 ### BP-002 v1.1 (frozen 2026-12-08) · 多数据集预处理 Benchmark
 
-状态：已冻结（v1.1，2026-12-08；替代 v1.0）。关联 RQ-005 / H-005 / [M-010](../03_Methods_Experiments/cross_task/M-010_multidataset_preprocessing/Method.md) / [EXP-035](../03_Methods_Experiments/cross_task/EXP-035_multidataset_preprocessing_baselines.md)。冻结后先执行全量覆盖核验，通过后才进入正式训练与评价。
+状态：已冻结（v1.1，2026-12-08；替代 v1.0）。关联 RQ-005 / H-005；当前定义见[划分与预处理](../01_benchmark/02_splits_preprocessing.md#2-多数据集波形与产物)与[基线](../01_benchmark/04_baselines.md#2-多数据集经典基线)。冻结后先执行全量覆盖核验，通过后才进入正式训练与评价。
 
 #### 版本变更
 
@@ -160,7 +160,7 @@ NMT 的 G1、覆盖核验、全量预处理与正式训练状态统一见 [数�
 
 #### 预处理与 A2
 
-- 共用 A0/A1/A2/A3 定义见 M-010；所有臂共享同一候选窗口索引。
+- 共用 A0/A1/A2/A3 定义见[划分与预处理](../01_benchmark/02_splits_preprocessing.md#2-多数据集波形与产物)；所有臂共享同一候选窗口索引。
 - A2 硬剔除仅限：NaN/Inf、平直（std < 1 µV）、原始 EDF 可核验 ADC 削顶。`|x| > p99.99` 与 `median ± 8×MAD` 只作质量标记，不剔除窗口（CHB 不使用幅度规则）。
 - A0 存储同时保存逐采样 `clipped` 掩码；Run 报告必须给出各臂/类别 `valid` 保留率和质量标记率。
 - CUCOVID 光刺激块从首个闪光/`fotoestimulacion` 到后续 `recuperacion`；无 `recuperacion` 时整段剔除。`LLAMANDO` 只作质量标记，敏感性分析另行登记。

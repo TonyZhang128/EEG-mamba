@@ -514,7 +514,7 @@ Mamba2 解耦时空扫描，情绪识别。**代码状态**：未找到。**关�
 
 ### 与本项目 baseline 选择的关系
 
-- **主基线**：外部已发表 SOTA 实现——EEG-ConvMamba（RW-011，BCI 2a/2b）、EvoBrain（RW-012，CHB-MIT）、FEMBA/LuMamba/SAMBA（RW-008/009/010，foundation frozen probe）。本地 M-011 已放弃，仅保留历史记录。
+- **主基线**：外部已发表 SOTA 实现——EEG-ConvMamba（RW-011，BCI 2a/2b）、EvoBrain（RW-012，CHB-MIT）、FEMBA/LuMamba/SAMBA（RW-008/009/010，foundation frozen probe）。本地简化 Mamba 基线已放弃。
 - **本地参照**：EEGMamba（RW-006）已有 M-006 集成；用于和外部基础模型对照，不重复计入“外部新基线”。
 - **任务参照**：EEG-Mamba-S（RW-013，CHB-MIT，无论文）、Mamba Meets Sleep（RW-017，睡眠）、MSGM（RW-014，情绪）；它们的数据契约与本地跨任务 benchmark（历史编号 BP-002）不同，只能作为结构参照，不能直接引用指标。
 - **不进入 baseline**：RW-020–RW-024 为部分实现；RW-025–RW-037 未找到可核验仓库；RW-038 不是 Mamba。

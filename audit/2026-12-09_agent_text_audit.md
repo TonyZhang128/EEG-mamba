@@ -46,7 +46,7 @@ K = 不可约判断；P = 指针；E = 可执行检查；R = 研究记录。
 
 检查抓到的真实缺陷：
 
-1. 两份文件同时定义 `EXP-035`；pilot report 已移入 `EXP-035_evidence/`。
+1. 两份文件同时定义同一实验编号；pilot report 已移入对应 evidence 目录。
 2. `scripts/cross_task/full_coverage_check.py` 的 `check_hmc_test()` 使用未定义的 `channel_level` / `min_valid_channels`，运行时会 `NameError`；已改为从配置读取。
 3. `Write(./AGENTS.md)` 一类权限规则不匹配任何工具；`Edit(path)` 才覆盖所有写工具。无效规则已删除，检查会拒绝它们。
 4. `resolve_device()` 没有测试。

@@ -4,7 +4,7 @@ Labels come from ``Labels.csv`` (``recordname`` -> normal/abnormal).  Each
 ``recordname`` is matched one-to-one with a BIDS sidecar's
 ``OriginalFilename``; the BIDS ``sub-*`` directory is the subject unit and
 owns exactly one recording.  Gate G1 is documented in
-``docs/03_Methods_Experiments/cross_task/EXP-035_evidence/nmt_g1_audit.json``.
+``docs/03_Methods_Experiments/clinical_binary/EXP-042_evidence/nmt_g1_audit.json``.
 """
 
 from __future__ import annotations

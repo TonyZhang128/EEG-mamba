@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Verify hashes and window alignment for one EXP-035 pilot Run."""
+"""Verify hashes and window alignment for one multi-dataset pilot Run."""
 
 from __future__ import annotations
 

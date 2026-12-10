@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Run the EXP-035 multi-dataset pilot on three train recordings per dataset."""
+"""Run the multi-dataset pilot on three train recordings per dataset."""
 
 from __future__ import annotations
 
