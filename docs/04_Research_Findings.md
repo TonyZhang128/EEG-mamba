@@ -71,4 +71,4 @@
 
 ## 6. Paper Outline
 
-[ICML 2027 匿名稿](../paper/manuscript/main.tex)以 RQ-002 的评分口径审计为主线，包含固定预测复算、LibEER SVM 复现、trial 标签打乱对照与 FAT 固定轨迹选模复算。RQ-002 已于 2026-12-09 停止，不再新增实验；稿件保留现有结果。
+ICML 2027 匿名稿（`paper/manuscript/main.tex`，本地不跟踪）以 RQ-002 的评分口径审计为主线，包含固定预测复算、LibEER SVM 复现、trial 标签打乱对照与 FAT 固定轨迹选模复算。RQ-002 已于 2026-12-09 停止，不再新增实验；稿件保留现有结果。

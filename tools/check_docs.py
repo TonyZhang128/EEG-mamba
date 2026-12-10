@@ -142,7 +142,7 @@ def check_links(root: Path) -> list[str]:
             if name.startswith("/"):
                 continue
             resolved = (path.parent / name).resolve() if name else path.resolve()
-            if any(_is_under(resolved, root / local) for local in ("runs", "data")):
+            if any(_is_under(resolved, root / local) for local in ("runs", "data", "paper")):
                 continue
             if not resolved.exists():
                 errors.append(f"{rel}: broken link -> {target}")

@@ -6,7 +6,7 @@
 
 **核心研究问题：** 在 7 个数据集、8 个分类任务上，(1) 评价口径与数据泄漏能在多大程度上改变模型排名？(2) 在统一 grouped split 与受控训练预算下，selective SSM 相对 LSTM/CNN/Transformer 的收益来自哪个 EEG-specific inductive bias？(3) 哪些收益可以跨数据集复现、哪些只是任务依赖？完整 RQ、假设与状态见 [Research Overview](docs/00_Research_Overview.md)。
 
-**当前阶段：** benchmark 与评价审计优先；方法创新以 benchmark 暴露的 challenge 为输入，不以“替换 backbone”为目标。数据集、任务、划分与指标见 [Benchmark Protocol](docs/01_benchmark/README.md)；跨数据集结果见 [结果矩阵](docs/06_Results_Matrix.md)；评价审计稿见 [paper/manuscript](paper/manuscript)；冻结历史见 [archive](docs/archive)。
+**当前阶段：** benchmark 与评价审计优先；方法创新以 benchmark 暴露的 challenge 为输入，不以“替换 backbone”为目标。数据集、任务、划分与指标见 [Benchmark Protocol](docs/01_benchmark/README.md)；跨数据集结果见 [结果矩阵](docs/06_Results_Matrix.md)；评价审计稿在本地 `paper/manuscript`（不跟踪）；冻结历史见 [archive](docs/archive)。
 
 **待解决的 challenge：** 长程依赖、跨通道拓扑、非平稳、低信噪比、小样本；每个 challenge 对应一个可证伪的 EEG-specific Mamba 假设，而不是一个“万能 backbone”。
 
@@ -81,7 +81,7 @@ project/
 ├── data/                             # 外部数据目录的符号链接
 ├── runs/                             # 运行产物
 ├── results/                          # 跨运行汇总
-└── paper/
+└── paper/                            # 本地稿件，不跟踪
 ```
 
 ## 3. 研究约定
