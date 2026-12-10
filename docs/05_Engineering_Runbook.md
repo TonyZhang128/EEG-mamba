@@ -37,6 +37,8 @@
 
 不上传：`.git/`、`docs/`、`paper/`、`.agents/`、`.claude/`、历史 `runs/`、`results/`、`.venv/`、`__pycache__/`、日志、密钥、`.env`、原始 `.mat` 数据。
 
+上传数据集前，先到 `/root/autodl-fs`（AutoDL 文件存储挂载点）查看是否已有挂载的数据集；已有则只读复用，不重复上传。
+
 `bash scripts/sync_to_server.sh data --checksum` 上传：
 
 | 上传 | 大小 | 说明 |
