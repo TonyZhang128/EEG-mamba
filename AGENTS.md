@@ -33,7 +33,7 @@
 
 ## 4. 工程约定
 
-- 先复用现有实现；模型/算法放 `src/`，通用函数放 `src/common/utils/`，配置放 `configs/`，入口放 `scripts/`，工具放 `tools/`。数据路径、超参数和设备走配置。
+- 先复用现有实现；任务代码放 `src/tasks/<task>/`，通用实现放 `src/common/`，配置放 `configs/<task>/`，入口放 `scripts/<task>/`，工具放 `tools/<task>/`；仓库级工具与门禁留在 `tools/`、`scripts/` 根。数据路径、超参数和设备走配置。
 - 依赖用 `uv`，保持锁文件一致；新算法注明形状、dtype、device 与数值稳定性；提交前跑 `bash scripts/check.sh`。
 
 ## 5. AutoDL
