@@ -35,6 +35,33 @@ META = {
     "label_name",
 }
 ARMS = ("A0", "A1", "A2", "A3")
+EVALUATION_PROTOCOLS = {
+    "cucovid": {
+        "name": "cross_subject",
+        "unit": "subject",
+        "resampling": "single_holdout",
+    },
+    "hmc": {
+        "name": "cross_subject",
+        "unit": "subject",
+        "resampling": "single_holdout",
+    },
+    "nmt": {
+        "name": "cross_subject",
+        "unit": "subject",
+        "resampling": "single_holdout",
+    },
+    "bci2a": {
+        "name": "cross_subject",
+        "unit": "subject",
+        "resampling": "leave_one_subject_out",
+    },
+    "bci2b": {
+        "name": "cross_subject",
+        "unit": "subject",
+        "resampling": "leave_one_subject_out",
+    },
+}
 
 
 def _feature_columns(frame: pd.DataFrame) -> list[str]:
@@ -289,6 +316,14 @@ def main() -> None:
         output.update(train_loso(cfg, preprocess_path))
     else:
         raise NotImplementedError(args.dataset)
+    evaluation_protocol = {
+        **EVALUATION_PROTOCOLS[args.dataset],
+        "source": "BP-002 v1.3",
+        "fit_scope": "train_fold_only",
+        "test_used_for_model_selection": False,
+    }
+    output["evaluation_protocol"] = evaluation_protocol
+    write_json(path / "metadata" / "evaluation_protocol.json", evaluation_protocol)
     if args.dataset in ("cucovid", "hmc", "nmt"):
         split = load_split(preprocess_path / "splits" / "fold-0.json")
         train, test = set(split["train"]), set(split["test"])

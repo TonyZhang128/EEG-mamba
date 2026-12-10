@@ -54,6 +54,7 @@
 | 2026-12-02 | EEGMamba 使用整试次 60 s 输入，并在模型内 128→200 Hz 线性重采样 | 发布前端固定接收 200 点（200 Hz）patch；单个 1 s/128 点窗口无法构成有意义的 patch 序列 | 输入粒度和时间尺度与其他 Raw 基线不同，不能把指标差异单独归因于预训练权重 | 正式结果按 EXP-004 单独报告，并与同任务基线配对比较 |
 | 2026-12-02 | EEGMamba 的 Mamba2 使用纯 PyTorch chunked SSD，不依赖 mamba_ssm | 本机无 CUDA/triton；SSD 与逐时刻递推最大误差 ≤ 6e-8，且 chunk 长度不改变输出 | 比官方 CUDA kernel 慢，不能评价最优训练效率 | 保留单元测试，正式运行记录设备与耗时 |
 | 2026-12-02 | 正式对比保持 FP32，不启用 TF32 | TF32 pilot（s01/Valence/30 epoch）训练 12.78 s → 12.03 s，仅快 5.8%，F1 与 loss 基本一致 | 混用精度会破坏同表 Run 的可比性，收益不足以抵消 | P2/P3 继续 FP32；`EEG_MATMUL_PRECISION` 保留为可选开关 |
+| 2026-12-10 | 评估协议按泛化目标而非数据量选择；所有折内拟合统一走 `FoldTransform`（训练折 `fit`，验证/测试只 `transform`） | 本轮方法讨论；[fold.py](../src/common/preprocess/fold.py)；[chbmit_cv_train.py](../scripts/seizure/chbmit_cv_train.py)、[multidataset_formal_train.py](../scripts/cross_task/multidataset_formal_train.py) | 未改冻结划分与既有 Run；DEAP 不同 seed 的测试集仍会变化，尚未改为固定测试 | TODO：为每个数据集补接受度高的 split 出处（MOABB、原论文或官方仓库）；下一版协议再评估 external validation |
 
 ## 4. Potential Contributions
 

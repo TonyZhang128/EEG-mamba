@@ -20,6 +20,14 @@ from src.registry import get_adapter
 META = {"window_id", "recording_id", "segment_id", "subject_id", "start", "end", "label", "label_name"}
 ARMS = ("A0", "A1", "A2", "A3")
 CAP = 100_000
+EVALUATION_PROTOCOL = {
+    "name": "cross_subject",
+    "unit": "patient",
+    "resampling": "stratified_kfold_5x5",
+    "source": "BP-002 v1.2",
+    "fit_scope": "train_fold_only",
+    "test_used_for_model_selection": False,
+}
 
 
 def _feature_cols(frame: pd.DataFrame) -> list[str]:
@@ -196,7 +204,9 @@ def main() -> None:
         "cohort": "primary_22",
         "results": metrics,
         "leakage_audit": leakage,
+        "evaluation_protocol": EVALUATION_PROTOCOL,
     }
+    write_json(path / "metadata" / "evaluation_protocol.json", EVALUATION_PROTOCOL)
     output["source_snapshot"] = _write_source_snapshot(path)
     write_json(path / "metrics.json", output)
     print(json.dumps(output, indent=2, ensure_ascii=False))

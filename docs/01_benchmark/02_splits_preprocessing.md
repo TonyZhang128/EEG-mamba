@@ -2,6 +2,28 @@
 
 先冻结独立单元与集合，再切窗和拟合。一个单元在同一折内只属于一个集合。标准化、缺失值填补和切线空间参考等跨样本统计每折仅用训练集拟合，验证和测试复用训练参数。保存实际成员、种子和划分哈希。无验证集的固定配置按预先登记参数执行。
 
+## 0. 评价协议与拟合范围
+
+**协议命名。** 按泛化目标命名，而不是按数据量：`cross_subject` 表示测试单元的整个被试/病人在训练折中不出现；`cross_session` 表示同一被试跨 session 留出；`within_session` 表示同一 session 内按 trial 或窗口划分。窗口和试次只随所属独立单元整体进入某一集合。
+
+**拟合范围。** 跨样本统计（中位数、`StandardScaler`、切线空间参考、ICA、基于标签或分布的阈值）只在训练折拟合；逐样本变换（A0 解码/重采样、A1 FIR、A3 逐窗 z-score、DE/PSD/Hjorth、DEAP 基线校正、LDS）与划分顺序无关。标准化路径的折内契约见 [fold.py](../../src/common/preprocess/fold.py) 的 `FoldTransform`；切线空间继续使用 [riemannian.py](../../src/common/features/riemannian.py) 的 `fit_tangent`/`transform_tangent`，同样只在训练折拟合。训练入口在 `metadata/evaluation_protocol.json` 记录 `fit_scope` 与 `test_used_for_model_selection`。
+
+**协议与出处。** 下表记录当前正式 Run 的协议、单元、重采样和外部依据。测试集参与选模为"否"表示选模只用训练/验证折或预注册固定配置。
+
+| 数据集 | 协议 | 单元 | 重采样 | 测试集参与选模 | 外部依据 |
+| --- | --- | --- | --- | --- | --- |
+| DEAP 被试内 | within_session | trial | 每被试 60/20/20，seed 42–46 | 否 | [LibEER](https://github.com/XJTU-EEG/LibEER) 的 subject-dependent 0.6/0.2/0.2 |
+| DEAP 被试间 | cross_subject | subject | 20/6/6 被试，seed 42–46 | 否 | [LibEER](https://github.com/XJTU-EEG/LibEER) 的 cross-subject；本项目比例近似 60/20/20 |
+| CHB-MIT | cross_subject | patient | 分层 5 折 × 5 seed（42–46） | 否 | [Ali et al. 2024](https://doi.org/10.1098/rsos.230601) 比较 subject-wise 5 折、LOO 与随机划分；本项目为 5 折 × 5 seed |
+| HMC | cross_subject | subject | 单次分层 holdout 106/22/23，seed 42 | 否 | [PhysioNet 1.1](https://physionet.org/content/hmc-sleep-staging/1.1/) 与 [Alvarez-Estevez & Rijsman 2021](https://doi.org/10.1371/journal.pone.0256111)；数据集未规定 split |
+| BCI 2a/2b | cross_subject | subject | LOSO 9 折 | 否 | [MOABB](https://github.com/NeuroTechX/moabb) 的 `CrossSubjectEvaluation`；官方竞赛是 cross-session（不同天训练/测试），本项目正式 Run 只用 T 会话并按被试 LOSO |
+| CUCOVID | cross_subject | subject | 单次分层 holdout 118/26/26，seed 42 | 否 | [NEMAR on008082](https://nemar.org/dataset/on008082) 与派生 [Zenodo 划分](https://zenodo.org/records/23531371)：participant-disjoint，seed 42；派生比例为 120/52 |
+| NMT | cross_subject | subject | 分层 holdout 1692/363/362，seed 42 | 否 | [NMT 论文](https://www.frontiersin.org/articles/10.3389/fnins.2021.755817/full)：官方划分在 recording 级，recording 与 subject 一一对应；本项目按 subject 重划 |
+
+**报告口径。** 轮转测试（LOSO、k 折）给出交叉验证估计；单次固定留出给出 external validation 估计，两者不混写。跨 seed 报告每次单元均值、跨 seed 均值和标准差；主检验仍按独立单元 bootstrap。`splits.json` 或 `splits/cv.json` 记录成员、seed 和哈希。
+
+**DEAP 固定测试的取舍。** 当前保留 seed 42–46 的重复划分。改成"固定测试 + 变动训练/验证"会改变冻结协议，并使 180 个已归档 Run 与后续结果不可比。若下一版协议需要更干净的 external validation 估计，应单独登记版本、固定一次测试集并重跑对照，而不是在本版内改划分。
+
 ## 1. DEAP
 
 **划分。** Subject-dependent 每位被试独立训练一个模型。以任务标签分组并打乱，每类先取向下取整的 20% 测试、20% 验证、60% 训练，余下试次打乱补齐到 24／8／8。Subject-independent 先打乱 32 人，依次取 6 人测试、6 人验证、20 人训练；每人所有可用试次同组，每组训练一个模型。两种协议均用 seed 42–46。跨被试同一 seed 的 valence 与 arousal 共用被试，同一被试可以随不同 seed 进入不同集合。不同表示共用划分。LOSO 是补充方案。划分实现见 [deap_benchmark.py](../../src/tasks/emotion/dataset/deap_benchmark.py)。

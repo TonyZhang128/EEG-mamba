@@ -42,6 +42,7 @@
 
 历史 Run 保留自己的 `protocol` 值。冻结全文与版本继承关系见[协议历史](../archive/Protocol_History.md)。多数据集协议冻结于 2026-12-08。
 
+- **2026-12-10 评价协议对账。** 在[划分与预处理](02_splits_preprocessing.md)补充 within-session/cross-session/cross-subject 命名、折内拟合范围、每数据集协议与外部出处；不改变任何划分成员、种子或已有 Run。DEAP 维持 seed 42–46 的重复划分，固定测试 + 变动训练/验证记为下一版协议选项。影响：无 Run 重跑；EXP-035 与 DEAP 180 个归档 Run 的划分保持不变。
 - **2026-12-10 文档拆分与对账。** 用本机数据和已归档 Run 补充实际路径、覆盖与执行口径。DEAP 记录真实源和缓存路径，NMT 保留旧短记录描述与正式索引之间的证据差异，各任务页标出正式实现的指标与汇总限制。涉及 [EXP-001 DEAP 基线](../03_Methods_Experiments/emotion/EXP-001_deap_baselines.md)、[EXP-004 EEGMamba 基线](../03_Methods_Experiments/emotion/EXP-004_eegmamba_baseline.md)和 [EXP-035 多数据集预处理基线](../03_Methods_Experiments/cross_task/EXP-035_multidataset_preprocessing_baselines.md) 的文档引用。
 - **2026-12-09 按任务重构。** 按配置与正式 Run 修订 NMT 训练上限和独立单元、陷波频率、HMC holdout 和 137,243 窗、CUCOVID 的 17,162／19,108 窗。影响 EXP-035 对 CHB、HMC、BCI 2a/2b、CUCOVID 和 NMT 的正式 Run 说明。
 
