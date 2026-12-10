@@ -27,4 +27,4 @@
 | EXP | 目的 | 记录 |
 | --- | --- | --- |
 
-协议引用 `../../01_Benchmark_Protocol.md`；本文件放进 `docs/03_Methods_Experiments/M-xxx_name/` 后该相对路径有效。
+协议引用 `../../01_benchmark/README.md`；本文件放进 `docs/03_Methods_Experiments/M-xxx_name/` 后该相对路径有效。

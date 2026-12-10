@@ -1,6 +1,6 @@
 # EEG-mamba：Research Overview
 
-> 数据集现状、目录布局、每数据集记录与 benchmark 规则见 [Benchmark Protocol](01_Benchmark_Protocol.md)；跨数据集结果见 [结果矩阵](06_Results_Matrix.md)。协议正文只保留当前版本，冻结历史见 [archive](archive)。
+> 数据集现状、目录布局、每数据集记录与 benchmark 规则见 [Benchmark Protocol](01_benchmark/README.md)；跨数据集结果见 [结果矩阵](06_Results_Matrix.md)。协议正文只保留当前版本，冻结历史见 [archive](archive)。
 
 ## 1. Research Goals
 
@@ -96,4 +96,4 @@ RQ-001～RQ-004 经确认研究价值不足，于 2026-12-09 停止，不再补�
 
 ## 7. 文档索引
 
-[Benchmark & Datasets](01_Benchmark_Protocol.md) · [Results Matrix](06_Results_Matrix.md) · [Engineering](05_Engineering_Runbook.md) · [Related Work](02_Related_Work.md) · [Methods & Experiments](03_Methods_Experiments) · [Findings](04_Research_Findings.md) · [Docs index](README.md)
+[Benchmark & Datasets](01_benchmark/README.md) · [Results Matrix](06_Results_Matrix.md) · [Engineering](05_Engineering_Runbook.md) · [Related Work](02_Related_Work.md) · [Methods & Experiments](03_Methods_Experiments) · [Findings](04_Research_Findings.md) · [Docs index](README.md)

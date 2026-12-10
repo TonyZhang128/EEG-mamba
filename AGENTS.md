@@ -5,7 +5,7 @@
 ## 0. 优先级与分工
 
 - 冲突时：用户当前指令 > 本文件 > 全局 `CLAUDE.md` > skill > 默认行为。
-- 协议事实以 [Benchmark Protocol](docs/01_Benchmark_Protocol.md) 为准，操作步骤以 [Engineering Runbook](docs/05_Engineering_Runbook.md) 为准，三者不互相复述。
+- 协议事实以 [Benchmark Protocol](docs/01_benchmark/README.md) 为准，操作步骤以 [Engineering Runbook](docs/05_Engineering_Runbook.md) 为准，三者不互相复述。
 - 委派子会话时把 §1、§2 写进提示；子会话不继承本文件。AutoDL 开关机按 `autodl-autogpu`，持续监控按 `eeg-claude-worker`。
 
 ## 1. 授权边界
@@ -18,7 +18,7 @@
 
 ## 2. 研究完整性（不可协商）
 
-- `docs/01_Benchmark_Protocol.md` 是任务、数据、预处理、划分、基线、指标和评价流程的唯一来源；冻结历史在 `docs/archive/`。改规则须记录原因与受影响的 EXP/Run。
+- `docs/01_benchmark/` 是任务、数据、预处理、划分、基线、指标和评价流程的唯一来源；冻结历史在 `docs/archive/`。改规则须记录原因与受影响的 EXP/Run。
 - 先划分再切窗、拟合和训练；每折独立拟合；有验证集时用它选模调参，测试集只做最终评估；按研究问题隔离被试、会话、试次及窗口。
 - 对齐划分、预处理、指标和训练条件；报告多种子或跨被试统计与不确定性，区分单次最佳与重复结果。
 - 优先简单、可解释、可复现的方法；复杂模块须对应可证伪假设。区分假设、观测、关联与因果；合成数据只验证流程；未核实的内容标 `TODO`。

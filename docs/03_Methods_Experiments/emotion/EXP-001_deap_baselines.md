@@ -10,7 +10,7 @@
 
 ### 协议与配置
 
-- 采用 [DEAP 基准协议 v2.0](../../01_Benchmark_Protocol.md) 和 [统一 YAML](../../../configs/emotion/deap.yaml)，固定种子 42–46。原始波形读取已核验的官版 MATLAB 缓存。单试次扣除相位基线后，Raw、DE、PSD 默认共用 60 个 1 s 窗口。通道、滤波、标签边界和标准化规则见协议。
+- 采用 [DEAP 基准协议 v2.0](../../01_benchmark/03_1_emotion.md) 和 [统一 YAML](../../../configs/emotion/deap.yaml)，固定种子 42–46。原始波形读取已核验的官版 MATLAB 缓存。单试次扣除相位基线后，Raw、DE、PSD 默认共用 60 个 1 s 窗口。通道、滤波、标签边界和标准化规则见协议。
 - Raw 为 EEGNet、TSception、ACRNN、LSTM。频带特征为 DGCNN 的 DE、DE-LDS、PSD、PSD-LDS 及 CDCN 的 DE-LDS。各配置的分组完全一致。测试集只用于最终选定 checkpoint 的评价，Tuned 的选择依据验证集。
 - 每个 Run 保存 `config.yaml`、`config.json` 和 SHA-256、`env.json`、`data.json`、`source.tar.gz`、`splits.json`、候选学习曲线、选择依据、参数文件和逐 trial 预测。结果由 `python -m tools.emotion.report_deap` 汇总。同 seed 的不同配置必须具有相同划分哈希。
 - 估时在 Apple M5 CPU、4 线程上用 s01、Valence、seed 42、60 窗口、3 epoch 测量。九配置单被试训练合计约 18.1 s。线性外推全部基线两任务 × 两协议 × 五 seed、每组 30 epoch 约 33 小时，LSTM 基线约 2–3 小时。跨被试吞吐、验证、特征预处理和写盘会影响实际耗时。 [估时 Run](../../../runs/deap-profile)
@@ -78,7 +78,7 @@ Raw 模型可学习窗口内相位、波形与空间关系，其容量、噪声�
 
 ### 协议与配置
 
-- 协议：[DEAP 基准协议 v1.1](../../01_Benchmark_Protocol.md)。
+- 协议：[DEAP 基准协议 v1.1](../../archive/Protocol_History.md#bp-001-v11)。
 - 与协议的偏离及原因：暂无。
 - 实验配置：`configs/emotion/lstm.yaml`、`configs/emotion/mamba.yaml`；实际有效配置以 Run 目录中的 `config.json` 为准。
 - 模型种子：先运行 42；43、44 待 LSTM 初步结果后再补。数据折划分固定为 `random_state=42`。

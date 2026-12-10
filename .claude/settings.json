@@ -18,7 +18,7 @@
       "Bash(rm -r docs)",
       "Bash(rm -rf docs)",
       "Edit(./AGENTS.md)",
-      "Edit(./docs/01_Benchmark_Protocol.md)",
+      "Edit(./docs/01_benchmark/**)",
       "Edit(./.claude/settings.json)"
     ],
     "deny": [

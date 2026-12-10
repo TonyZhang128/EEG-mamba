@@ -12,6 +12,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -34,7 +35,7 @@ REQUIRED_ASKS = (
     "Bash(gh repo create *)",
     "Bash(git remote add *)",
     "Edit(./AGENTS.md)",
-    "Edit(./docs/01_Benchmark_Protocol.md)",
+    "Edit(./docs/01_benchmark/**)",
     "Edit(./.claude/settings.json)",
 )
 
@@ -77,7 +78,7 @@ def tracked_markdown(root: Path) -> list[Path]:
         if Path(top).resolve() != root.resolve():
             raise subprocess.CalledProcessError(1, "git")
         out = subprocess.run(
-            ["git", "ls-files", "*.md"],
+            ["git", "ls-files", "--cached", "--others", "--exclude-standard", "*.md"],
             cwd=root,
             check=True,
             capture_output=True,
@@ -108,8 +109,23 @@ def _is_under(path: Path, parent: Path) -> bool:
         return False
 
 
+def _heading_anchors(path: Path) -> set[str]:
+    anchors = set()
+    source = FENCE.sub("", path.read_text(encoding="utf-8", errors="replace"))
+    for heading in re.findall(r"^#{1,6}[ \t]+(.+)", source, re.M):
+        slug = re.sub(r"[^\w -]", "", heading.strip().lower()).replace(" ", "-")
+        anchor = slug
+        suffix = 1
+        while anchor in anchors:
+            anchor = f"{slug}-{suffix}"
+            suffix += 1
+        anchors.add(anchor)
+    return anchors
+
+
 def check_links(root: Path) -> list[str]:
     errors = []
+    benchmark = root / "docs" / "01_benchmark"
     for path in tracked_markdown(root):
         rel = _relative(root, path)
         if _skipped(rel):
@@ -117,18 +133,22 @@ def check_links(root: Path) -> list[str]:
         text = FENCE.sub("", path.read_text(encoding="utf-8", errors="replace"))
         for target in LINK.findall(text):
             target = target.strip().split(' "')[0].strip()
-            if not target or target.startswith(("#", "http://", "https://", "mailto:")):
+            if not target or target.startswith(("http://", "https://", "mailto:")):
                 continue
             if any(ch in target for ch in "<>{}$"):
                 continue
-            target = target.split("#", 1)[0].split("?", 1)[0]
-            if not target or target.startswith("/"):
+            name, _, anchor = target.partition("#")
+            name = name.split("?", 1)[0]
+            if name.startswith("/"):
                 continue
-            resolved = (path.parent / target).resolve()
+            resolved = (path.parent / name).resolve() if name else path.resolve()
             if any(_is_under(resolved, root / local) for local in ("runs", "data")):
                 continue
             if not resolved.exists():
                 errors.append(f"{rel}: broken link -> {target}")
+            elif anchor and resolved.suffix == ".md" and _is_under(resolved, benchmark):
+                if unquote(anchor) not in _heading_anchors(resolved):
+                    errors.append(f"{rel}: broken anchor -> {target}")
     return errors
 
 
@@ -147,7 +167,7 @@ def id_definitions(root: Path) -> dict[str, set[str]]:
 
     for rel, namespace in (
         ("docs/00_Research_Overview.md", "RQ"),
-        ("docs/01_Benchmark_Protocol.md", "BP"),
+        ("docs/01_benchmark/README.md", "BP"),
         ("docs/archive/Protocol_History.md", "BP"),
     ):
         path = root / rel

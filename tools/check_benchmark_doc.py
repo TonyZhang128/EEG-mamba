@@ -1,13 +1,5 @@
 #!/usr/bin/env python3
-"""Cross-check the docs/01 dataset table against the generated catalog.
-
-The authoritative per-dataset records live outside the repository
-(/Users/zinnia/research/dataset). When that volume is absent (CI), only
-internal consistency is checked and the external comparison is skipped.
-
-Run via `scripts/check.sh` or directly:
-    uv run --locked python -m tools.check_benchmark_doc
-"""
+"""Check dataset-to-task links and reconcile the Benchmark table with the local catalog."""
 
 from __future__ import annotations
 
@@ -16,151 +8,121 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-DOC = ROOT / "docs" / "01_Benchmark_Protocol.md"
-CATALOG = Path("/Users/zinnia/research/dataset/catalog.csv")
+from src.common.preprocess.config import DATASET_CONFIGS
 
-N_COLUMNS = 10
-NUMERIC_FIELDS = (
-    ("n_units", "n_units"),
-    ("channels", "channels"),
-    ("native_sfreq", "native_sfreq"),
-    ("sfreq", "sfreq"),
-    ("window_s", "window_s"),
-    ("step_s", "step_s"),
-)
+ROOT = Path(__file__).resolve().parents[1]
+BENCHMARK = ROOT / "docs" / "01_benchmark"
+DATASETS_DOC = "01_datasets.md"
+CATALOG = ROOT.parent / "dataset" / "catalog.csv"
+NUMERIC_FIELDS = ("n_units", "channels", "native_sfreq", "sfreq", "window_s", "step_s")
 
 
 def parse_rows(text: str) -> list[dict]:
-    lines = text.splitlines()
-    try:
-        start = next(i for i, line in enumerate(lines) if line.startswith("### 1.1"))
-    except StopIteration:
-        raise SystemExit("FAIL: docs/01 has no '### 1.1' section") from None
-
     rows = []
-    for line in lines[start + 1 :]:
-        if line.startswith("## "):
-            break
-        if not line.startswith("|"):
+    for line in text.splitlines():
+        if not line.startswith("| `"):
             continue
-        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-        if len(cells) != N_COLUMNS:
-            continue
-        if cells[0].startswith("dataset_id") or all(set(cell) <= {"-", ":"} for cell in cells):
-            continue
-        if not cells[0].startswith("`"):
-            continue
-        rows.append(parse_row(cells))
+        cells = [cell.strip() for cell in line.strip("|").split("|")]
+        if len(cells) != 10:
+            raise ValueError(f"invalid dataset row: {line}")
+        dataset_id, _, task, unit, channels, rates, windows, store, _, _ = cells
+        task_link = re.fullmatch(r"\[[^]]+\]\((03_\d+_[a-z_]+\.md)\)", task)
+        unit_count = re.fullmatch(r"(subject|patient) / (\d+)(?: Primary)?", unit)
+        channel_count = re.match(r"\d+", channels)
+        rate_pair = re.fullmatch(r"(\d+)→(\d+) Hz", rates)
+        window_pair = re.fullmatch(r"(\d+(?:\.\d+)?) / (\d+(?:\.\d+)?)", windows)
+        if not all((task_link, unit_count, channel_count, rate_pair, window_pair)):
+            raise ValueError(f"invalid task, units or signal values for {dataset_id}")
+        rows.append(
+            {
+                "dataset_id": dataset_id.strip("`"),
+                "task_doc": task_link[1],
+                "unit": unit_count[1],
+                "n_units": int(unit_count[2]),
+                "channels": int(channel_count[0]),
+                "native_sfreq": int(rate_pair[1]),
+                "sfreq": int(rate_pair[2]),
+                "window_s": float(window_pair[1]),
+                "step_s": float(window_pair[2]),
+                "store_id": store.strip("`"),
+            }
+        )
     return rows
 
 
-def parse_row(cells: list[str]) -> dict:
-    unit_n = re.search(r"/\s*(\d+)", cells[3])
-    channels = re.search(r"(\d+)", cells[4])
-    sfreq = re.search(r"(\d+)\s*→\s*(\d+)", cells[5])
-    window = re.search(r"([\d.]+)\s*/\s*([\d.]+)", cells[6])
-    section = re.search(r"§(\d+)", cells[2])
-    return {
-        "dataset_id": cells[0].strip("` "),
-        "name": cells[1],
-        "task": cells[2],
-        "section": int(section.group(1)) if section else None,
-        "n_units": int(unit_n.group(1)) if unit_n else None,
-        "channels": int(channels.group(1)) if channels else None,
-        "native_sfreq": int(sfreq.group(1)) if sfreq else None,
-        "sfreq": int(sfreq.group(2)) if sfreq else None,
-        "window_s": float(window.group(1)) if window else None,
-        "step_s": float(window.group(2)) if window else None,
-        "store": cells[8].strip("` "),
-        "status": cells[9],
-    }
-
-
 def load_catalog() -> dict[str, dict] | None:
-    if not CATALOG.exists():
+    if not CATALOG.is_file():
         return None
     with CATALOG.open(newline="", encoding="utf-8") as handle:
         return {row["dataset_id"]: row for row in csv.DictReader(handle)}
 
 
-def section_bodies(text: str) -> dict[int, str]:
-    bodies: dict[int, str] = {}
-    current: int | None = None
-    chunks: dict[int, list[str]] = {}
-    for line in text.splitlines():
-        match = re.match(r"^## (\d+)\.", line)
-        if match:
-            current = int(match.group(1))
-            chunks[current] = []
-            continue
-        if current is not None:
-            chunks[current].append(line)
-    for number, lines in chunks.items():
-        bodies[number] = "\n".join(lines)
-    return bodies
-
-
 def main() -> int:
-    text = DOC.read_text(encoding="utf-8")
-    rows = parse_rows(text)
-    errors: list[str] = []
+    try:
+        rows = parse_rows((BENCHMARK / DATASETS_DOC).read_text(encoding="utf-8"))
+    except ValueError as exc:
+        print(f"FAIL: {exc}")
+        return 1
 
-    if len(rows) != 7:
-        errors.append(f"§1.1 has {len(rows)} dataset rows, expected 7")
-    seen = [row["dataset_id"] for row in rows]
-    if len(seen) != len(set(seen)):
-        errors.append("§1.1 contains duplicate dataset_id rows")
+    errors = []
+    seen = {row["dataset_id"] for row in rows}
+    if len(rows) != len(seen):
+        errors.append(f"{DATASETS_DOC} must contain unique dataset rows")
+    if seen != set(DATASET_CONFIGS):
+        errors.append(f"dataset ids differ: doc={sorted(seen)} configs={sorted(DATASET_CONFIGS)}")
 
-    bodies = section_bodies(text)
+    index = (BENCHMARK / "README.md").read_text(encoding="utf-8")
     for row in rows:
-        if row["section"] is None or row["section"] not in bodies:
-            errors.append(f"{row['dataset_id']}: task column has no valid §N")
-        elif row["dataset_id"] not in bodies[row["section"]]:
-            errors.append(
-                f"{row['dataset_id']}: not described under §{row['section']} "
-                f"({row['task']})"
-            )
+        dataset_id = row["dataset_id"]
+        task_doc = row["task_doc"]
+        if dataset_id in DATASET_CONFIGS:
+            expected_task = Path(DATASET_CONFIGS[dataset_id]).parent.name
+            task_name = Path(task_doc).stem.split("_", 2)[-1]
+            if task_name != expected_task:
+                errors.append(f"{dataset_id}: task doc={task_doc}, expected task={expected_task}")
+        path = BENCHMARK / task_doc
+        if f"]({task_doc})" not in index or not path.is_file():
+            errors.append(f"{dataset_id}: {task_doc} is missing from the Benchmark index")
+            continue
+        task = path.read_text(encoding="utf-8").lower()
+        if not re.search(rf"\b{re.escape(dataset_id)}\b", task):
+            errors.append(f"{dataset_id}: missing from {task_doc}")
 
     catalog = load_catalog()
     if catalog is None:
         print(f"SKIP: {CATALOG} not found; external catalog reconciliation skipped")
     else:
-        if set(seen) != set(catalog):
-            errors.append(
-                "dataset ids differ: doc="
-                f"{sorted(seen)} catalog={sorted(catalog)}"
-            )
+        if seen != set(catalog):
+            errors.append(f"dataset ids differ: doc={sorted(seen)} catalog={sorted(catalog)}")
         for row in rows:
-            source = catalog.get(row["dataset_id"])
-            if source is None:
+            dataset_id = row["dataset_id"]
+            if dataset_id not in catalog:
                 continue
-            for doc_field, catalog_field in NUMERIC_FIELDS:
+            source = catalog[dataset_id]
+            for field in NUMERIC_FIELDS:
                 try:
-                    expected = float(source[catalog_field])
+                    expected = float(source[field])
                 except (KeyError, ValueError):
-                    errors.append(f"{row['dataset_id']}: catalog missing {catalog_field}")
+                    errors.append(f"{dataset_id}: catalog missing or invalid {field}")
                     continue
-                actual = row[doc_field]
-                if actual is None or float(actual) != expected:
-                    errors.append(
-                        f"{row['dataset_id']}.{doc_field}: doc={actual} "
-                        f"catalog={source[catalog_field]}"
-                    )
-            expected_store = "processed/deap" if row["dataset_id"] == "deap" else source.get("store_id")
-            if row["store"] != expected_store:
-                errors.append(
-                    f"{row['dataset_id']}.store: doc={row['store']} catalog={expected_store}"
-                )
+                if row[field] != expected:
+                    errors.append(f"{dataset_id}.{field}: doc={row[field]} catalog={expected}")
+            for field in ("store_id", "unit"):
+                expected = source.get(field)
+                # The local catalog may label NMT by its 1:1 evaluation recording.
+                if dataset_id == "nmt" and field == "unit" and expected == "recording":
+                    expected = "subject"
+                if row[field] != expected:
+                    errors.append(f"{dataset_id}.{field}: doc={row[field]} catalog={expected}")
 
-    if "BP-001" not in bodies.get(7, "") or "BP-002" not in bodies.get(7, ""):
-        errors.append("§7.8 does not document the historical BP-001/BP-002 mapping")
+    if not all(protocol in index for protocol in ("BP-001", "BP-002")):
+        errors.append("Benchmark index is missing the BP-001/BP-002 historical mapping")
 
     if errors:
         for error in errors:
             print(f"FAIL: {error}")
         return 1
-    print(f"OK: {len(rows)} dataset rows consistent with catalog and task sections")
+    print(f"OK: {len(rows)} dataset rows consistent with catalog and task documents")
     return 0
 
 

@@ -1,6 +1,6 @@
 # EXP-003 · DEAP 文献高分与本地基线的差距
 
-状态：已停止（2026-12-09，RQ-002 停止）；结果保留，不再补实验（2026-12-02 状态快照如下）。已完成 FAT 的 6/4、10 折、8 被试 pooled 试点、去泄漏对照，以及 EEG Conformer/FAT 在 DEAP 基准协议 v2.1 的 5 种子与 Arousal（18 个新增 Run 已校验）。FAT 全量 32 被试 6/4、Mixup/增强、paper10fold 200 epoch 已完成；pooled 10 折 200 epoch 在 fold 1 后停止，保留 2/10 折部分结果。关联 RQ-002、[M-004](M-004_eeg_conformer/Method.md)、[M-005](M-005_fat/Method.md)、EXP-001、EXP-002、[DEAP 基准协议 v2.1（BP-001）](../../01_Benchmark_Protocol.md)。
+状态：已停止（2026-12-09，RQ-002 停止）；结果保留，不再补实验（2026-12-02 状态快照如下）。已完成 FAT 的 6/4、10 折、8 被试 pooled 试点、去泄漏对照，以及 EEG Conformer/FAT 在 DEAP 基准协议 v2.1 的 5 种子与 Arousal（18 个新增 Run 已校验）。FAT 全量 32 被试 6/4、Mixup/增强、paper10fold 200 epoch 已完成；pooled 10 折 200 epoch 在 fold 1 后停止，保留 2/10 折部分结果。关联 RQ-002、[M-004](M-004_eeg_conformer/Method.md)、[M-005](M-005_fat/Method.md)、EXP-001、EXP-002、[DEAP 基准协议 v2.1（BP-001）](../../01_benchmark/03_1_emotion.md)。
 
 ## 目的与判定标准
 
@@ -20,7 +20,7 @@
 
 ### DEAP 基准协议 v2.1（公平协议）
 
-- 数据、划分、预处理和指标沿用 [DEAP 基准协议 v2.1](../../01_Benchmark_Protocol.md)，与 EXP-001 的 v2.0 相同；v2.1 只新增两个 baseline。
+- 数据、划分、预处理和指标沿用 [DEAP 基准协议 v2.1](../../01_benchmark/03_1_emotion.md)，与 EXP-001 的 v2.0 相同；v2.1 只新增两个 baseline。
 - EEG Conformer：Raw EEG `(B,32,128)`，Braindecode 1.2.0；配置 `configs/emotion/deap.yaml#experiments.eegconformer`。
 - FAT：DEAP 基准协议的 1 s LibEER DE-LDS 特征 `(B,32,5)`；配置 `configs/emotion/deap.yaml#experiments.fat_de_lds`。这是 FAT 架构在 DEAP 基准协议特征上的对照，不是 FAT 原生 2 s 预处理。
 - 被试内：每名被试 24/8/8 个训练/验证/测试 trial；每任务 5 个种子。

@@ -1,6 +1,6 @@
 # 历史协议（冻结快照）
 
-> 本文件保存被历史 EXP/Run 引用、但已从当前协议正文移除的版本。当前协议见 [../01_Benchmark_Protocol.md](../01_Benchmark_Protocol.md)。来源：git `9982b6b` 的 `docs/01_Benchmark_Protocol.md`，2026-12-09 归档。正文相对链接已按归档位置调整，文本内容未改。
+> 本文件保存被历史 EXP/Run 引用、但已从当前协议正文移除的版本。当前协议见 [Benchmark Protocol](../01_benchmark/README.md)。来源：git `9982b6b` 的 `docs/01_Benchmark_Protocol.md`，2026-12-09 归档。正文相对链接已按归档位置调整，文本内容未改。
 
 ## BP-001 v1.1
 
@@ -106,7 +106,7 @@
 
 #### NMT 当前证据
 
-NMT 的 G1、覆盖核验、全量预处理与正式训练状态统一见 [07_Datasets.md](../01_Benchmark_Protocol.md)；B1 LinearSVC 的 A0/A3 指标见 [08_Results_Matrix.md](../06_Results_Matrix.md)。本节只保留协议要求，不复制逐 Run 状态。
+NMT 的 G1、覆盖核验、全量预处理与正式训练状态统一见 [数据集](../01_benchmark/01_datasets.md)；B1 LinearSVC 的 A0/A3 指标见 [08_Results_Matrix.md](../06_Results_Matrix.md)。本节只保留协议要求，不复制逐 Run 状态。
 
 #### 统计口径（v1.3）
 
@@ -123,7 +123,7 @@ NMT 的 G1、覆盖核验、全量预处理与正式训练状态统一见 [07_Da
 - **chb09 排除**：v1.1 通道级规则下仅 62/139 个发作窗口有效（44.6%），平均有效通道 8.46（低于 9/18 门槛），低于 50% 保留率。chb09 的 62 个有效窗口与 139 个候选窗口全部保留，归档为 **CHB-MIT Exploratory Cohort**，不参与主分析训练和评价，也不用于主结果。
 - 其余 22 名 patient 在 v1.1 规则下均满足“≥5 个有效发作窗口且保留率 ≥50%”，CHB Primary Cohort 覆盖门槛通过。
 - 队列清单：`/Users/zinnia/research/dataset/chbmit/runs/20261208-chbmit-cohort-v12/metadata/chbmit_cohort.json`（候选/有效窗口、保留率、独立发作事件、平均有效通道数）。
-- Primary 全量预处理、CUCOVID/BCI/HMC 的正式训练状态见 [07_Datasets.md](../01_Benchmark_Protocol.md)；A3−A0 指标见 [08_Results_Matrix.md](../06_Results_Matrix.md)。本节不再复制逐任务状态。
+- Primary 全量预处理、CUCOVID/BCI/HMC 的正式训练状态见 [数据集](../01_benchmark/01_datasets.md)；A3−A0 指标见 [08_Results_Matrix.md](../06_Results_Matrix.md)。本节不再复制逐任务状态。
 
 ### BP-002 v1.1 (frozen 2026-12-08) · 多数据集预处理 Benchmark
 
@@ -192,17 +192,17 @@ CHB 100k（发作窗口全留，非发作抽样补齐）；HMC 全量（约 127k
 
 | 任务 | 最低覆盖要求 | 当前证据 |
 | --- | --- | --- |
-| CHB-MIT | 每个纳入的测试 patient 在 A3 下至少 5 个发作窗口，且发作窗口保留率 ≥ 50%；不足者在该臂剔除并报告 | Primary 22/22 通过；chb09 62/139（44.6%）归档 Exploratory，不参与主分析。详见 [07_Datasets.md](../01_Benchmark_Protocol.md) |
+| CHB-MIT | 每个纳入的测试 patient 在 A3 下至少 5 个发作窗口，且发作窗口保留率 ≥ 50%；不足者在该臂剔除并报告 | Primary 22/22 通过；chb09 62/139（44.6%）归档 Exploratory，不参与主分析。详见 [数据集](../01_benchmark/01_datasets.md) |
 | HMC | train/val/test 每一折的 W/N1/N2/N3/R 各至少 100 个 A2 有效 epoch；SN032 敏感性分析单独报告 | Run `20261208-hmc-test-coverage`：test 有效 W 3,403 / N1 2,088 / N2 7,619 / N3 3,748 / R 2,835，全部通过。Run `20261208-hmc-sn032-sensitivity`：train 9,375–34,220、val 2,056–6,663；纳入 vs 排除 SN032 的 val macro-F1 0.6216 vs 0.6220 |
 | CUCOVID | 排除后每组至少 50 名被试、5,000 个窗口，且保留 ≥80% 可评价被试；不足则不得进入主矩阵 | COVID 87 人/17,161 窗口，control 83 人/19,109 窗口；恢复期按起点规则处理 |
 | BCI 2a/2b | 每个 LOSO 测试 subject 的每个类别至少 10 个试次 | Run `20261208-bci2a-loso-coverage` / `20261208-bci2b-loso-coverage`：2a 每人每类 72，2b 每人每类 200，全部 9 人通过 |
-| NMT | v1.3 起：train 每类 ≥100、val/test 每类 ≥50 个独立 subject，且每个 split 两类均出现 | G1 与覆盖核验均通过；train 1401/291、val 301/62、test 300/62。详见 [07_Datasets.md](../01_Benchmark_Protocol.md) |
+| NMT | v1.3 起：train 每类 ≥100、val/test 每类 ≥50 个独立 subject，且每个 split 两类均出现 | G1 与覆盖核验均通过；train 1401/291、val 301/62、test 300/62。详见 [数据集](../01_benchmark/01_datasets.md) |
 
 覆盖不足时只报告该任务/该臂的可用子集，不改变其他任务；所有剔除原因写入 Run 的 `metadata/inventory.json`。六项主任务（v1.3 起含 NMT）的纳入范围、覆盖下限和统计口径必须在查看测试结果前冻结。
 
 #### 全量覆盖核验状态
 
-六任务覆盖状态、CHB Primary/Exploratory 队列与最终结果统一见 [07_Datasets.md](../01_Benchmark_Protocol.md) 与 [08_Results_Matrix.md](../06_Results_Matrix.md)。本节不再复制逐任务 status。
+六任务覆盖状态、CHB Primary/Exploratory 队列与最终结果统一见 [数据集](../01_benchmark/01_datasets.md) 与 [08_Results_Matrix.md](../06_Results_Matrix.md)。本节不再复制逐任务 status。
 
 #### 激活条件（G6）
 

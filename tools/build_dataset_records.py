@@ -199,7 +199,7 @@ DATASETS = [
         "redistributable": False,
         "version": "1.0",
         "retrieved": "TODO",
-        "exclusions": "A2 hard reject 0; amp_mad flags only.",
+        "exclusions": "A2 hard reject 0; high_amplitude and amp_mad are quality flags.",
         "notes": "22 EEG channels; cue+[2,6] s; 2,592 windows (9 x 4 x 72).",
     },
     {
@@ -228,7 +228,7 @@ DATASETS = [
         "redistributable": False,
         "version": "1.0",
         "retrieved": "TODO",
-        "exclusions": "A2 hard reject 0; amp_mad flags only.",
+        "exclusions": "A2 hard reject 0; high_amplitude and amp_mad are quality flags.",
         "notes": "C3/Cz/C4 only; cue+[3,7.5] s; 3,680 windows.",
     },
     {
@@ -238,7 +238,7 @@ DATASETS = [
         "raw": Path("/Volumes/EAGET/NMT"),
         "raw_link_target": "/Volumes/EAGET/NMT",
         "task": "normal vs abnormal (recording-level)",
-        "unit": "recording",
+        "unit": "subject",
         "n_units": 2417,
         "channels": 19,
         "native_sfreq": 200,
@@ -257,8 +257,8 @@ DATASETS = [
         "redistributable": True,
         "version": "Zenodo 10909103",
         "retrieved": "2026-12-08",
-        "exclusions": "1 train recording (3.685 s) has no 4 s window (1400/1401 sliceable); 2002 normal / 415 abnormal; unit_scale=1000 (mV->uV); use_edf_rails=false.",
-        "notes": "19 EEG channels; 877,202 windows; A2/A3 retain 100%.",
+        "exclusions": "2002 normal / 415 abnormal; unit_scale=1000 (mV->uV); use_edf_rails=false.",
+        "notes": "19 EEG channels; 877,202 windows from all 2417 subjects (1:1 with recordings); A2/A3 retain 100%.",
     },
 ]
 

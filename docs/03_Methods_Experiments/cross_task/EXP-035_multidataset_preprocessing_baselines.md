@@ -1,8 +1,8 @@
 # EXP-035：多数据集预处理有效性基线
 
-> 数据集现状与最终状态见 [数据集目录](../../01_Benchmark_Protocol.md)；B1 LinearSVC 的跨数据集结果见 [结果矩阵](../../06_Results_Matrix.md)。本文件保留实验设计、Run 细节与历史记录。
+> 数据集现状与最终状态见 [数据集目录](../../01_benchmark/01_datasets.md)；B1 LinearSVC 的跨数据集结果见 [结果矩阵](../../06_Results_Matrix.md)。本文件保留实验设计、Run 细节与历史记录。
 
-状态：RQ-005/H-005 已登记，[多数据集基准协议 v1.3（BP-002）](../../01_Benchmark_Protocol.md) 于 2026-12-08 冻结；全量覆盖核验通过后才进入正式训练与评价。配套方法见 [M-010](M-010_multidataset_preprocessing/Method.md)。NMT 的纳入门槛于 2026-12-08 通过（Zenodo 10909103 `Labels.csv` 与 BIDS sidecar 一一匹配 2417/2417），已完成最小预处理试点与覆盖核验；全量预处理已完成，正式训练已完成采样种子 42（`20261208-nmt-full-preprocess`、`20261208-nmt-formal-b1`）；单种子主结果未显示完整预处理相对格式基线的正向收益，多数据集基准协议要求的种子 43/44 待补。
+状态：RQ-005/H-005 已登记，[多数据集基准协议 v1.3（BP-002）](../../archive/Protocol_History.md#bp-002-版本历史) 于 2026-12-08 冻结；全量覆盖核验通过后才进入正式训练与评价。配套方法见 [M-010](M-010_multidataset_preprocessing/Method.md)。NMT 的纳入门槛于 2026-12-08 通过（Zenodo 10909103 `Labels.csv` 与 BIDS sidecar 一一匹配 2417/2417），已完成最小预处理试点与覆盖核验；全量预处理已完成，正式训练已完成采样种子 42（`20261208-nmt-full-preprocess`、`20261208-nmt-formal-b1`）；单种子主结果未显示完整预处理相对格式基线的正向收益，多数据集基准协议要求的种子 43/44 待补。
 
 ## 目的与判定标准
 
@@ -88,7 +88,7 @@
 
 伪迹剔除于 2026-12-08 修订：硬剔除仅限 NaN/Inf、平直通道（std < 1 µV）和原始 EDF 可核验的 ADC 削顶；`|x| > p99.99` 与 `median ± 8×MAD` 降为质量标记，不再剔除窗口（CHB 仍不使用幅度规则）。每个 Run 必须报告各臂、各类别的 `valid` 保留率及质量标记率；CHB 需单列 `chb01_03` 等受影响记录的修订前后对照。
 
-预注册敏感性分析（不进入主判定）：HMC 在相同 train/val 划分上比较训练时纳入 vs 排除 SN032；CUCOVID 主分析只把 `LLAMANDO` 作质量标记，敏感性分析排除与标记重叠的窗口（零时长按前后各 2 s），复用同一 split/模型并报告两组损失。两项均写入已冻结的 [多数据集基准协议 v1.3](../../01_Benchmark_Protocol.md)。
+预注册敏感性分析（不进入主判定）：HMC 在相同 train/val 划分上比较训练时纳入 vs 排除 SN032；CUCOVID 主分析只把 `LLAMANDO` 作质量标记，敏感性分析排除与标记重叠的窗口（零时长按前后各 2 s），复用同一 split/模型并报告两组损失。两项均写入已冻结的 [多数据集基准协议 v1.3](../../archive/Protocol_History.md#bp-002-版本历史)。
 
 ## 实验矩阵
 
@@ -193,7 +193,7 @@ Run 通过 `store_id` + SHA-256 引用共享波形，不复制 `eeg.zarr`。
 
 ## 可追溯信息
 
-- 协议：RQ-005/H-005 已登记，[多数据集基准协议 v1.3](../../01_Benchmark_Protocol.md) 于 2026-12-08 冻结；全量覆盖核验通过后启动正式训练。
+- 协议：RQ-005/H-005 已登记，[多数据集基准协议 v1.3](../../archive/Protocol_History.md#bp-002-版本历史) 于 2026-12-08 冻结；全量覆盖核验通过后启动正式训练。
 - 配置路径与 SHA-256：`configs/<task>/*.yaml`；每个 Run 的 `effective_config.json` 与 `run.json:config_sha256`。
 - 划分清单、数据版本与校验值：试点 rev1 Run 的 `splits/fold-0.json`、`metadata/inventory.json`、store `store_manifest.json`；store/split SHA-256 见 [试点报告](EXP-035_evidence/pilot_report.md#产物与校验)。
 - Git commit、dirty 状态、源码快照：`run.json:provenance` 与 `metadata/source.tar.gz`；试点时为 commit `9f5b720ab610263c3ec84e1d50ab820bd03a9463`、dirty。

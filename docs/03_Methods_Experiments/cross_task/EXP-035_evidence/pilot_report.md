@@ -1,8 +1,8 @@
 # EXP-035 多数据集预处理试点报告
 
-> 数据集现状见 [数据集目录](../../../01_Benchmark_Protocol.md)；跨数据集结果见 [结果矩阵](../../../06_Results_Matrix.md)。本文件保留试点记录。
+> 数据集现状见 [数据集目录](../../../01_benchmark/01_datasets.md)；跨数据集结果见 [结果矩阵](../../../06_Results_Matrix.md)。本文件保留试点记录。
 
-状态：试点完成；多数据集基准协议 v1.2（BP-002）已冻结；CUCOVID/BCI 全量预处理与正式训练已启动，HMC 全量预处理运行中，CHB Primary Cohort 待全量特征。日期：2026-12-08。关联 [EXP-035](../EXP-035_multidataset_preprocessing_baselines.md)、[M-010](../M-010_multidataset_preprocessing/Method.md) 与 [多数据集基准协议 v1.3](../../../01_Benchmark_Protocol.md)。本轮只验证格式基线→完整预处理 + B1/B1a/B3 的数据流、标签、通道、耗时与内存；不训练分类器，不评价性能。
+状态：试点完成；多数据集基准协议 v1.2（BP-002）已冻结；CUCOVID/BCI 全量预处理与正式训练已启动，HMC 全量预处理运行中，CHB Primary Cohort 待全量特征。日期：2026-12-08。关联 [EXP-035](../EXP-035_multidataset_preprocessing_baselines.md)、[M-010](../M-010_multidataset_preprocessing/Method.md) 与 [多数据集基准协议 v1.3](../../../archive/Protocol_History.md#bp-002-版本历史)。本轮只验证格式基线→完整预处理 + B1/B1a/B3 的数据流、标签、通道、耗时与内存；不训练分类器，不评价性能。
 
 本报告对应伪迹剔除规则修订后的 `rev1` Run（store `pilot-v2`）。此前的 `pilot-v1` Run 保留作修订前对照。NMT 在纳入门槛（G1）通过后单独运行最小试点（store `pilot-v3`），其标签映射证据见 [nmt_g1_audit.json](nmt_g1_audit.json)。
 

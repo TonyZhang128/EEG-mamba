@@ -36,7 +36,7 @@
     1,
     9
   ],
-  "protocol": "01_Benchmark_Protocol.md",
+  "protocol": "01_benchmark/03_1_emotion.md",
   "verified_on": "2026-11-27",
   "doi": "10.1109/T-AFFC.2011.15",
   "official_download": "https://www.eecs.qmul.ac.uk/mmv/datasets/deap/download.html",
@@ -45,6 +45,6 @@
     "sample_rate_hz": 512,
     "local_status": "not_present"
   },
-  "external_source": "/Users/zinnia/research/dataset/DEAP/data_preprocessed_matlab",
-  "external_cache": "/Users/zinnia/research/dataset/processed/deap"
+  "external_source": "/Users/zinnia/research/dataset/DEAP/raw",
+  "external_cache": "/Users/zinnia/research/dataset/DEAP/deap"
 }

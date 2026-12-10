@@ -8,7 +8,7 @@
 
 ## 协议与配置
 
-- 协议：[Benchmark](../../01_Benchmark_Protocol.md)，版本待填写。
+- 协议：[Benchmark](../../01_benchmark/README.md)，版本待填写。
 - 与协议的偏离及原因：无 / 待填写。
 - 实验配置路径与 SHA-256：待填写；实际有效配置为唯一来源，不手工复制超参数表。
 - run ID、种子与运行命令：待填写。

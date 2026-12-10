@@ -4,11 +4,13 @@ from tools import check_docs, new_record
 
 
 def agent_root(tmp_path):
-    (tmp_path / "AGENTS.md").write_text("# 规则\n\n见 [protocol](docs/01_Benchmark_Protocol.md)。\n")
+    (tmp_path / "AGENTS.md").write_text("# 规则\n\n见 [protocol](docs/01_benchmark/README.md)。\n")
     (tmp_path / "CLAUDE.md").write_text("@AGENTS.md\n@.autodl/autodl.local.md\n")
     docs = tmp_path / "docs"
     docs.mkdir()
-    (docs / "01_Benchmark_Protocol.md").write_text("# Protocol\n")
+    benchmark = docs / "01_benchmark"
+    benchmark.mkdir()
+    (benchmark / "README.md").write_text("# Protocol\n")
     settings = {
         "permissions": {"ask": list(check_docs.REQUIRED_ASKS), "deny": []},
         "hooks": {
@@ -40,6 +42,21 @@ def test_links_resolve_and_code_fences_are_ignored(tmp_path):
 def test_links_into_runs_are_skipped(tmp_path):
     (tmp_path / "a.md").write_text("[run](runs/x/summary.json)\n")
     assert check_docs.check_links(tmp_path) == []
+
+
+def test_benchmark_heading_anchors_are_checked(tmp_path):
+    benchmark = tmp_path / "docs" / "01_benchmark"
+    benchmark.mkdir(parents=True)
+    article = benchmark / "01_datasets.md"
+    article.write_text("# 数据集\n\n## 1. 数据来源\n\n[本节](#1-数据来源)\n")
+    index = tmp_path / "README.md"
+    index.write_text("[数据](docs/01_benchmark/01_datasets.md#1-数据来源)\n")
+    assert check_docs.check_links(tmp_path) == []
+
+    index.write_text("[数据](docs/01_benchmark/01_datasets.md#1-旧标题)\n")
+    assert check_docs.check_links(tmp_path) == [
+        "README.md: broken anchor -> docs/01_benchmark/01_datasets.md#1-旧标题"
+    ]
 
 
 def test_duplicate_experiment_ids_are_rejected(tmp_path):

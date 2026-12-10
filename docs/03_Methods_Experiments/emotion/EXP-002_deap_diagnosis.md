@@ -1,6 +1,6 @@
 # EXP-002 · DEAP 接近随机的原因与同协议基线
 
-2026-12-01，本机 CPU。关联 [M-003](M-003_trial_supervised_linear/Method.md)、RQ-001、EXP-001 和 DEAP 基准协议 v2.0（BP-001）。正式阶梯共用归档划分、输入数据指纹、刺激期和训练集归一化规则。本文的协议变体仅用于诊断。[完整阶梯、区间与检验](EXP-002_evidence/baselines.md) · [文献与外部 benchmark](../../02_Related_Work.md#8-exp-002-原文与代码核对) · [DEAP 基准协议](../../01_Benchmark_Protocol.md)
+2026-12-01，本机 CPU。关联 [M-003](M-003_trial_supervised_linear/Method.md)、RQ-001、EXP-001 和 DEAP 基准协议 v2.0（BP-001）。正式阶梯共用归档划分、输入数据指纹、刺激期和训练集归一化规则。本文的协议变体仅用于诊断。[完整阶梯、区间与检验](EXP-002_evidence/baselines.md) · [文献与外部 benchmark](../../02_Related_Work.md#8-exp-002-原文与代码核对) · [DEAP 基准协议](../../01_benchmark/03_1_emotion.md)
 
 ## 三个问题的回答
 

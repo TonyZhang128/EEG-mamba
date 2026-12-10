@@ -6,7 +6,7 @@
 
 **核心研究问题：** 在 7 个数据集、8 个分类任务上，(1) 评价口径与数据泄漏能在多大程度上改变模型排名？(2) 在统一 grouped split 与受控训练预算下，selective SSM 相对 LSTM/CNN/Transformer 的收益来自哪个 EEG-specific inductive bias？(3) 哪些收益可以跨数据集复现、哪些只是任务依赖？完整 RQ、假设与状态见 [Research Overview](docs/00_Research_Overview.md)。
 
-**当前阶段：** benchmark 与评价审计优先；方法创新以 benchmark 暴露的 challenge 为输入，不以“替换 backbone”为目标。数据集、任务、划分与指标见 [Benchmark Protocol](docs/01_Benchmark_Protocol.md)；跨数据集结果见 [结果矩阵](docs/06_Results_Matrix.md)；评价审计稿见 [paper/manuscript](paper/manuscript)；冻结历史见 [archive](docs/archive)。
+**当前阶段：** benchmark 与评价审计优先；方法创新以 benchmark 暴露的 challenge 为输入，不以“替换 backbone”为目标。数据集、任务、划分与指标见 [Benchmark Protocol](docs/01_benchmark/README.md)；跨数据集结果见 [结果矩阵](docs/06_Results_Matrix.md)；评价审计稿见 [paper/manuscript](paper/manuscript)；冻结历史见 [archive](docs/archive)。
 
 **待解决的 challenge：** 长程依赖、跨通道拓扑、非平稳、低信噪比、小样本；每个 challenge 对应一个可证伪的 EEG-specific Mamba 假设，而不是一个“万能 backbone”。
 
@@ -16,11 +16,11 @@
 
 ### 1.1 数据
 
-项目使用 7 个外部数据集：DEAP（情绪 valence/arousal）、CHB-MIT（癫痫）、HMC（睡眠分期）、CUCOVID、BCI Competition IV 2a/2b（运动想象）、NMT（正常/异常）。原始数据不进入 Git；`data/` 下只放指向外部数据根目录的相对符号链接，`<dataset_id>/store` 保存预处理后的波形或缓存，`<dataset_id>/runs` 保存每次运行产物。数据集清单、任务、划分、通道、采样率与许可证以 [Benchmark Protocol §1](docs/01_Benchmark_Protocol.md#1-数据集目录dataset-catalog) 和 `dataset/catalog.csv` 为准；DEAP 的来源与 EULA 另见 [数据清单](docs/deap_dataset.json)。
+项目通过 `data/` 中的相对符号链接访问外部数据和缓存。多数据集的 `store/` 保存 A0 波形，`preprocessed/` 保存候选窗、掩码和特征；DEAP 使用 MATLAB 预处理波形的独立缓存。数据集清单、任务、划分、通道、采样率与许可证以 [数据集](docs/01_benchmark/01_datasets.md) 和 `dataset/catalog.csv` 为准；DEAP 的来源与 EULA 另见 [数据清单](docs/deap_dataset.json)。
 
 ### 1.2 训练与评估
 
-DEAP 的入口在 `scripts/emotion/deap.sh`，配置在 `configs/emotion/deap.yaml`；多数据集入口是 `scripts/cross_task/multidataset_*.py`，每个数据集对应 `configs/<task>/<dataset_id>.yaml`（映射见 `src/common/preprocess/config.py` 的 `DATASET_CONFIGS`）。通用入口为 `scripts/emotion/train.sh` 与 `scripts/evaluate.sh`。所有实验按 [Benchmark Protocol](docs/01_Benchmark_Protocol.md) 的划分与指标运行；每次执行分配新的 Run ID，产物写入 `runs/<run_id>/` 或 `<dataset_id>/runs/<run_id>/`，包含有效配置、数据与源码快照、划分、种子、日志、预测和指标。跨运行汇总写入 `results/`。历史命令与旧协议记录见 [EXP-001](docs/03_Methods_Experiments/emotion/EXP-001_deap_baselines.md) 与 [协议历史](docs/archive/Protocol_History.md)。
+DEAP 的入口在 `scripts/emotion/deap.sh`，配置在 `configs/emotion/deap.yaml`；多数据集入口是 `scripts/cross_task/multidataset_*.py`，每个数据集对应 `configs/<task>/<dataset_id>.yaml`（映射见 `src/common/preprocess/config.py` 的 `DATASET_CONFIGS`）。通用入口为 `scripts/emotion/train.sh` 与 `scripts/evaluate.sh`。所有实验按 [Benchmark Protocol](docs/01_benchmark/README.md) 的划分与指标运行；每次执行分配新的 Run ID，产物写入 `runs/<run_id>/` 或 `<dataset_id>/runs/<run_id>/`，包含有效配置、数据与源码快照、划分、种子、日志、预测和指标。跨运行汇总写入 `results/`。历史命令与旧协议记录见 [EXP-001](docs/03_Methods_Experiments/emotion/EXP-001_deap_baselines.md) 与 [协议历史](docs/archive/Protocol_History.md)。
 
 ### 1.3 训练设备
 
@@ -42,7 +42,7 @@ project/
 ├── pyproject.toml / uv.lock / .python-version
 ├── docs/
 │   ├── 00_Research_Overview.md
-│   ├── 01_Benchmark_Protocol.md      # 数据集目录 + 按任务组织的 benchmark
+│   ├── 01_benchmark/                # 数据集、划分与预处理、任务协议、基线
 │   ├── 02_Related_Work.md
 │   ├── 03_Methods_Experiments/
 │   │   ├── emotion/                  # DEAP 方法与实验记录
@@ -83,14 +83,14 @@ project/
 
 ## 3. 研究约定
 
-规则以 [AGENTS.md](AGENTS.md) 为准，README 不重复。研究主线是 benchmark → challenge → method innovation；不以单点 SOTA 数字为目标。协议、划分与指标见 [Benchmark Protocol](docs/01_Benchmark_Protocol.md)；方法与实验记录见 [03](docs/03_Methods_Experiments)；RQ、假设与进度见 [00](docs/00_Research_Overview.md)。修改规则的验收见 [AGENTS 评审](.agents/AGENTS-EVAL.md)。
+规则以 [AGENTS.md](AGENTS.md) 为准，README 不重复。研究主线是 benchmark → challenge → method innovation；不以单点 SOTA 数字为目标。协议、划分与指标见 [Benchmark Protocol](docs/01_benchmark/README.md)；方法与实验记录见 [03](docs/03_Methods_Experiments)；RQ、假设与进度见 [00](docs/00_Research_Overview.md)。修改规则的验收见 [AGENTS 评审](.agents/AGENTS-EVAL.md)。
 
 ## 4. 文档导航
 
 - [科研与工程规则](AGENTS.md)
 - [Docs 索引](docs/README.md)
 - [Research Overview](docs/00_Research_Overview.md)
-- [Benchmark Protocol & Dataset Catalog](docs/01_Benchmark_Protocol.md)
+- [Benchmark Protocol & Dataset Catalog](docs/01_benchmark/README.md)
 - [Related Work](docs/02_Related_Work.md)
 - [Methods & Experiments](docs/03_Methods_Experiments)
 - [Research Findings](docs/04_Research_Findings.md)

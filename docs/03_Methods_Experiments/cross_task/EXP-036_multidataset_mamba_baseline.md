@@ -1,6 +1,6 @@
 # EXP-036：外部 SOTA EEG+Mamba 基线复现与本地评测
 
-状态：计划。关联 RQ：RQ-006；关联方法：外部实现（EEG-ConvMamba、EvoBrain、FEMBA、LuMamba、SAMBA），本地参照 [M-006](../emotion/M-006_eegmamba/Method.md)；关联协议：[多数据集基准协议 v1.3（BP-002）](../../01_Benchmark_Protocol.md)。
+状态：计划。关联 RQ：RQ-006；关联方法：外部实现（EEG-ConvMamba、EvoBrain、FEMBA、LuMamba、SAMBA），本地参照 [M-006](../emotion/M-006_eegmamba/Method.md)；关联协议：[多数据集基准协议 v1.3（BP-002）](../../archive/Protocol_History.md#bp-002-版本历史)。
 
 ## 目标修订（2026-12-08）
 

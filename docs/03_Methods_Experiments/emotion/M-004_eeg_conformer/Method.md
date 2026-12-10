@@ -1,6 +1,6 @@
 # M-004：EEG Conformer（Braindecode 实现）
 
-状态：已停止（RQ-002 于 2026-12-09 停止）；实现保留。关联问题：RQ-002。协议：[DEAP 基准协议 v2.1（BP-001）](../../../01_Benchmark_Protocol.md)。
+状态：已停止（RQ-002 于 2026-12-09 停止）；实现保留。关联问题：RQ-002。协议：[DEAP 基准协议 v2.1（BP-001）](../../../01_benchmark/03_1_emotion.md)。
 
 ## 算法动机
 

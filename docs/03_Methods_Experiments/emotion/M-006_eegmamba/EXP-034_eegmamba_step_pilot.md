@@ -8,7 +8,7 @@
 
 ## 协议与配置
 
-- 沿用 [DEAP 基准协议 v2.2（BP-001）](../../../01_Benchmark_Protocol.md) 的 Valence、seed 42 被试内训练和验证划分、预训练权重、整试次 60 秒输入、训练折内标准化与 batch size 8。取 `s01`、`s02`、`s23`、`s24`，即两个采集站点各按索引取前两人。每人 24 个训练试次，每轮 3 步。
+- 沿用 [DEAP 基准协议 v2.2（BP-001）](../../../01_benchmark/03_1_emotion.md) 的 Valence、seed 42 被试内训练和验证划分、预训练权重、整试次 60 秒输入、训练折内标准化与 batch size 8。取 `s01`、`s02`、`s23`、`s24`，即两个采集站点各按索引取前两人。每人 24 个训练试次，每轮 3 步。
 - 第 30、90 轮在同一条训练轨迹上取固定步数 checkpoint，每个 checkpoint 只评分预定的 8 个验证试次。试点以本机 MPS 在固定步数上诊断，区别于正式 DEAP 基准协议的验证集选模及测试。完整 DEAP 基准协议配置由已有 Run 载入。
 - 从项目根目录执行 `python -m tools.emotion.eegmamba_step_pilot --device mps --reference-run runs/exp-004/20261202-152507_eegmamba_subject-dependent_valence_s42_baseline_formal_01c04fb8`。计时时追加 `--timing-only`。
 

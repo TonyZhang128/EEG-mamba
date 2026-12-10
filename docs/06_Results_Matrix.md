@@ -2,11 +2,11 @@
 
 状态：2026-12-08 执行；2026-12-09 从 `08_Results_Matrix.md` 重命名为 `06_Results_Matrix.md`，内容未变。本文件记录跨数据集的可比较结果；当前只录入**经典基线（classical baseline）**：`LinearSVC` / SVM。EEGMamba、外部 SOTA 与 foundation probe 在各自 EXP 中，待统一录入同一张矩阵。
 
-机器可读版本：[`06_Results_Matrix.csv`](06_Results_Matrix.csv)。数据集现状见 [01_Benchmark_Protocol.md](01_Benchmark_Protocol.md) §1；协议规则见 [01_Benchmark_Protocol.md](01_Benchmark_Protocol.md) §2–§3。
+机器可读版本：[`06_Results_Matrix.csv`](06_Results_Matrix.csv)。数据集现状见[数据集](01_benchmark/01_datasets.md)，实验规则见[任务协议](01_benchmark/README.md#1-任务协议)。
 
 ## 1. 阅读规则
 
-- 一行 = `dataset × task × protocol × arm × method`；`arm` 为跨任务四档预处理，DEAP 行为 `LibEER`。`protocol` 列保留历史 Run 的 `BP-001`/`BP-002` 值，映射见 [01 §7.8](01_Benchmark_Protocol.md#78-版本变更与历史映射)。
+- 一行 = `dataset × task × protocol × arm × method`；`arm` 为跨任务四档预处理，DEAP 行为 `LibEER`。`protocol` 列保留历史 Run 的 `BP-001`/`BP-002` 值，映射见 [协议历史映射](01_benchmark/README.md#4-版本变更与历史映射)。
 - `method_family` 固定为 `classical` / `deep` / `foundation`。`LinearSVC` 是 `classical`，不等于 SOTA。
 - `metric` 为 `macro_f1` 或 `macro_f1_delta`（完整预处理 − 格式基线）；`n_units` 是独立单元数（subject/patient/recording）。
 - `confirmatory=true` 才进入主判定；`false` 表示 exploratory 或单种子，不能当作确认性证据。
