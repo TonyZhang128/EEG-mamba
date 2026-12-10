@@ -490,7 +490,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="python -m src.scheduler",
         description="Single-node GPU job scheduler with a persistent queue.",
     )
-    parser.add_argument("--config", type=Path, default=Path("configs/scheduler.yaml"))
+    parser.add_argument("--config", type=Path, default=Path("configs/infra/scheduler.yaml"))
     parser.add_argument("--state-dir", type=Path, help="override config state_dir")
     subparsers = parser.add_subparsers(dest="command_name", required=True)
 

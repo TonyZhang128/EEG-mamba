@@ -1,6 +1,6 @@
 # EEG-mamba：Research Overview
 
-> 数据集现状、目录布局、每数据集记录与 benchmark 规则见 [Benchmark Protocol](01_Benchmark_Protocol.md)；跨数据集结果见 [结果矩阵](06_Results_Matrix.md)。协议正文只保留当前版本，冻结历史见 [archive](archive/)。
+> 数据集现状、目录布局、每数据集记录与 benchmark 规则见 [Benchmark Protocol](01_Benchmark_Protocol.md)；跨数据集结果见 [结果矩阵](06_Results_Matrix.md)。协议正文只保留当前版本，冻结历史见 [archive](archive)。
 
 ## 1. Research Goals
 
@@ -60,17 +60,17 @@ RQ-001～RQ-004 经确认研究价值不足，于 2026-12-09 停止，不再补�
 - 2026-12-08：数据集文档重构。01 §1 成为数据集目录，06 成为结果矩阵；DEAP 与六个多数据集任务同级。
 - 2026-12-08：EXP-036 转向外部 SOTA 基线（EEG-ConvMamba、EvoBrain、FEMBA/LuMamba/SAMBA；EEGMamba 作本地参照）。权重已下载并校验；EvoBrain 缺 CHB dataloader，需自写适配器；尚未运行。
 - 2026-12-08：NMT 纳入门槛与覆盖核验通过，多数据集基准协议 v1.3 纳入 NMT（六任务）。种子 42 的完整预处理−格式基线 = −0.0208，95% CI [−0.0507, 0.0091] 跨零；种子 43/44 待补。
-- 2026-12-08：RQ-005/EXP-035 完成六任务四档预处理与经典基线。完整预处理−格式基线：CHB −0.0432、HMC +0.0255、CUCOVID +0.1481、BCI 2a +0.0309、BCI 2b +0.0156、NMT −0.0208；均无正向证据。 [EXP-035](03_Methods_Experiments/EXP-035_multidataset_preprocessing_baselines.md)
-- 2026-12-05：RQ-001 公司服务器批次停止并回传；LSTM 170/640 折可复用，Mamba 0/960 折。 [恢复记录](03_Methods_Experiments/EXP-001_deap_baselines.md#2026-12-05-公司服务器恢复记录)
+- 2026-12-08：RQ-005/EXP-035 完成六任务四档预处理与经典基线。完整预处理−格式基线：CHB −0.0432、HMC +0.0255、CUCOVID +0.1481、BCI 2a +0.0309、BCI 2b +0.0156、NMT −0.0208；均无正向证据。 [EXP-035](03_Methods_Experiments/cross_task/EXP-035_multidataset_preprocessing_baselines.md)
+- 2026-12-05：RQ-001 公司服务器批次停止并回传；LSTM 170/640 折可复用，Mamba 0/960 折。 [恢复记录](03_Methods_Experiments/emotion/EXP-001_deap_baselines.md#2026-12-05-公司服务器恢复记录)
 - 2026-12-04：EXP-033/034 完成。EEGMamba 90→270 步的平均验证 Macro-F1 +0.0031，验证 log loss 上升；未达扩大验证门槛。
 - 2026-12-04：ClaudeEEG 首轮审计完成。200 个正式 Run 的划分可重建，EXP-005 的 20 个矩形覆盖 1,280 个测试格各一次。 [审计 Run](../runs/claude-eeg-audit/20261204-150013_claude-eeg-first-audit_5ec80e22/metrics.json)
 - 2026-12-03：RQ-004 推进缺失、评分链接、条件置信集合与功效分析；DREAMER 本地入口验证，FACED/DENS 仅结构预检。
-- 2026-12-03：RQ-003 正式配对包完成。跨被试 valence +0.0230 的 95% CI 跨零，被试内两项为负；Brier 优势经双轴校准后收窄。 [配对复算](03_Methods_Experiments/EXP-014_eegmamba_paired.md) · [校准](03_Methods_Experiments/EXP-015_eegmamba_probability.md)
+- 2026-12-03：RQ-003 正式配对包完成。跨被试 valence +0.0230 的 95% CI 跨零，被试内两项为负；Brier 优势经双轴校准后收窄。 [配对复算](03_Methods_Experiments/emotion/EXP-014_eegmamba_paired.md) · [校准](03_Methods_Experiments/emotion/EXP-015_eegmamba_probability.md)
 - 2026-12-02：RQ-004 推进固定边际、压力测试、精确对照与全局重拟合；DREAMER 未获授权。
-- 2026-12-02：转入实证研究，暂停稿件更新；新增被试×视频双重留出，DE 配置未建立相对 0.5 的增益。 [EXP-005](03_Methods_Experiments/M-007_conditional_eeg/EXP-005.md)
+- 2026-12-02：转入实证研究，暂停稿件更新；新增被试×视频双重留出，DE 配置未建立相对 0.5 的增益。 [EXP-005](03_Methods_Experiments/emotion/M-007_conditional_eeg/EXP-005.md)
 - 2026-12-02：RQ-002 固定预测复算与 FAT 选模对照完成，形成 ICML 2027 匿名稿。
-- 2026-12-02：EXP-003 补齐 5 seeds 与 arousal；FAT/Conformer 仍与文献 90% 有差距；全被试合并仅 2/10 折。 [EXP-003](03_Methods_Experiments/EXP-003_deap_gap_analysis.md)
-- 2026-12-02：DEAP 基准协议 v2.2 接入 EEGMamba；20/20 Run 完成。被试内低于最强基线，跨被试 valence 略高、arousal 略低。 [EXP-004](03_Methods_Experiments/EXP-004_eegmamba_baseline.md)
+- 2026-12-02：EXP-003 补齐 5 seeds 与 arousal；FAT/Conformer 仍与文献 90% 有差距；全被试合并仅 2/10 折。 [EXP-003](03_Methods_Experiments/emotion/EXP-003_deap_gap_analysis.md)
+- 2026-12-02：DEAP 基准协议 v2.2 接入 EEGMamba；20/20 Run 完成。被试内低于最强基线，跨被试 valence 略高、arousal 略低。 [EXP-004](03_Methods_Experiments/emotion/EXP-004_eegmamba_baseline.md)
 - 2026-12-01：EXP-003 启动；FAT 移植与数值核对完成；发布口径 8 被试 valence 窗口 0.7383，仍未达 90.10%。
 - 2026-12-01：EXP-002 复核 180 个 Run 与 LibEER SVM 四组均值；量化汇总口径和预测偏置的影响。
 - 2026-11-28：DEAP 基准协议 v2.0 的 180 个 CUDA 正式 Run 完成并回传校验。
@@ -96,4 +96,4 @@ RQ-001～RQ-004 经确认研究价值不足，于 2026-12-09 停止，不再补�
 
 ## 7. 文档索引
 
-[Benchmark & Datasets](01_Benchmark_Protocol.md) · [Results Matrix](06_Results_Matrix.md) · [Engineering](05_Engineering_Runbook.md) · [Related Work](02_Related_Work.md) · [Methods & Experiments](03_Methods_Experiments/) · [Findings](04_Research_Findings.md) · [Docs index](README.md)
+[Benchmark & Datasets](01_Benchmark_Protocol.md) · [Results Matrix](06_Results_Matrix.md) · [Engineering](05_Engineering_Runbook.md) · [Related Work](02_Related_Work.md) · [Methods & Experiments](03_Methods_Experiments) · [Findings](04_Research_Findings.md) · [Docs index](README.md)

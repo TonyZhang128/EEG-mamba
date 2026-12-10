@@ -1,6 +1,6 @@
 # Benchmark Protocol 与数据集目录
 
-状态：2026-12-09 按任务重构。本文件是当前 benchmark 的唯一规范来源：任务、数据、划分、预处理、基线、指标与评价规则。正文按任务组织；每个任务先写共享协议，再用数据集差异表列出该任务下各数据集的取值。数据集级事实以 `catalog.csv` 与 `dataset_description.json` 为准，§1.1 的表格由 `tools/check_benchmark_doc.py` 校验。历史 Run 的 `protocol` 字段保留旧编号，映射见 §7.8。冻结历史见 [archive/](archive/)。跨数据集结果见 [06_Results_Matrix.md](06_Results_Matrix.md)。
+状态：2026-12-09 按任务重构。本文件是当前 benchmark 的唯一规范来源：任务、数据、划分、预处理、基线、指标与评价规则。正文按任务组织；每个任务先写共享协议，再用数据集差异表列出该任务下各数据集的取值。数据集级事实以 `catalog.csv` 与 `dataset_description.json` 为准，§1.1 的表格由 `tools/check_benchmark_doc.py` 校验。历史 Run 的 `protocol` 字段保留旧编号，映射见 §7.8。冻结历史见 [archive/](archive)。跨数据集结果见 [06_Results_Matrix.md](06_Results_Matrix.md)。
 
 ## 1. 跨任务索引与数据集目录
 
@@ -142,13 +142,13 @@ python -c "import pandas as pd; print(pd.read_csv('docs/06_Results_Matrix.csv').
 
 Braindecode 1.2.0 与当前 Python 3.10 锁定环境兼容。Raw EEG 模型使用 `EEGModuleMixin` 及 `n_chans`、`n_outputs`、`n_times`、`sfreq` 元数据。TSception 模型内部保留 14 对左右半球通道，其余 Raw EEG 模型使用全部 32 导。特征模型使用 `n_chans` 和 `n_features`，所有分类器返回 `(B,2)` logits。传入交叉熵前保留 logits。DGCNN 保留可学习邻接、2 阶 Chebyshev 项和 LibEER 的参数范数正则。CDCN 在 eval 模式禁用 dropout。Raw EEG 与频带特征的结果分组报告，DE 和 PSD 使用同一架构的 DGCNN 做受控比较。Fusion 为可选研究方向。 [Braindecode 1.2.0](https://github.com/braindecode/braindecode/tree/v1.2.0) · [模型引用](02_Related_Work.md)
 
-v2.1 新增两个已有模型的适配，不改变任务、数据、划分、预处理或指标。EEG Conformer 使用 Braindecode 1.2.0 实现，输入 1 s、128 点，时域卷积 25 点，池化 25 点/步长 5，得到约 16 个 token，编码器 6 层、10 头。FAT 使用发布架构（40 维嵌入、6 层、8 头、动态图），接入本任务 1 s LibEER DE-LDS 特征，参数量 114,812。FAT 原生的 2 s 窗、非标准五频带与 LDS 预处理另见 [M-005](03_Methods_Experiments/M-005_fat/Method.md)，两种输入不合并报告。
+v2.1 新增两个已有模型的适配，不改变任务、数据、划分、预处理或指标。EEG Conformer 使用 Braindecode 1.2.0 实现，输入 1 s、128 点，时域卷积 25 点，池化 25 点/步长 5，得到约 16 个 token，编码器 6 层、10 头。FAT 使用发布架构（40 维嵌入、6 层、8 头、动态图），接入本任务 1 s LibEER DE-LDS 特征，参数量 114,812。FAT 原生的 2 s 窗、非标准五频带与 LDS 预处理另见 [M-005](03_Methods_Experiments/emotion/M-005_fat/Method.md)，两种输入不合并报告。
 
-v2.2 新增预训练 EEGMamba 基线，不改变任务、标签、划分、指标与其他模型的预处理。EEGMamba 是整试次级模型：数据配置为该实验单独设置窗口 60 s、步长 60 s，每个 trial 一个样本 `(B,32,7680)`；模型内部线性插值到 200 Hz（12000 点），切成 60 个 200 点 patch，即 1920 个 token，经 12 层含 criss-cross flip 的 Mamba2 编码器，对通道与 patch 平均后线性分类。checkpoint 来自 `weighting666/EEGMamba`，逐键严格载入。其他 Raw 基线仍使用 1 s 窗口。该配置的选模、训练上限与其他配置一致，训练超参取发布微调脚本的 lr 1e-4、weight decay 5e-2，batch 8；发布脚本的 1:5 分模块学习率、CosineAnnealingLR 与 label smoothing 0.1 未启用。详见 [M-006](03_Methods_Experiments/M-006_eegmamba/Method.md) 与 [EXP-004](03_Methods_Experiments/EXP-004_eegmamba_baseline.md)。
+v2.2 新增预训练 EEGMamba 基线，不改变任务、标签、划分、指标与其他模型的预处理。EEGMamba 是整试次级模型：数据配置为该实验单独设置窗口 60 s、步长 60 s，每个 trial 一个样本 `(B,32,7680)`；模型内部线性插值到 200 Hz（12000 点），切成 60 个 200 点 patch，即 1920 个 token，经 12 层含 criss-cross flip 的 Mamba2 编码器，对通道与 patch 平均后线性分类。checkpoint 来自 `weighting666/EEGMamba`，逐键严格载入。其他 Raw 基线仍使用 1 s 窗口。该配置的选模、训练上限与其他配置一致，训练超参取发布微调脚本的 lr 1e-4、weight decay 5e-2，batch 8；发布脚本的 1:5 分模块学习率、CosineAnnealingLR 与 label smoothing 0.1 未启用。详见 [M-006](03_Methods_Experiments/emotion/M-006_eegmamba/Method.md) 与 [EXP-004](03_Methods_Experiments/emotion/EXP-004_eegmamba_baseline.md)。
 
 ### 2.6 评价协议与配置
 
-- [configs/deap.yaml](../configs/deap.yaml) 统一数据配置、窗口、划分、种子、输入、架构和训练设定。默认 AdamW、30 epoch、batch 64、学习率 0.001、weight decay 0.0001、梯度裁剪 1.0。模型例外及参数以有效配置为准。
+- [configs/emotion/deap.yaml](../configs/emotion/deap.yaml) 统一数据配置、窗口、划分、种子、输入、架构和训练设定。默认 AdamW、30 epoch、batch 64、学习率 0.001、weight decay 0.0001、梯度裁剪 1.0。模型例外及参数以有效配置为准。
 - Baseline 固定上限训练。Tuned 各含两个预设候选（baseline、regularized），每个候选采用相同 30 epoch 上限。Regularized 配置包含模型专属容量、Dropout、学习率或 batch 调整，以及增强训练配置。增强配置为 validation plateau 调度、耐心 6 epoch 的 Early Stopping、weight decay 0.001，训练期 Raw EEG 可添加标准差 0.02 的标准化单位 Gaussian 噪声。
 - 以验证 trial Macro-F1 最大的 checkpoint 为准，并列取验证窗口交叉熵最低，其次取最早 epoch 或先列出的候选。Tuned 仅对选中模型评估测试集。LSTM 消融预先登记 baseline、compact、stable、regularized 四组，分别考察容量、增强训练配置与组合。
 - Test 每个窗口输出正类概率，按 trial 平均概率，`p(high) ≥ 0.5` 判为高类。EEGMamba 的每个 trial 只有 1 个窗口（整试次），因此试次概率等于该窗口概率；其余配置仍为 60 个 1 s 窗口的平均。模型选型、超参数和 epoch 均由验证集决定。训练和验证曲线为窗口交叉熵与准确率，训练曲线基于当轮训练 minibatch；早停后跨被试曲线在每个 epoch 仅平均当轮仍在运行的模型。
@@ -410,7 +410,7 @@ BCI 2a/2b 启用 B1（log band power + Hjorth）、B1a（仅 log band power）�
 - 幅度标度：EDF 头把物理量标为 `uV`，但 16-bit 计数对应约 ±3 mV 满量程（LSB ≈ 0.05–0.1 µV），数值实际是 mV；加载时乘 1000 转成 µV，否则典型 std 只有约 0.1 µV，伪迹剔除的 `std < 1 µV` 会误删 99.9% 窗口。该标度写入配置 `unit_scale` 与 Run 元数据；正式结果必须报告该选择，并在敏感性分析中复核。
 - 削顶：NMT EDF 的 physical min/max 等于各通道自身数据范围，数字上下限不是可核验的 ADC 饱和；因此 NMT 关闭 EDF rail 削顶检测（`artifacts.use_edf_rails: false`），伪迹剔除规则只硬剔除 NaN/Inf 与平直通道。
 - 候选窗口 877,202（normal 720,396 / abnormal 156,806）；train/val/test 窗口 614,779 / 128,268 / 134,155。训练集按 recording 分层抽样上限 100k；所有臂使用同一上限和候选窗口。
-- 覆盖门槛：train 每类 ≥100、val/test 每类 ≥50 个独立 subject，且每个 split 两类均出现。当前证据：train 1401/291、val 301/62、test 300/62，全部通过。审计见 [nmt_g1_audit.json](03_Methods_Experiments/EXP-035_evidence/nmt_g1_audit.json)。
+- 覆盖门槛：train 每类 ≥100、val/test 每类 ≥50 个独立 subject，且每个 split 两类均出现。当前证据：train 1401/291、val 301/62、test 300/62，全部通过。审计见 [nmt_g1_audit.json](03_Methods_Experiments/cross_task/EXP-035_evidence/nmt_g1_audit.json)。
 
 ### 6.5 数据划分
 
@@ -447,7 +447,7 @@ CUCOVID 与 NMT 启用 B1（log band power + Hjorth）与 B1a（仅 log band pow
 
 ### 6.10 来源与版本
 
-当前规则沿用原多数据集基准协议中 CUCOVID 的 v1.3 规则与 NMT 的 v1.3 规则。NMT 纳入门槛（G1）于 2026-12-08 通过；审计证据见 [EXP-035_evidence](03_Methods_Experiments/EXP-035_evidence/)。变更记录见 §7.8。
+当前规则沿用原多数据集基准协议中 CUCOVID 的 v1.3 规则与 NMT 的 v1.3 规则。NMT 纳入门槛（G1）于 2026-12-08 通过；审计证据见 [EXP-035_evidence](03_Methods_Experiments/cross_task/EXP-035_evidence)。变更记录见 §7.8。
 
 ## 7. 跨任务规则
 
@@ -463,7 +463,7 @@ CUCOVID 与 NMT 启用 B1（log band power + Hjorth）与 B1a（仅 log band pow
 
 ### 7.2 预处理四档与伪迹剔除
 
-四档定义沿用 [M-010](03_Methods_Experiments/M-010_multidataset_preprocessing/Method.md)：
+四档定义沿用 [M-010](03_Methods_Experiments/cross_task/M-010_multidataset_preprocessing/Method.md)：
 
 - **A0 格式基线**：只解码、重采样到 128 Hz、切窗。
 - **A1 滤波**：加 0.5–45 Hz 带通与工频陷波。
@@ -563,7 +563,7 @@ CUCOVID 与 NMT 启用 B1（log band power + Hjorth）与 B1a（仅 log band pow
 | 运动想象（§5） | 多数据集基准协议（BP-002）v1.1–v1.3 | BCI 2a/2b |
 | 临床 EEG 二分类（§6） | 多数据集基准协议（BP-002）v1.1–v1.3 | CUCOVID + NMT |
 
-历史 Run 的 `protocol` 字段（`BP-001 v2.0`、`BP-001 v2.2`、`BP-002 v1.0`–`v1.3`）是 provenance，不随本文档重命名；引用这些 Run 时保留原值。冻结全文见 [archive/Protocol_History.md](archive/Protocol_History.md)。多数据集协议于 2026-12-08 冻结；本次重构沿用冻结规则。多数据集实验与证据见 [EXP-035](03_Methods_Experiments/EXP-035_multidataset_preprocessing_baselines.md)。本次重构不修改任何质量控制算法或阈值。
+历史 Run 的 `protocol` 字段（`BP-001 v2.0`、`BP-001 v2.2`、`BP-002 v1.0`–`v1.3`）是 provenance，不随本文档重命名；引用这些 Run 时保留原值。冻结全文见 [archive/Protocol_History.md](archive/Protocol_History.md)。多数据集协议于 2026-12-08 冻结；本次重构沿用冻结规则。多数据集实验与证据见 [EXP-035](03_Methods_Experiments/cross_task/EXP-035_multidataset_preprocessing_baselines.md)。本次重构不修改任何质量控制算法或阈值。
 
 **变更记录**：
 
@@ -577,4 +577,4 @@ CUCOVID 与 NMT 启用 B1（log band power + Hjorth）与 B1a（仅 log band pow
 - 跨数据集结果： [06_Results_Matrix.md](06_Results_Matrix.md)。
 - 研究问题、假设与进度： [00_Research_Overview.md](00_Research_Overview.md)。
 - Run 记录： `docs/03_Methods_Experiments/` 与 `runs/`。
-- 冻结历史协议： [archive/](archive/)。
+- 冻结历史协议： [archive/](archive)。

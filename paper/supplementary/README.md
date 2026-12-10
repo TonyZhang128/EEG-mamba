@@ -18,21 +18,21 @@ This writes `paper/manuscript/results.tex` and `paper/figures/score_sensitivity.
 Apply through the official [DEAP access page](https://www.eecs.qmul.ac.uk/mmv/datasets/deap/download.html). Place the 32 preprocessed MATLAB files in `data/deapdata/`. Follow the provider's terms when handling raw data and predictions.
 
 ~~~bash
-uv run --locked python tools/prepare_deap.py
+uv run --locked python tools/emotion/prepare_deap.py
 ln -s ../data baseline/data
 git -C baseline init -q
 
 (
   cd baseline
   uv sync --locked
-  bash scripts/deap.sh \
+  bash scripts/emotion/deap.sh \
     --experiment eegnet tsception acrnn lstm dgcnn_de dgcnn_de_lds dgcnn_psd dgcnn_psd_lds cdcn \
     --protocol subject-dependent subject-independent --task valence arousal \
     --seed 42 43 44 45 46 --device cuda --output-root ../runs/exp-001-v2-cuda
 )
 
-uv run --locked python -m tools.audit_deap_v2
-uv run --locked python -m tools.deap_aggregation_audit
+uv run --locked python -m tools.emotion.audit_deap_v2
+uv run --locked python -m tools.emotion.deap_aggregation_audit
 ~~~
 
 The `baseline/` directory carries the source and configuration snapshot from the original fixed-configuration runs. The archived source uses a minimal local Git repository to enumerate files for each run snapshot. Git history and commits are unnecessary. The reference outputs used a CUDA server. Retraining can differ across hardware and library backends. With the original archived predictions, the replay is deterministic. The training grid contains 180 runs and writes separate run folders. It is materially larger than the CSV-only replay.
@@ -48,10 +48,10 @@ Clone [LibEER](https://github.com/XJTU-EEG/LibEER), [TorchEEG](https://github.co
 | TSception | `9efd666b618d006e32e6da1d30dbc79b1d190604` |
 
 ~~~bash
-uv run --locked python -m tools.deap_libeer_parity "$LIBEER"
-uv run --locked python -m tools.deap_libeer_cross "$LIBEER"
+uv run --locked python -m tools.emotion.deap_libeer_parity "$LIBEER"
+uv run --locked python -m tools.emotion.deap_libeer_cross "$LIBEER"
 PYTHONPATH="$TORCHEEG" uv run --locked --with lmdb==1.7.3 --with xmltodict==0.14.2 \
-  python -m tools.deap_external_controls "$TORCHEEG" "$TSCEPTION"
+  python -m tools.emotion.deap_external_controls "$TORCHEEG" "$TSCEPTION"
 ~~~
 
 The last command uses the reproduced TSception checkpoint from the baseline grid as part of a separate forward-pass check. Randomized-label control results are written to `leakage.csv` under the emitted run directory.
@@ -59,13 +59,13 @@ The last command uses the reproduced TSception checkpoint from the baseline grid
 For the FAT pilot, select the same device for both arms. The archived runs used MPS.
 
 ~~~bash
-uv run --locked python -m tools.reproduce_fat --protocol repo6_4 --task valence \
+uv run --locked python -m tools.emotion.reproduce_fat --protocol repo6_4 --task valence \
   --subjects 0 1 2 3 4 5 6 7 --seed 42 --epochs 200 --device mps \
   --normalize combined --selection test --tag combined
-uv run --locked python -m tools.reproduce_fat --protocol repo6_4 --task valence \
+uv run --locked python -m tools.emotion.reproduce_fat --protocol repo6_4 --task valence \
   --subjects 0 1 2 3 4 5 6 7 --seed 42 --epochs 200 --device mps \
   --normalize train --selection last --tag train
-uv run --locked python -m tools.deap_fat_selection_audit "$FAT_COMBINED_RUN" "$FAT_TRAIN_RUN"
+uv run --locked python -m tools.emotion.deap_fat_selection_audit "$FAT_COMBINED_RUN" "$FAT_TRAIN_RUN"
 ~~~
 
 Set the two FAT variables to the emitted run paths. The first command intentionally evaluates the test windows each epoch as a positive control. The reported same-trajectory comparison evaluates the accuracy-selected and final epochs of the combined-normalization run. The train-only arm uses the fixed final epoch.

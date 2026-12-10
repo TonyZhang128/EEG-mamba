@@ -18,6 +18,27 @@ DEFAULT_BANDS = {
     "gamma": [30.0, 45.0],
 }
 
+DATASET_CONFIGS = {
+    "deap": "configs/emotion/deap.yaml",
+    "chbmit": "configs/seizure/chbmit.yaml",
+    "hmc": "configs/sleep/hmc.yaml",
+    "cucovid": "configs/clinical_binary/cucovid.yaml",
+    "bci2a": "configs/motor_imagery/bci2a.yaml",
+    "bci2b": "configs/motor_imagery/bci2b.yaml",
+    "nmt": "configs/clinical_binary/nmt.yaml",
+}
+
+
+def dataset_config(name: str, root: Path | None = None) -> Path:
+    try:
+        rel = DATASET_CONFIGS[name]
+    except KeyError as exc:
+        raise KeyError(
+            f"unknown dataset {name!r}; available: {sorted(DATASET_CONFIGS)}"
+        ) from exc
+    return (root or PROJECT_ROOT) / rel
+
+
 REQUIRED_KEYS = (
     "name",
     "root",

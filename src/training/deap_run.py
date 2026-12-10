@@ -323,7 +323,7 @@ def _execute_run(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, default=Path("configs/deap.yaml"))
+    parser.add_argument("--config", type=Path, default=Path("configs/emotion/deap.yaml"))
     parser.add_argument(
         "--experiment", nargs="+", required=True, help="Names from the config, or all"
     )

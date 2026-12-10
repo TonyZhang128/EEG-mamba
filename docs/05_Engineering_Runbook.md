@@ -91,7 +91,7 @@ bash scripts/sync_to_server.sh verify --scope run --run <run-id>
 
 脚本先从 `.autodl/autodl.local.md` 的 `## AutoDL` 段读取 `instance_id`、`ssh_alias`、`data_dir`，再调用 `ctl check` 核对实例主机名，之后才执行 `rsync`。使用 `rsync` 而不是 `ctl push/pull` 的原因是后者不支持 include/exclude 白名单和增量校验。
 
-该文件由 `CLAUDE.md` 导入；`autodl-autogpu` 技能读同一段。首次在新机器上：`mkdir -p .autodl && cp .agents/autodl.example.md .autodl/autodl.local.md`，填入实例参数。`tests/unit/test_sync_server.py` 校验模板包含必需键，并检查 `AGENTS.md` 不再内联这些参数。
+该文件由 `CLAUDE.md` 导入；`autodl-autogpu` 技能读同一段。首次在新机器上：`mkdir -p .autodl && cp .agents/autodl.example.md .autodl/autodl.local.md`，填入实例参数。`tests/repo/test_sync_server.py` 校验模板包含必需键，并检查 `AGENTS.md` 不再内联这些参数。
 
 ### 5.2 调度器
 
@@ -103,7 +103,7 @@ uv run --locked python -m src.scheduler doctor
 uv run --locked python -m src.scheduler submit \
   --name eegmamba-s42 --batch exp-004 \
   --gpu-count 1 --gpu-mem-mb 16000 --cpu-threads 4 --walltime 3600 \
-  -- bash scripts/deap.sh --experiment eegmamba --protocol subject-dependent \
+  -- bash scripts/emotion/deap.sh --experiment eegmamba --protocol subject-dependent \
      --task valence --seed 42 --device cuda --output-root '$SCHEDULER_OUTPUT_DIR'
 
 # 常驻调度；或 --drain 处理到队列为空后退出

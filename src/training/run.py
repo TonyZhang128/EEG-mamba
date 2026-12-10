@@ -1,9 +1,9 @@
 """训练入口：按 BP-001 v1.1 跑被试内 5 折交叉验证。
 
 示例：
-    uv run --locked python -m src.training.run --config configs/lstm.yaml
-    uv run --locked python -m src.training.run --config configs/mamba.yaml --smoke
-    uv run --locked python -m src.training.run --config configs/mamba.yaml --workers 8
+    uv run --locked python -m src.training.run --config configs/emotion/lstm.yaml
+    uv run --locked python -m src.training.run --config configs/emotion/mamba.yaml --smoke
+    uv run --locked python -m src.training.run --config configs/emotion/mamba.yaml --workers 8
 """
 
 from __future__ import annotations

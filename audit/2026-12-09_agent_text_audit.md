@@ -38,7 +38,7 @@ K = 不可约判断；P = 指针；E = 可执行检查；R = 研究记录。
 
 ## 3. 从文本变成代码
 
-- `tools/check_docs.py` + `tests/unit/test_check_docs.py`：断链、重复/未定义 ID、`AGENTS.md` 日期状态与服务器参数、模板章节、完成记录仍含 `待填写`、结果矩阵表头、无效 `Write(...)` 权限规则、技能注册。
+- `tools/check_docs.py` + `tests/repo/test_check_docs.py`：断链、重复/未定义 ID、`AGENTS.md` 日期状态与服务器参数、模板章节、完成记录仍含 `待填写`、结果矩阵表头、无效 `Write(...)` 权限规则、技能注册。
 - `tools/new_record.py`：按现有文件名分配下一个 M/EXP ID，套模板，并自动把新实验写入 Method 的“实验索引”表。
 - `tools/guard_runs.py`：Write/Edit 之外，新增对直接 `rm`/`mv` 破坏既有 Run 的拦截。
 - `scripts/check.sh`：`uv lock --check` + ruff + 文档检查 + pytest；`.github/workflows/ci.yml` 在 main 和 PR 上运行同一门禁。
@@ -47,7 +47,7 @@ K = 不可约判断；P = 指针；E = 可执行检查；R = 研究记录。
 检查抓到的真实缺陷：
 
 1. 两份文件同时定义 `EXP-035`；pilot report 已移入 `EXP-035_evidence/`。
-2. `scripts/full_coverage_check.py` 的 `check_hmc_test()` 使用未定义的 `channel_level` / `min_valid_channels`，运行时会 `NameError`；已改为从配置读取。
+2. `scripts/cross_task/full_coverage_check.py` 的 `check_hmc_test()` 使用未定义的 `channel_level` / `min_valid_channels`，运行时会 `NameError`；已改为从配置读取。
 3. `Write(./AGENTS.md)` 一类权限规则不匹配任何工具；`Edit(path)` 才覆盖所有写工具。无效规则已删除，检查会拒绝它们。
 4. `resolve_device()` 没有测试。
 5. 仓库没有 CI 门禁。

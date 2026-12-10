@@ -571,7 +571,7 @@ LibEER 论文的 Benchmarks 章节给出标准划分、预处理和评价，Libr
 | Tao W. 等，*EEG-Based Emotion Recognition via Channel-Wise Attention and Self Attention*，IEEE TAFFC，2023 | Raw。LibEER 脚本从 `(B,C,T)` 转为 `(B,1,T,C)`，通道注意力、CNN、LSTM 和自注意力 | 用公共 Raw 接口接收 `(B,C,T)`。保留 LibEER 窗口内 CNN 输出展平成 LSTM 单步输入的结构，分类末端改为 logits。 [DOI](https://doi.org/10.1109/TAFFC.2020.3025777) · [作者代码](https://github.com/AstoncPou/ACRNN) · [LibEER 模型](https://github.com/XJTU-EEG/LibEER/blob/dddff9776dbdae21195fe320dff0a5ba61628a18/LibEER/models/ACRNN.py) |
 | Song T., Zheng W., Song P. & Cui Z.，*EEG Emotion Recognition Using Dynamical Graph Convolutional Neural Networks*，IEEE TAFFC，2020 | 特征。DEAP 示例用 DE-LDS。每电极五频带，训练可学习邻接，经由归一化 Laplacian 和 Chebyshev 图卷积分类 | 复用 LibEER 默认 DEAP 的 order=2 和宽度 128，配置 DE、DE-LDS、PSD、PSD-LDS。 [DOI](https://doi.org/10.1109/TAFFC.2018.2817622) · [LibEER 模型](https://github.com/XJTU-EEG/LibEER/blob/dddff9776dbdae21195fe320dff0a5ba61628a18/LibEER/models/DGCNN.py) |
 | Gao, Wang, Yang, Li, Ma & Chen，*A Channel-Fused Dense Convolutional Network for EEG-Based Emotion Recognition*，IEEE TCDS，2021 | 特征。DEAP 示例用 DE-LDS，初始 `1×5` 卷积融合频带，三段 dense 卷积沿电极维映射 | 保留通道融合与 dense block，修正 LibEER 中 eval 时也激活 functional dropout 的行为。LibEER CDCN 源文件顶部误指向 ACRNN，引用以论文 DOI 为准。 [DOI](https://doi.org/10.1109/TCDS.2020.2976112) · [LibEER 模型](https://github.com/XJTU-EEG/LibEER/blob/dddff9776dbdae21195fe320dff0a5ba61628a18/LibEER/models/CDCN.py) |
-| Hochreiter & Schmidhuber，*Long Short-Term Memory*，Neural Computation，1997 | Raw。本仓库 M-001 的 Conv1d 前端、LSTM、mean/max pooling 分类器 | 保留现有分类器；v2.0 按 1 s 时窗运行，优化对照单独比较容量与训练设置。 [DOI](https://doi.org/10.1162/neco.1997.9.8.1735) · [M-001](03_Methods_Experiments/M-001_lstm/Method.md) |
+| Hochreiter & Schmidhuber，*Long Short-Term Memory*，Neural Computation，1997 | Raw。本仓库 M-001 的 Conv1d 前端、LSTM、mean/max pooling 分类器 | 保留现有分类器；v2.0 按 1 s 时窗运行，优化对照单独比较容量与训练设置。 [DOI](https://doi.org/10.1162/neco.1997.9.8.1735) · [M-001](03_Methods_Experiments/emotion/M-001_lstm/Method.md) |
 
 LibEER 的 RGNN、GCBNet、DBN 示例采用 DE-LDS，适合后续增加图模型或传统特征模型对照。RGNN/GCBNet 须核实 DEAP 的电极图和通道常量。HSLT 示例含 DE-LDS、PSD 和 PSD-LDS，额外依赖电极分区。BiDANN 与 R2G-STNN 要求半球/区域与连续特征序列，涉及域对齐的方法还须先定义可见的目标域数据。LibEER 也有 SVM，可用扁平化 DE/PSD 补充浅层对照。当前优先覆盖已有六种模型；这些候选的 DEAP 结果均待运行。 [LibEER 训练入口](https://github.com/XJTU-EEG/LibEER/tree/dddff9776dbdae21195fe320dff0a5ba61628a18/LibEER)
 
@@ -615,7 +615,7 @@ LibEER 的 issue #4 中，提问者报告 DGCNN 用 K-fold 和三路划分得到
 
 ### DEAP 整人留出时的高分与可比性
 
-本次补查覆盖了使用情绪分类协议（历史编号 BP-001）完全相同的受试者与 trial 索引、参考 LibEER 的统一三路划分、LOSO、跨数据集预训练四种情况。所核外部论文中，尚未找到同时复用 DEAP 基准协议的 20 份 split、1 s 预处理与逐被试等权试次 Macro-F1，并报告 80%–90% 的工作。本地对照及其结果可按原始预测重算。高分文献中确实有采用整名被试留出的工作；划分只说明测量了什么，不能据此判断研究者造假。[本地 16 个模型或控制的同划分结果](03_Methods_Experiments/EXP-002_evidence/baselines.md) · [LibEER Tables V/VI](https://arxiv.org/html/2410.09767v3#S5.T5)
+本次补查覆盖了使用情绪分类协议（历史编号 BP-001）完全相同的受试者与 trial 索引、参考 LibEER 的统一三路划分、LOSO、跨数据集预训练四种情况。所核外部论文中，尚未找到同时复用 DEAP 基准协议的 20 份 split、1 s 预处理与逐被试等权试次 Macro-F1，并报告 80%–90% 的工作。本地对照及其结果可按原始预测重算。高分文献中确实有采用整名被试留出的工作；划分只说明测量了什么，不能据此判断研究者造假。[本地 16 个模型或控制的同划分结果](03_Methods_Experiments/emotion/EXP-002_evidence/baselines.md) · [LibEER Tables V/VI](https://arxiv.org/html/2410.09767v3#S5.T5)
 
 | 研究与结果位置 | 作者报告 | 固定源码核对与证据边界 |
 | --- | --- | --- |
@@ -637,7 +637,7 @@ Kukhilava 等的 *Evaluation in EEG Emotion Recognition: State-of-the-Art Review
 
 EEGain 用 4 s 无重叠窗口、Low ≤ 4.5，seed 2025。公开 loader 将一人整体留作测试，然后将其余人的窗口按类别拆成 80/20 训练和验证；用验证 Accuracy 选模型。二分类的 F1 列由正类计算，另列 weighted F1。用本地 s01–s03，各取 40 个真实 trial 的前两个 4 s 刺激窗口，直接执行官方 LOSO loader 与随机初始化的 ShallowConvNet 前向。三折测试 trial 与训练/验证的重合数都是 0，训练与验证重合的 trial 数依次为 27、28、27，三个输出批次均为 8×2 有限数。这里验证组件可执行和分组语义；表中分数来自论文。[原文 Table IV](https://arxiv.org/html/2505.18175) · [LOSO 与内部验证](https://github.com/EmotionLab/EEGain/blob/d6892f5586181f345969651a9baedabd828bb1c5/eegain/data/loader.py#L157) · [指标实现](https://github.com/EmotionLab/EEGain/blob/d6892f5586181f345969651a9baedabd828bb1c5/eegain/logger/tensorboard.py#L131)
 
-基线选择按目标区分。校验能否重现外部数字用 LibEER 官方 SVM。被试内比较同时列 DE + LR 和 DGCNN + DE-LDS，跨被试比较同时列训练多数类和已实测的 CDCN + DE-LDS、DGCNN + PSD-LDS。论文间找相似任务先看 EEGain 与 LibEER；GRN 是直接检验“高分能否迁移到 DEAP 基准协议”的候选。MOABB 可参考评估工程，其运动想象分数不构成 DEAP 情绪识别的成绩参照。[本地配对结果](03_Methods_Experiments/EXP-002_evidence/baselines.md)
+基线选择按目标区分。校验能否重现外部数字用 LibEER 官方 SVM。被试内比较同时列 DE + LR 和 DGCNN + DE-LDS，跨被试比较同时列训练多数类和已实测的 CDCN + DE-LDS、DGCNN + PSD-LDS。论文间找相似任务先看 EEGain 与 LibEER；GRN 是直接检验“高分能否迁移到 DEAP 基准协议”的候选。MOABB 可参考评估工程，其运动想象分数不构成 DEAP 情绪识别的成绩参照。[本地配对结果](03_Methods_Experiments/emotion/EXP-002_evidence/baselines.md)
 
 ## 9. EXP-003 原文与代码核对
 

@@ -2,7 +2,7 @@
 
 **When Scoring Changes the Winner in EEG Emotion Recognition**
 
-2026-12-02 起暂停投稿与写作。此目录保留前一轮评估审计稿件。当前实证工作见 [EXP-005](../docs/03_Methods_Experiments/M-007_conditional_eeg/EXP-005.md)。
+2026-12-02 起暂停投稿与写作。此目录保留前一轮评估审计稿件。当前实证工作见 [EXP-005](../docs/03_Methods_Experiments/emotion/M-007_conditional_eeg/EXP-005.md)。
 
 稿件按 ICML 2027 的 **Datasets, Evaluations and Benchmarks** 类别准备。主结果是 DEAP 在固定预测下的评分与排序敏感性审计，论据来自既有的九种配置、两项任务和两种评估协议。EEGMamba 暂无正式结果，稿件没有用 Smoke Test 推断性能。
 
@@ -16,12 +16,12 @@
 
 | 分析 | 可核对记录 |
 | --- | --- |
-| 180 个归档 Run 的四口径复算、模型排序、被试簇 bootstrap | [Run 与 SHA-256 清单](../runs/exp-002/20261202-180838_aggregation-audit_72dd1028/) |
-| FAT 两条训练臂与同轨迹选模复算 | [Run 与 SHA-256 清单](../runs/exp-002/20261202-180838_fat-selection-audit_b5c48877/) |
-| 归档预测、LibEER SVM 论文均值与试次身份阳性对照 | [EXP-002](../docs/03_Methods_Experiments/EXP-002_deap_diagnosis.md) |
-| FAT 公开代码与全量结果缺口 | [EXP-003](../docs/03_Methods_Experiments/EXP-003_deap_gap_analysis.md) |
+| 180 个归档 Run 的四口径复算、模型排序、被试簇 bootstrap | [Run 与 SHA-256 清单](../runs/exp-002/20261202-180838_aggregation-audit_72dd1028) |
+| FAT 两条训练臂与同轨迹选模复算 | [Run 与 SHA-256 清单](../runs/exp-002/20261202-180838_fat-selection-audit_b5c48877) |
+| 归档预测、LibEER SVM 论文均值与试次身份阳性对照 | [EXP-002](../docs/03_Methods_Experiments/emotion/EXP-002_deap_diagnosis.md) |
+| FAT 公开代码与全量结果缺口 | [EXP-003](../docs/03_Methods_Experiments/emotion/EXP-003_deap_gap_analysis.md) |
 
-两项复算重复运行所得 CSV 完全一致，最终两次运行的 22 个文件均通过 SHA-256 清单校验。另用 scikit-learn 和独立排名计算复核 144 项分数、24 组排名对照。仓库 70 项 pytest 测试全部通过。附件的历史训练源码依赖本地 Git 枚举，已在说明中补上初始化命令。首次 Smoke 的失败产物与后续成功的 Smoke 都保留在 [附件验证目录](../runs/icml-supplement-smoke/)。
+两项复算重复运行所得 CSV 完全一致，最终两次运行的 22 个文件均通过 SHA-256 清单校验。另用 scikit-learn 和独立排名计算复核 144 项分数、24 组排名对照。仓库 70 项 pytest 测试全部通过。附件的历史训练源码依赖本地 Git 枚举，已在说明中补上初始化命令。首次 Smoke 的失败产物与后续成功的 Smoke 都保留在 [附件验证目录](../runs/icml-supplement-smoke)。
 
 ## 投稿前由作者确认
 

@@ -320,7 +320,7 @@ class EEGMambaClassifier(EEGModuleMixin, nn.Module):
             if not path.is_file():
                 raise FileNotFoundError(
                     f"EEGMamba checkpoint not found: {path}. "
-                    "Run `uv run --locked python tools/fetch_eegmamba_weights.py`."
+                    "Run `uv run --locked python tools/cross_task/fetch_eegmamba_weights.py`."
                 )
             state = torch.load(path, map_location="cpu", weights_only=True)
             self.backbone.load_state_dict(state, strict=True)

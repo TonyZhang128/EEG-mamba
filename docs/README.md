@@ -15,7 +15,7 @@
 | 00 | [00_Research_Overview.md](00_Research_Overview.md) | explanation | RQ、假设、进度、里程碑 |
 | 01 | [01_Benchmark_Protocol.md](01_Benchmark_Protocol.md) | reference + normative | 数据集目录；按任务组织的 benchmark 规则（情绪分类、癫痫检测、睡眠分期、运动想象、临床 EEG 二分类）与跨任务规则 |
 | 02 | [02_Related_Work.md](02_Related_Work.md) | reference | 文献与代码仓库 |
-| 03 | [03_Methods_Experiments/](03_Methods_Experiments/) | reference + evidence | Method、EXP、Run 记录与证据 |
+| 03 | [03_Methods_Experiments/](03_Methods_Experiments) | reference + evidence | Method、EXP、Run 记录与证据 |
 | 04 | [04_Research_Findings.md](04_Research_Findings.md) | explanation | 发现、负结果与适用边界 |
 | 05 | [05_Engineering_Runbook.md](05_Engineering_Runbook.md) | how-to + reference | 服务器、同步、调度、排障 |
 | 06 | [06_Results_Matrix.md](06_Results_Matrix.md) | reference | 跨数据集结果矩阵 |

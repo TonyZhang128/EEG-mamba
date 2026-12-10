@@ -6,7 +6,7 @@
 
 **核心研究问题：** 在 7 个数据集、8 个分类任务上，(1) 评价口径与数据泄漏能在多大程度上改变模型排名？(2) 在统一 grouped split 与受控训练预算下，selective SSM 相对 LSTM/CNN/Transformer 的收益来自哪个 EEG-specific inductive bias？(3) 哪些收益可以跨数据集复现、哪些只是任务依赖？完整 RQ、假设与状态见 [Research Overview](docs/00_Research_Overview.md)。
 
-**当前阶段：** benchmark 与评价审计优先；方法创新以 benchmark 暴露的 challenge 为输入，不以“替换 backbone”为目标。数据集、任务、划分与指标见 [Benchmark Protocol](docs/01_Benchmark_Protocol.md)；跨数据集结果见 [结果矩阵](docs/06_Results_Matrix.md)；评价审计稿见 [paper/manuscript](paper/manuscript/)；冻结历史见 [archive](docs/archive/)。
+**当前阶段：** benchmark 与评价审计优先；方法创新以 benchmark 暴露的 challenge 为输入，不以“替换 backbone”为目标。数据集、任务、划分与指标见 [Benchmark Protocol](docs/01_Benchmark_Protocol.md)；跨数据集结果见 [结果矩阵](docs/06_Results_Matrix.md)；评价审计稿见 [paper/manuscript](paper/manuscript)；冻结历史见 [archive](docs/archive)。
 
 **待解决的 challenge：** 长程依赖、跨通道拓扑、非平稳、低信噪比、小样本；每个 challenge 对应一个可证伪的 EEG-specific Mamba 假设，而不是一个“万能 backbone”。
 
@@ -20,7 +20,7 @@
 
 ### 1.2 训练与评估
 
-DEAP 的入口在 `scripts/deap.sh`，配置在 `configs/deap.yaml`；多数据集入口是 `scripts/multidataset_*.py`，每个数据集对应 `configs/multidataset/<dataset_id>.yaml`。通用入口为 `scripts/train.sh` 与 `scripts/evaluate.sh`。所有实验按 [Benchmark Protocol](docs/01_Benchmark_Protocol.md) 的划分与指标运行；每次执行分配新的 Run ID，产物写入 `runs/<run_id>/` 或 `<dataset_id>/runs/<run_id>/`，包含有效配置、数据与源码快照、划分、种子、日志、预测和指标。跨运行汇总写入 `results/`。历史命令与旧协议记录见 [EXP-001](docs/03_Methods_Experiments/EXP-001_deap_baselines.md) 与 [协议历史](docs/archive/Protocol_History.md)。
+DEAP 的入口在 `scripts/emotion/deap.sh`，配置在 `configs/emotion/deap.yaml`；多数据集入口是 `scripts/cross_task/multidataset_*.py`，每个数据集对应 `configs/<task>/<dataset_id>.yaml`（映射见 `src/preprocess/config.py` 的 `DATASET_CONFIGS`）。通用入口为 `scripts/emotion/train.sh` 与 `scripts/evaluate.sh`。所有实验按 [Benchmark Protocol](docs/01_Benchmark_Protocol.md) 的划分与指标运行；每次执行分配新的 Run ID，产物写入 `runs/<run_id>/` 或 `<dataset_id>/runs/<run_id>/`，包含有效配置、数据与源码快照、划分、种子、日志、预测和指标。跨运行汇总写入 `results/`。历史命令与旧协议记录见 [EXP-001](docs/03_Methods_Experiments/emotion/EXP-001_deap_baselines.md) 与 [协议历史](docs/archive/Protocol_History.md)。
 
 ### 1.3 训练设备
 
@@ -78,7 +78,7 @@ project/
 
 ## 3. 研究约定
 
-规则以 [AGENTS.md](AGENTS.md) 为准，README 不重复。研究主线是 benchmark → challenge → method innovation；不以单点 SOTA 数字为目标。协议、划分与指标见 [Benchmark Protocol](docs/01_Benchmark_Protocol.md)；方法与实验记录见 [03](docs/03_Methods_Experiments/)；RQ、假设与进度见 [00](docs/00_Research_Overview.md)。修改规则的验收见 [AGENTS 评审](.agents/AGENTS-EVAL.md)。
+规则以 [AGENTS.md](AGENTS.md) 为准，README 不重复。研究主线是 benchmark → challenge → method innovation；不以单点 SOTA 数字为目标。协议、划分与指标见 [Benchmark Protocol](docs/01_Benchmark_Protocol.md)；方法与实验记录见 [03](docs/03_Methods_Experiments)；RQ、假设与进度见 [00](docs/00_Research_Overview.md)。修改规则的验收见 [AGENTS 评审](.agents/AGENTS-EVAL.md)。
 
 ## 4. 文档导航
 
@@ -87,9 +87,9 @@ project/
 - [Research Overview](docs/00_Research_Overview.md)
 - [Benchmark Protocol & Dataset Catalog](docs/01_Benchmark_Protocol.md)
 - [Related Work](docs/02_Related_Work.md)
-- [Methods & Experiments](docs/03_Methods_Experiments/)
+- [Methods & Experiments](docs/03_Methods_Experiments)
 - [Research Findings](docs/04_Research_Findings.md)
 - [工程化配置与运行手册](docs/05_Engineering_Runbook.md)
 - [结果矩阵](docs/06_Results_Matrix.md)
 - [实验结果图表](docs/figs/README.md)
-- [归档](docs/archive/)
+- [归档](docs/archive)

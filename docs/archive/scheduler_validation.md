@@ -9,7 +9,7 @@
 - `uv run --locked pytest -q`：70 passed。
 - `uv run --locked ruff check src/scheduler tests/... tools/scheduler_smoke.py`：通过。
 - `uv run --locked python tools/scheduler_smoke.py --fake-gpu`：CPU 两作业 overlap=true；假 GPU 两作业同卡 overlap=true，`CUDA_VISIBLE_DEVICES=0`，`CUDA_MPS_ACTIVE_THREAD_PERCENTAGE=50`。
-- 通过调度器运行真实 `scripts/deap.sh` LSTM smoke（CPU，1 名被试、2 epoch）：completed，3.0 s，manifest 校验 21 个 Run 产物文件通过。
+- 通过调度器运行真实 `scripts/emotion/deap.sh` LSTM smoke（CPU，1 名被试、2 epoch）：completed，3.0 s，manifest 校验 21 个 Run 产物文件通过。
 
 ### AutoDL 无卡模式（Linux，Python 3.8.10）
 

@@ -1,6 +1,6 @@
 """DEAP EEG 数据加载、预处理与被试内折划分。
 
-缓存由 tools/prepare_deap.py 生成，形状为：
+缓存由 tools/emotion/prepare_deap.py 生成，形状为：
     X_eeg.npy  (n_subjects, n_trials, n_channels, n_samples) float32
     y.npy      (n_subjects, n_trials, 4) float32
 """

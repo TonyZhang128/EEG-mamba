@@ -30,7 +30,7 @@ DEAP 使用 LibEER 风格的 1 s 窗口、DE/PSD 特征；与六任务的四档�
 | subject-independent | Valence | 0.3704 ± 0.0581 [0.3471, 0.3911] | 0.3464 ± 0.0258 [0.3236, 0.3691] | **0.3890 ± 0.0507 [0.3526, 0.4252]** | 6 / seed |
 | subject-independent | Arousal | 0.3823 ± 0.0449 [0.3522, 0.4104] | 0.3672 ± 0.0145 [0.3360, 0.3973] | **0.4015 ± 0.0344 [0.3670, 0.4360]** | 6 / seed |
 
-来源：`docs/03_Methods_Experiments/EXP-002_evidence/baselines.md`（原 Run 已随 RQ-001～004 停止清理）；5 seeds（42–46）；被试加权 trial Macro-F1；95% percentile bootstrap 按被试重采样。完整数值和 pooled 列见 [EXP-002 证据](03_Methods_Experiments/EXP-002_evidence/baselines.md)。
+来源：`docs/03_Methods_Experiments/emotion/EXP-002_evidence/baselines.md`（原 Run 已随 RQ-001～004 停止清理）；5 seeds（42–46）；被试加权 trial Macro-F1；95% percentile bootstrap 按被试重采样。完整数值和 pooled 列见 [EXP-002 证据](03_Methods_Experiments/emotion/EXP-002_evidence/baselines.md)。
 
 ## 3. 六任务 B1 LinearSVC
 
@@ -52,13 +52,13 @@ DEAP 使用 LibEER 风格的 1 s 窗口、DE/PSD 特征；与六任务的四档�
 - **经典基线的跨数据集证据**：六任务完整预处理−格式基线的 95% CI 均未显示正向收益；CHB 的 CI 完全为负，其余跨零。H-005 目前没有正向证据。
 - **DEAP 内部**：LibEER RBF-SVM 在两个被试内任务上高于 DE/PSD + LinearSVC；跨被试四组都接近 0.4，不能外推到六任务。
 - **不要混用**：DEAP 的 DE/PSD 1 s 特征与六任务的四档预处理波形臂不是同一输入；把两表放在一起时只比较“经典方法在同一数据集内的相对位置”。
-- B1a（仅 band power）是 B1 的特征消融，数值见 [EXP-035](03_Methods_Experiments/EXP-035_multidataset_preprocessing_baselines.md) 与各 Run 的 `metrics.json`；本表主矩阵只列 B1。
+- B1a（仅 band power）是 B1 的特征消融，数值见 [EXP-035](03_Methods_Experiments/cross_task/EXP-035_multidataset_preprocessing_baselines.md) 与各 Run 的 `metrics.json`；本表主矩阵只列 B1。
 
 ## 5. 来源与更新
 
 | 数据集 | 源文件 |
 | --- | --- |
-| DEAP | `docs/03_Methods_Experiments/EXP-002_evidence/baselines.md`（原 Run 已清理） |
+| DEAP | `docs/03_Methods_Experiments/emotion/EXP-002_evidence/baselines.md`（原 Run 已清理） |
 | CHB-MIT | `runs/20261208-chbmit-primary-cv/metrics.json` |
 | HMC | `runs/20261208-hmc-formal-b1/metrics.json` |
 | CUCOVID | `runs/20261208-cucovid-formal-b1/metrics.json` |
