@@ -8,7 +8,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from src.common.preprocess.config import load_config, run_dir, write_json
+from src.common.preprocess.config import load_config, preprocessed_dir, run_dir, write_json
 from src.common.preprocess.pipeline import run_pilot
 from src.common.preprocess.splits import load_split
 from src.registry import get_adapter
@@ -108,7 +108,7 @@ def main() -> None:
 
 
 def _pilot_records(cfg: dict, run_path: Path):
-    load_split(run_path / "splits" / "fold-0.json")
+    load_split(preprocessed_dir(cfg, run_path.name) / "splits" / "fold-0.json")
     adapter = get_adapter(cfg["name"])
     inventory = adapter.inventory(cfg)
     chosen = set(json.loads((run_path / "run.json").read_text(encoding="utf-8"))["pilot_recordings"])

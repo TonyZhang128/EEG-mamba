@@ -61,8 +61,8 @@ DATASETS = [
         "id": "deap",
         "name": "DEAP",
         "root": DATASET_ROOT / "DEAP",
-        "raw": DATASET_ROOT / "DEAP/data_preprocessed_matlab",
-        "raw_link_target": "data_preprocessed_matlab",
+        "raw": DATASET_ROOT / "DEAP/raw",
+        "raw_link_target": "raw",
         "task": "valence / arousal binary",
         "unit": "subject",
         "n_units": 32,
@@ -191,7 +191,6 @@ DATASETS = [
         "split_sha256": "be6928ca7a2e2b4488d2a0dcd0de63c8101c391d8acf0d33d1458c61668dec28",
         "store_id": "bci2a-full-v1",
         "store_path": DATASET_ROOT / "bci2a/store/bci2a-full-v1",
-        "preprocessed": "preprocessed",
         "store_sha256": "3462711509c1c46d1d63737d062b2937d9343ec9468207eabb60ff5e2afaa7ac",
         "status": "complete: formal LOSO",
         "source": "http://bnci-horizon-2020.eu/database/data-sets",
@@ -308,23 +307,21 @@ def write_description(spec: dict) -> None:
         "Exclusions": spec["exclusions"],
         "Notes": spec["notes"],
     }
-    if "preprocessed" in spec:
-        desc["Preprocessed"] = f"{spec['preprocessed']}/"
+    desc["Preprocessed"] = "deap/" if spec["id"] == "deap" else "preprocessed/"
     out = spec["root"] / "dataset_description.json"
     out.write_text(json.dumps(desc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def write_readme(spec: dict) -> None:
-    store_display = "../../DEAP/deap" if spec["id"] == "deap" else f"store/{spec['store_id']}/"
-    preprocessed = spec.get("preprocessed")
-    output_dir = f"{preprocessed}/" if preprocessed else "runs/"
-    preprocessing_note = ""
-    if preprocessed:
-        preprocessing_note = (
-            "\n`preprocessed/` contains window indexes, feature tables, quality masks, "
-            "and subject splits for model input. Experiment results and run logs are "
-            "in [EEG-mamba/runs](../../EEG-mamba/runs/).\n"
-        )
+    is_deap = spec["id"] == "deap"
+    layout = "  raw/\n  deap/" if is_deap else (
+        f"  raw -> {raw_target(spec)}\n  store/{spec['store_id']}/\n  preprocessed/"
+    )
+    inputs = "deap/" if is_deap else "preprocessed/"
+    preprocessing_note = (
+        f"\n`{inputs}` contains reusable model inputs. Experiment results and run logs are "
+        "in [EEG-mamba/runs](../../EEG-mamba/runs/).\n"
+    )
     text = f"""# {spec['name']}
 
 - Dataset ID: `{spec['id']}`
@@ -346,9 +343,7 @@ def write_readme(spec: dict) -> None:
   dataset_description.json
   manifest.csv
   README.md
-  raw -> {raw_target(spec)}
-  {store_display}
-  {output_dir}
+{layout}
 ```
 {preprocessing_note}
 ## Preprocessing
@@ -417,7 +412,7 @@ def write_manifest(spec: dict) -> None:
     if spec["id"] == "deap":
         add(
             "processed",
-            "../../DEAP/deap",
+            "deap",
             str(spec["store_path"]),
             spec["store_sha256"],
             du_bytes(spec["store_path"]),
@@ -425,35 +420,22 @@ def write_manifest(spec: dict) -> None:
             "DEAP float32 cache; aggregate checksum from docs/deap_dataset.json.",
         )
 
-    preprocessed = spec.get("preprocessed")
-    if preprocessed:
-        for artifact in sorted((root / preprocessed).glob("*/index.parquet")):
-            directory = artifact.parent
-            add(
-                "processed",
-                str(directory.relative_to(root)),
-                str(directory),
-                sha256_file(artifact),
-                du_bytes(directory),
-                "store",
-                "Window indexes, features, masks, and splits; SHA-256 is for index.parquet.",
-            )
-
-    runs_dir = root / "runs"
-    if not preprocessed and runs_dir.exists():
-        for run in sorted(p for p in runs_dir.iterdir() if p.is_dir()):
-            metric = run / "metrics.json"
-            meta = run / "run.json"
-            hash_path = metric if metric.exists() else meta if meta.exists() else None
-            add(
-                "run",
-                f"runs/{run.name}",
-                str(run),
-                sha256_file(hash_path) if hash_path else "",
-                du_bytes(run),
-                "run metadata",
-                "Run directory; sha256 is for metrics.json when present.",
-            )
+    for directory in sorted(path for path in (root / "preprocessed").glob("*") if path.is_dir()):
+        for name in ("index.parquet", "splits/cv.json", "splits/fold-0.json"):
+            artifact = directory / name
+            if artifact.is_file():
+                break
+        else:
+            continue
+        add(
+            "processed",
+            str(directory.relative_to(root)),
+            str(directory),
+            sha256_file(artifact),
+            du_bytes(directory),
+            "preprocessing",
+            f"Reusable model inputs; SHA-256 is for {name}.",
+        )
 
     for name in ("dataset_description.json", "README.md"):
         p = root / name
@@ -517,8 +499,9 @@ def ensure_data_links() -> None:
     for spec in DATASETS:
         link = data / spec["id"]
         ensure_symlink(link, f"../../dataset/{spec['root'].name}")
-        ensure_symlink(spec["root"] / "raw", spec["raw_link_target"])
-    ensure_symlink(data / "deapdata", "../../dataset/DEAP/data_preprocessed_matlab")
+        if spec["id"] != "deap":
+            ensure_symlink(spec["root"] / "raw", spec["raw_link_target"])
+    ensure_symlink(data / "deapdata", "../../dataset/DEAP/raw")
     ensure_symlink(data / "raw", "../../dataset/DEAP/data_original")
     ensure_symlink(data / "processed", "../../dataset/DEAP")
     ensure_symlink(data / "eegmmidb-1.0.0", "../../dataset/_assets/eegmmidb-1.0.0")

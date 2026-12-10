@@ -30,8 +30,6 @@ def main() -> None:
     summary = json.loads((run_path / "run.json").read_text(encoding="utf-8"))
     dataset = summary["dataset"]
     data_path = dataset_dir / "preprocessed" / run_path.name
-    if not data_path.is_dir():
-        data_path = run_path
 
     manifest_path = dataset_dir / "store" / summary["store_id"] / "store_manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))

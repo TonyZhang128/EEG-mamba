@@ -122,10 +122,8 @@ def run_dir(cfg: dict, run_id: str) -> Path:
     return PROJECT_ROOT / "runs" / run_id
 
 
-def full_preprocess_dir(cfg: dict, run_id: str) -> Path:
-    if cfg["name"] == "bci2a":
-        return dataset_dir(cfg) / "preprocessed" / run_id
-    return run_dir(cfg, run_id)
+def preprocessed_dir(cfg: dict, run_id: str) -> Path:
+    return dataset_dir(cfg) / "preprocessed" / run_id
 
 
 def write_json(path: str | Path, obj) -> None:

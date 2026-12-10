@@ -22,17 +22,18 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.common.preprocess.config import load_config
+from src.common.preprocess.config import load_config, preprocessed_dir
 from src.tasks.clinical_binary.loaders.nmt import load_label_rows
 
 
 def verify(cfg: dict, run_dir: Path) -> dict:
     summary = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
-    split = json.loads((run_dir / "splits" / "fold-0.json").read_text(encoding="utf-8"))
+    data_path = preprocessed_dir(cfg, run_dir.name)
+    split = json.loads((data_path / "splits" / "fold-0.json").read_text(encoding="utf-8"))
     inventory = json.loads((run_dir / "metadata" / "inventory.json").read_text(encoding="utf-8"))
     manifest_path = run_dir.parent.parent / "store" / summary["store_id"] / "store_manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    index = pd.read_parquet(run_dir / "index.parquet")
+    index = pd.read_parquet(data_path / "index.parquet")
     labels = load_label_rows(cfg)
     units = {row["unit_id"]: row["labels"] for row in inventory["units"]}
     original = {
@@ -66,10 +67,10 @@ def verify(cfg: dict, run_dir: Path) -> dict:
     window_ids = set(index["window_id"])
     product_mismatches = {}
     for arm in ("A0", "A1", "A2", "A3"):
-        frame = pd.read_parquet(run_dir / "masks" / f"{arm}.parquet")
+        frame = pd.read_parquet(data_path / "masks" / f"{arm}.parquet")
         if set(frame["window_id"]) != window_ids or len(frame) != len(index):
             product_mismatches[f"masks/{arm}"] = {"rows": len(frame), "shared_windows": False}
-    for path in sorted((run_dir / "features").glob("*.parquet")):
+    for path in sorted((data_path / "features").glob("*.parquet")):
         frame = pd.read_parquet(path)
         if set(frame["window_id"]) != window_ids or len(frame) != len(index):
             product_mismatches[f"features/{path.name}"] = {"rows": len(frame), "shared_windows": False}

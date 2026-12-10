@@ -61,7 +61,7 @@
   "pilot_split_sha256": "5e3d0ee7b0ce6665e227d6038f7a87cda40c349a7201e274dbf0708d0cde85d8",
   "protocol": "BP-002 v1.3",
   "run_id": "20261208-nmt-coverage",
-  "run_path": "/Users/zinnia/research/dataset/nmt/runs/20261208-nmt-coverage/run.json",
+  "run_path": "/Users/zinnia/research/EEG-mamba/runs/20261208-nmt-coverage/run.json",
   "split_matches_pilot": true,
   "split_sha256": "5e3d0ee7b0ce6665e227d6038f7a87cda40c349a7201e274dbf0708d0cde85d8",
   "window_duration_s": 4.0

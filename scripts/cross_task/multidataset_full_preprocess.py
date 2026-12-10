@@ -11,8 +11,8 @@ from datetime import datetime
 import pandas as pd
 
 from src.common.preprocess.config import (
-    full_preprocess_dir,
     load_config,
+    preprocessed_dir,
     run_dir,
     with_overrides,
     write_json,
@@ -44,8 +44,8 @@ def main() -> None:
     name = cfg["name"]
     run_id = args.run_id or datetime.now().strftime("%Y%m%d-%H%M%S") + f"_{name}-full-preprocess"
     run_path = run_dir(cfg, run_id)
-    data_path = full_preprocess_dir(cfg, run_id)
-    if data_path != run_path and (data_path.exists() or run_path.exists()):
+    data_path = preprocessed_dir(cfg, run_id)
+    if data_path.exists() or run_path.exists():
         raise FileExistsError(f"{run_id} already exists; use a new Run ID")
     for sub in ("splits", "masks", "features", "metadata"):
         (data_path / sub).mkdir(parents=True, exist_ok=True)
@@ -131,8 +131,7 @@ def main() -> None:
         },
         "peak_memory_mb": round(peak[0] / (1024.0 * 1024.0), 1),
     }
-    if data_path != run_path:
-        write_json(data_path / "effective_config.json", cfg)
+    write_json(data_path / "effective_config.json", cfg)
     summary["source_snapshot"] = _write_source_snapshot(run_path)
     write_json(run_path / "run.json", summary)
     (run_path / "logs" / "pilot.log").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

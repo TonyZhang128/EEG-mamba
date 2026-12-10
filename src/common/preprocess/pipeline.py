@@ -13,7 +13,7 @@ from src.registry import get_adapter
 from ..features.bandpower import bandpower, flatten_features, hjorth
 from ..features.riemannian import covariance_names, covariance_vectors
 from .arms import build_a1, zscore_windows
-from .config import run_dir, write_json
+from .config import preprocessed_dir, run_dir, write_json
 from .masks import all_valid_frame, mask_frame, recording_artifact_stats, window_reasons
 from .splits import assert_disjoint, build_split, load_split, split_hash, write_split
 from .store import build_or_open_store, open_store, read_clipped, read_segment
@@ -398,11 +398,13 @@ def run_pilot(cfg: dict, run_id: str, *, force_store: bool = False, force_run: b
     stop_monitor, peak_rss = _start_peak_monitor()
     adapter = get_adapter(cfg["name"])
     run_path = run_dir(cfg, run_id)
-    if run_path.exists() and not force_run:
+    data_path = preprocessed_dir(cfg, run_id)
+    if (run_path.exists() or data_path.exists()) and not force_run:
         raise FileExistsError(f"{run_path} exists; pass --force-run or use a new Run ID")
     run_path.mkdir(parents=True, exist_ok=True)
-    for sub in ("splits", "masks", "features", "metadata", "logs"):
-        (run_path / sub).mkdir(parents=True, exist_ok=True)
+    (run_path / "logs").mkdir(exist_ok=True)
+    for sub in ("splits", "masks", "features", "metadata"):
+        (data_path / sub).mkdir(parents=True, exist_ok=True)
 
     t = time.perf_counter()
     inventory = adapter.inventory(cfg)
@@ -410,7 +412,7 @@ def run_pilot(cfg: dict, run_id: str, *, force_store: bool = False, force_run: b
 
     t = time.perf_counter()
     split = build_split(cfg, inventory)
-    split_path = run_path / "splits" / "fold-0.json"
+    split_path = data_path / "splits" / "fold-0.json"
     if split_path.exists():
         try:
             existing = load_split(split_path)
@@ -427,7 +429,7 @@ def run_pilot(cfg: dict, run_id: str, *, force_store: bool = False, force_run: b
     assert_disjoint(split)
     write_split(split_path, split)
     split_s = time.perf_counter() - t
-    write_json(run_path / "metadata" / "inventory.json", {
+    write_json(data_path / "metadata" / "inventory.json", {
         "dataset": inventory.dataset,
         "units": [{"unit_id": u.unit_id, "labels": u.labels, "n_recordings": u.n_recordings} for u in inventory.units],
         "n_recordings": len(inventory.recordings),
@@ -442,7 +444,7 @@ def run_pilot(cfg: dict, run_id: str, *, force_store: bool = False, force_run: b
     t = time.perf_counter()
     windows = windows_for_recordings(cfg, adapter, manifest, recordings)
     index = pd.DataFrame([w.as_row() for w in windows])
-    index.to_parquet(run_path / "index.parquet", compression="zstd", index=False)
+    index.to_parquet(data_path / "index.parquet", compression="zstd", index=False)
     windows_s = time.perf_counter() - t
 
     t = time.perf_counter()
@@ -454,10 +456,10 @@ def run_pilot(cfg: dict, run_id: str, *, force_store: bool = False, force_run: b
     for arm in ARMS:
         mask_frames.extend(acc["masks"][arm])
     masks = pd.concat(mask_frames, ignore_index=True).sort_values(["arm", "window_id"]).reset_index(drop=True)
-    masks.to_parquet(run_path / "masks" / "all_arms.parquet", compression="zstd", index=False)
+    masks.to_parquet(data_path / "masks" / "all_arms.parquet", compression="zstd", index=False)
     for arm in ARMS:
         masks[masks["arm"] == arm].to_parquet(
-            run_path / "masks" / f"{arm}.parquet", compression="zstd", index=False
+            data_path / "masks" / f"{arm}.parquet", compression="zstd", index=False
         )
 
     feature_rows = {}
@@ -465,7 +467,7 @@ def run_pilot(cfg: dict, run_id: str, *, force_store: bool = False, force_run: b
         for kind in ("B1", "B1a", "B3"):
             if not acc[arm][kind]:
                 continue
-            path = run_path / "features" / f"{kind}_{arm}.parquet"
+            path = data_path / "features" / f"{kind}_{arm}.parquet"
             feature_rows[f"{kind}_{arm}"] = _write_frames(acc[arm][kind], path)
 
     window_ids = {arm: set(masks.loc[masks["arm"] == arm, "window_id"]) for arm in ARMS}
@@ -498,7 +500,7 @@ def run_pilot(cfg: dict, run_id: str, *, force_store: bool = False, force_run: b
         "store_sha256": manifest["store_sha256"],
         "config_sha256": cfg["_config_sha256"],
         "config_path": cfg["_config_path"],
-        "split_path": str(run_path / "splits" / "fold-0.json"),
+        "split_path": str(split_path),
         "split_sha256": split_hash(split),
         "leakage_audit": leakage,
         "pilot_recordings": [rec.recording_id for rec in recordings],
@@ -540,6 +542,7 @@ def run_pilot(cfg: dict, run_id: str, *, force_store: bool = False, force_run: b
     summary["source_snapshot"] = _write_source_snapshot(run_path)
     write_json(run_path / "run.json", summary)
     write_json(run_path / "effective_config.json", cfg)
+    write_json(data_path / "effective_config.json", cfg)
     (run_path / "dataset_card.md").write_text(_dataset_card(summary), encoding="utf-8")
     return summary
 

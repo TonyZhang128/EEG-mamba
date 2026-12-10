@@ -229,7 +229,7 @@ CHB v1.1 逐人 candidate/valid 表见 `runs/20261208-chbmit-full-coverage-chlev
 
 v1.1 将失败 patient 从 5 名降到 1 名（chb09 62/139，44.6%）；其余 22 人全部通过。通道级掩码下，被削顶通道的特征在 parquet 中记 NaN，正式训练按训练折中位数填补后再 StandardScaler。多数据集基准协议 v1.2 已决定将 chb09 排除出 Primary Cohort、归档为 Exploratory；不降低 9/18 与 50% 门槛。CHB Primary Cohort 的正式训练仍需先完成全量 store/特征。
 
-最终队列清单：`runs/20261208-chbmit-cohort-v12/metadata/chbmit_cohort.json`（逐人候选/有效窗口、保留率、独立发作事件、平均有效通道）。Primary Cohort 22 人，平均有效通道 10.83–18.00；Exploratory Cohort 仅 chb09（139 个候选窗口，62 个有效，平均有效通道 8.46）。chb09 的 139 个窗口保留在 `metadata/chb09_exploratory_windows.parquet`，不进入主分析训练/评价。
+最终队列清单：`data/chbmit/preprocessed/20261208-chbmit-cohort-v12/metadata/chbmit_cohort.json`（逐人候选/有效窗口、保留率、独立发作事件、平均有效通道）。Primary Cohort 22 人，平均有效通道 10.83–18.00；Exploratory Cohort 仅 chb09（139 个候选窗口，62 个有效，平均有效通道 8.46）。chb09 的 139 个窗口保留在 `metadata/chb09_exploratory_windows.parquet`，不进入主分析训练/评价。
 
 ## 全量预处理状态
 
@@ -300,7 +300,7 @@ PYTHONPATH=. uv run --locked --group multidataset \
 PYTHONPATH=. uv run --locked --group multidataset \
   python -m scripts.clinical_binary.nmt_pilot_verify \
   --config configs/clinical_binary/nmt.yaml \
-  --run-dir /Users/zinnia/research/dataset/nmt/runs/20261208-nmt-g1-pilot-rev1-fold0
+  --run-dir /Users/zinnia/research/EEG-mamba/runs/20261208-nmt-g1-pilot-rev1-fold0
 
 PYTHONPATH=. uv run --locked --group multidataset \
   python -m scripts.cross_task.full_coverage_check --dataset nmt --run-id 20261208-nmt-coverage

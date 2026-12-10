@@ -13,6 +13,7 @@ from src.common.preprocess.arms import build_a1
 from src.common.preprocess.config import (
     dataset_config,
     load_config,
+    preprocessed_dir,
     run_dir,
     with_overrides,
     write_json,
@@ -40,15 +41,13 @@ def _window_batches(windows, batch_size=256):
 
 def _save_run(cfg, run_id, payload, metadata_name):
     path = run_dir(cfg, run_id)
-    path.mkdir(parents=True, exist_ok=True)
-    for sub in ("metadata", "logs", "splits"):
-        (path / sub).mkdir(parents=True, exist_ok=True)
+    path.mkdir(parents=True)
+    (path / "logs").mkdir()
     write_json(path / "effective_config.json", cfg)
     write_json(path / "metadata" / metadata_name, payload)
     payload["source_snapshot"] = _write_source_snapshot(path)
     write_json(path / "run.json", payload)
     (path / "logs" / "pilot.log").write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    return path
 
 
 def check_chbmit(
@@ -61,15 +60,13 @@ def check_chbmit(
     cfg = load_config("configs/seizure/chbmit.yaml")
     adapter = get_adapter("chbmit")
     run_id = run_id or "20261208-chbmit-full-coverage"
-    path = run_dir(cfg, run_id)
-    path.mkdir(parents=True, exist_ok=True)
-    for sub in ("metadata", "logs", "splits"):
-        (path / sub).mkdir(parents=True, exist_ok=True)
-    write_json(path / "effective_config.json", cfg)
+    data_path = preprocessed_dir(cfg, run_id)
+    if data_path.exists() or run_dir(cfg, run_id).exists():
+        raise FileExistsError(f"{run_id} already exists; use a new Run ID")
     stop, peak = _start_peak_monitor()
     inventory = adapter.inventory(cfg)
     split = build_split(cfg, inventory)
-    write_split(path / "splits" / "fold-0.json", split)
+    write_split(data_path / "splits" / "fold-0.json", split)
 
     selected = [
         rec
@@ -160,28 +157,28 @@ def check_chbmit(
         },
         "peak_memory_mb": round(peak[0] / (1024.0 * 1024.0), 1),
     }
+    (data_path / "metadata").mkdir()
+    write_json(data_path / "effective_config.json", cfg)
     pd.DataFrame(window_rows).to_parquet(
-        path / "metadata" / "chbmit_seizure_windows.parquet", compression="zstd", index=False
+        data_path / "metadata" / "chbmit_seizure_windows.parquet", compression="zstd", index=False
     )
     _save_run(cfg, run_id, payload, "chbmit_full_coverage.json")
     return payload
 
 
-def check_hmc_test() -> dict:
+def check_hmc_test(run_id: str | None = None) -> dict:
     cfg = with_overrides(load_config("configs/sleep/hmc.yaml"), store_id="hmc-test-coverage-v1")
     channel_level = cfg.get("artifacts", {}).get("clipping_policy") == "channel_level"
     min_valid_channels = int(cfg.get("artifacts", {}).get("min_valid_channels", 1))
     adapter = get_adapter("hmc")
-    run_id = "20261208-hmc-test-coverage"
-    path = run_dir(cfg, run_id)
-    path.mkdir(parents=True, exist_ok=True)
-    for sub in ("metadata", "logs", "splits"):
-        (path / sub).mkdir(parents=True, exist_ok=True)
-    write_json(path / "effective_config.json", cfg)
+    run_id = run_id or "20261208-hmc-test-coverage"
+    data_path = preprocessed_dir(cfg, run_id)
+    if data_path.exists() or run_dir(cfg, run_id).exists():
+        raise FileExistsError(f"{run_id} already exists; use a new Run ID")
     stop, peak = _start_peak_monitor()
     inventory = adapter.inventory(cfg)
     split = build_split(cfg, inventory)
-    write_split(path / "splits" / "fold-0.json", split)
+    write_split(data_path / "splits" / "fold-0.json", split)
     recordings = [rec for rec in inventory.recordings if rec.unit_id in set(split["test"])]
     records = []
     for index, rec in enumerate(recordings, start=1):
@@ -251,7 +248,7 @@ def check_hmc_test() -> dict:
     return payload
 
 
-def check_bci(dataset: str) -> dict:
+def check_bci(dataset: str, run_id: str | None = None) -> dict:
     cfg = load_config(dataset_config(dataset))
     adapter = get_adapter(dataset)
     inventory = adapter.inventory(cfg)
@@ -267,7 +264,7 @@ def check_bci(dataset: str) -> dict:
             }
         )
     frame = pd.DataFrame(rows)
-    run_id = f"20261208-{dataset}-loso-coverage"
+    run_id = run_id or f"20261208-{dataset}-loso-coverage"
     payload = {
         "dataset": dataset,
         "run_id": run_id,
@@ -373,8 +370,11 @@ def check_nmt(run_id: str | None = None) -> dict:
         },
         "notes": "Channel names are checked per recording by the loader during full preprocessing; this gate uses sidecar metadata.",
     }
-    path = _save_run(cfg, run_id, payload, "nmt_coverage.json")
-    write_split(path / "splits" / "fold-0.json", split)
+    data_path = preprocessed_dir(cfg, run_id)
+    if data_path.exists():
+        raise FileExistsError(f"{run_id} already exists; use a new Run ID")
+    _save_run(cfg, run_id, payload, "nmt_coverage.json")
+    write_split(data_path / "splits" / "fold-0.json", split)
     return payload
 
 
@@ -397,11 +397,11 @@ def main() -> None:
             min_valid_channels=args.min_valid_channels,
         )
     elif args.dataset == "hmc":
-        result = check_hmc_test()
+        result = check_hmc_test(args.run_id)
     elif args.dataset == "nmt":
         result = check_nmt(args.run_id)
     else:
-        result = check_bci(args.dataset)
+        result = check_bci(args.dataset, args.run_id)
     print(json.dumps(result, indent=2, ensure_ascii=False))
 
 

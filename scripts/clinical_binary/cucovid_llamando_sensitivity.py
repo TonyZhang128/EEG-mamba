@@ -12,7 +12,13 @@ import pandas as pd
 from sklearn.metrics import balanced_accuracy_score, f1_score, roc_auc_score
 
 from src.common.baselines.linear_svc import decision_baseline, fit_baseline
-from src.common.preprocess.config import load_config, run_dir, with_overrides, write_json
+from src.common.preprocess.config import (
+    load_config,
+    preprocessed_dir,
+    run_dir,
+    with_overrides,
+    write_json,
+)
 from src.common.preprocess.pipeline import (
     _start_peak_monitor,
     _write_source_snapshot,
@@ -87,26 +93,31 @@ def main() -> None:
     adapter = get_adapter("cucovid")
     run_id = args.run_id or datetime.now().strftime("%Y%m%d-%H%M%S") + "_cucovid-llamando-sensitivity"
     run_path = run_dir(cfg, run_id)
-    run_path.mkdir(parents=True, exist_ok=True)
-    for sub in ("splits", "masks", "features", "metadata", "logs"):
+    data_path = preprocessed_dir(cfg, run_id)
+    if data_path.exists() or run_path.exists():
+        raise FileExistsError(f"{run_id} already exists; use a new Run ID")
+    for sub in ("metadata", "logs"):
         (run_path / sub).mkdir(parents=True, exist_ok=True)
+    for sub in ("splits", "masks", "features"):
+        (data_path / sub).mkdir(parents=True, exist_ok=True)
     write_json(run_path / "effective_config.json", cfg)
+    write_json(data_path / "effective_config.json", cfg)
     stop_monitor, peak = _start_peak_monitor()
 
     inventory = adapter.inventory(cfg)
     split = build_split(cfg, inventory)
-    write_split(run_path / "splits" / "fold-0.json", split)
+    write_split(data_path / "splits" / "fold-0.json", split)
     recordings = inventory.recordings
     manifest = build_or_open_store(cfg, recordings, adapter.load_recording, force=args.force_store)
     windows = windows_for_recordings(cfg, adapter, manifest, recordings)
     index = pd.DataFrame([w.as_row() for w in windows])
-    index.to_parquet(run_path / "index.parquet", compression="zstd", index=False)
+    index.to_parquet(data_path / "index.parquet", compression="zstd", index=False)
 
     extraction = extract_features(cfg, manifest, recordings, windows)
     masks_a3 = pd.concat(extraction["accumulators"]["masks"]["A3"], ignore_index=True)
-    masks_a3.to_parquet(run_path / "masks" / "A3.parquet", compression="zstd", index=False)
+    masks_a3.to_parquet(data_path / "masks" / "A3.parquet", compression="zstd", index=False)
     features = pd.concat(extraction["accumulators"]["A3"]["B1"], ignore_index=True)
-    features.to_parquet(run_path / "features" / "B1_A3.parquet", compression="zstd", index=False)
+    features.to_parquet(data_path / "features" / "B1_A3.parquet", compression="zstd", index=False)
 
     split_of = {unit: name for name in ("train", "val", "test") for unit in split[name]}
     group_of = {unit.unit_id: unit.labels["group"] for unit in inventory.units}

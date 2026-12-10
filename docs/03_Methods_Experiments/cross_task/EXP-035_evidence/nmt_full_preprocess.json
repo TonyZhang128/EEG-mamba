@@ -124,7 +124,7 @@
   "n_units": 2417,
   "peak_memory_mb": 5497.2,
   "run_id": "20261208-nmt-full-preprocess",
-  "run_path": "/Users/zinnia/research/dataset/nmt/runs/20261208-nmt-full-preprocess/run.json",
+  "run_path": "/Users/zinnia/research/EEG-mamba/runs/20261208-nmt-full-preprocess/run.json",
   "split_sha256": "5e3d0ee7b0ce6665e227d6038f7a87cda40c349a7201e274dbf0708d0cde85d8",
   "status": "ok",
   "store_id": "nmt-full-v1",

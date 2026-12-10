@@ -13,7 +13,7 @@ from sklearn.metrics import balanced_accuracy_score, f1_score
 from sklearn.model_selection import StratifiedKFold
 
 from src.common.baselines.linear_svc import fit_baseline, predict_baseline
-from src.common.preprocess.config import load_config, run_dir, write_json
+from src.common.preprocess.config import load_config, preprocessed_dir, run_dir, write_json
 from src.common.preprocess.pipeline import _write_source_snapshot
 from src.registry import get_adapter
 
@@ -63,11 +63,14 @@ def main() -> None:
     args = parser.parse_args()
 
     cfg = load_config("configs/seizure/chbmit.yaml")
-    preprocess_path = run_dir(cfg, args.preprocess_run)
+    preprocess_path = preprocessed_dir(cfg, args.preprocess_run)
     run_id = args.run_id or datetime.now().strftime("%Y%m%d-%H%M%S") + "_chbmit-primary-cv"
     path = run_dir(cfg, run_id)
-    path.mkdir(parents=True, exist_ok=True)
-    for sub in ("metadata", "logs", "splits"):
+    data_path = preprocessed_dir(cfg, run_id)
+    if data_path.exists() or path.exists():
+        raise FileExistsError(f"{run_id} already exists; use a new Run ID")
+    path.mkdir(parents=True)
+    for sub in ("metadata", "logs"):
         (path / sub).mkdir(parents=True, exist_ok=True)
 
     index = pd.read_parquet(preprocess_path / "index.parquet").sort_values("window_id")
@@ -110,7 +113,7 @@ def main() -> None:
 
     # Save fold assignment metadata without huge index arrays.
     write_json(
-        path / "splits" / "cv.json",
+        data_path / "splits" / "cv.json",
         {
             "protocol": "BP-002 v1.2",
             "seeds": seeds,

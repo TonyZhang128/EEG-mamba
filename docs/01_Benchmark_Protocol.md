@@ -233,7 +233,7 @@ CHB 启用 B1（log band power + Hjorth）与 B1a（仅 log band power）；B2 �
 | 项目 | 规则 / 证据 |
 | --- | --- |
 | 最低覆盖 | 每个纳入的测试 patient 在完整预处理下至少 5 个发作窗口，且发作窗口保留率 ≥ 50%；不足者在该臂剔除并报告 |
-| 当前证据 | Primary 22/22 通过；最低保留率 64.06%（chb05），最低有效发作窗口 49（chb16）。chb09 62/139（44.6%）归档 Exploratory。队列与窗口计数见 `runs/20261208-chbmit-cohort-v12/metadata/chbmit_cohort.json` |
+| 当前证据 | Primary 22/22 通过；最低保留率 64.06%（chb05），最低有效发作窗口 49（chb16）。chb09 62/139（44.6%）归档 Exploratory。队列与窗口计数见 `data/chbmit/preprocessed/20261208-chbmit-cohort-v12/metadata/chbmit_cohort.json` |
 | 敏感性 | C ∈ {0.1, 1, 10} 仅用训练/验证集；主分析 C=1.0 |
 
 ### 3.8 来源与版本

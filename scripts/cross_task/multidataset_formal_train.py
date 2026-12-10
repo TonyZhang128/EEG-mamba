@@ -16,8 +16,8 @@ from src.common.baselines.linear_svc import decision_baseline, fit_baseline, pre
 from src.common.features.riemannian import fit_tangent, transform_tangent
 from src.common.preprocess.config import (
     dataset_config,
-    full_preprocess_dir,
     load_config,
+    preprocessed_dir,
     run_dir,
     write_json,
 )
@@ -269,10 +269,10 @@ def main() -> None:
     args = parser.parse_args()
 
     cfg = load_config(dataset_config(args.dataset))
-    preprocess_path = full_preprocess_dir(cfg, args.preprocess_run)
+    preprocess_path = preprocessed_dir(cfg, args.preprocess_run)
     run_id = args.run_id or datetime.now().strftime("%Y%m%d-%H%M%S") + f"_{args.dataset}-formal"
     path = run_dir(cfg, run_id)
-    path.mkdir(parents=True, exist_ok=args.dataset != "bci2a")
+    path.mkdir(parents=True)
     (path / "metadata").mkdir(parents=True, exist_ok=True)
     (path / "logs").mkdir(parents=True, exist_ok=True)
     output = {

@@ -68,7 +68,7 @@
     }
   },
   "run_id": "20261208-nmt-formal-b1",
-  "run_path": "/Users/zinnia/research/dataset/nmt/runs/20261208-nmt-formal-b1/metrics.json",
+  "run_path": "/Users/zinnia/research/EEG-mamba/runs/20261208-nmt-formal-b1/metrics.json",
   "train_window_cap": {
     "max": 100000,
     "used": 100000
