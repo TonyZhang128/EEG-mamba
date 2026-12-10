@@ -1,6 +1,6 @@
 # EXP-025 · 可逐批查看的独立验证
 
-状态：本地规划仿真已完成。关联 [EXP-024](EXP-024.md)、[M-009](Method.md)。
+状态：本地规划仿真已完成。关联 [EXP-024](EXP-024_equivalence_conditional_power.md)、[M-009](Method.md)。
 
 ## 目标与理论
 

@@ -1,6 +1,6 @@
 # EXP-028 · 重复评分的两种生成机制
 
-状态：已完成。关联 [EXP-016](EXP-016.md)、[M-009](Method.md)。
+状态：已完成。关联 [EXP-016](EXP-016_latent_additivity_vs_logit.md)、[M-009](Method.md)。
 
 ## 目标与判定
 

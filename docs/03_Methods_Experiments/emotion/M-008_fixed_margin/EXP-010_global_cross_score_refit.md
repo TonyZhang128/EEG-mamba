@@ -1,6 +1,6 @@
 # EXP-010 · 完整零样本重拟合的全局交叉分数检验
 
-状态：本地实验已完成，独立队列待验证。关联 [M-008](Method.md)、[EXP-009](EXP-009.md)。
+状态：本地实验已完成，独立队列待验证。关联 [M-008](Method.md)、[EXP-009](EXP-009_independent_validation_power.md)。
 
 ## 动机与假设
 

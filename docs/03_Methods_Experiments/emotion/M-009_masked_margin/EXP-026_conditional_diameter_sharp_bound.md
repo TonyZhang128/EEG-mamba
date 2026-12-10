@@ -1,6 +1,6 @@
 # EXP-026 · 基于条件空间直径的锐敏感性界
 
-状态：穷举与本地复算已完成。关联 [M-009](Method.md)、[EXP-012](EXP-012.md)。
+状态：穷举与本地复算已完成。关联 [M-009](Method.md)、[EXP-012](EXP-012_missing_trial_conditional_information.md)。
 
 ## 理论
 

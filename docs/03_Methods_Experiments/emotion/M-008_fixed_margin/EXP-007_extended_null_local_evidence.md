@@ -1,6 +1,6 @@
 # EXP-007 · 扩展零假设与局部证据压力测试
 
-状态：本地实验已完成，独立队列待验证。关联 [M-008](Method.md)、[EXP-006](EXP-006.md)。
+状态：本地实验已完成，独立队列待验证。关联 [M-008](Method.md)、[EXP-006](EXP-006_table_fixed_margin_dependence.md)。
 
 ## 目的与判定标准
 

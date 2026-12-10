@@ -1,6 +1,6 @@
 # EXP-030 · 独立队列的公开结构核查
 
-状态：结构预检。关联 [EXP-011](../M-008_fixed_margin/EXP-011.md)。
+状态：结构预检。关联 [EXP-011](../M-008_fixed_margin/EXP-011_dreamer_external_validation.md)。
 
 ## 判定
 

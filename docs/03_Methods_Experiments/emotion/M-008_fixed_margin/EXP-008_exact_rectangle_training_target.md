@@ -1,6 +1,6 @@
 # EXP-008 · 精确小矩形训练目标的对照
 
-状态：本地实验已完成，独立队列待验证。关联 [M-008](Method.md)、[EXP-006](EXP-006.md)、[EXP-007](EXP-007.md)。
+状态：本地实验已完成，独立队列待验证。关联 [M-008](Method.md)、[EXP-006](EXP-006_table_fixed_margin_dependence.md)、[EXP-007](EXP-007_extended_null_local_evidence.md)。
 
 ## 假设
 

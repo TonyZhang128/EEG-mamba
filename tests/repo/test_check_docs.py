@@ -122,6 +122,19 @@ def test_new_record_allocates_and_refuses_overwrite(tmp_path):
     assert new_record.next_id(tmp_path, "EXP") == "EXP-002"
 
 
+def test_record_names_require_slug(tmp_path):
+    records = tmp_path / "docs/03_Methods_Experiments/emotion"
+    records.mkdir(parents=True)
+    (records / "EXP-001.md").write_text("# EXP-001\n")
+    method = records / "M-001_demo"
+    method.mkdir()
+    (method / "Method.md").write_text("# M-001\n")
+    errors = check_docs.check_record_names(tmp_path)
+    assert errors and "EXP-001.md" in errors[0]
+    (records / "EXP-001.md").rename(records / "EXP-001_demo.md")
+    assert check_docs.check_record_names(tmp_path) == []
+
+
 def test_completed_record_with_placeholder_is_rejected(tmp_path):
     records = tmp_path / "docs/03_Methods_Experiments"
     records.mkdir(parents=True)

@@ -1,6 +1,6 @@
 # EXP-023 · 全局交叉分数的方向灵敏度
 
-状态：本地实验已完成。关联 [M-009](Method.md)、[EXP-022](EXP-022.md)。
+状态：本地实验已完成。关联 [M-009](Method.md)、[EXP-022](EXP-022_conditional_covariance_global_test.md)。
 
 ## 目标
 

@@ -1,6 +1,6 @@
 # EXP-033 · DEAP 基线校正配对消融
 
-状态：本地 CPU 运行完成。关联 RQ-004、[M-007](Method.md) 与 [EXP-005](EXP-005.md)。
+状态：本地 CPU 运行完成。关联 RQ-004、[M-007](Method.md) 与 [EXP-005](EXP-005_individual_response_discrimination.md)。
 
 ## 目的与判定标准
 
@@ -8,7 +8,7 @@
 
 ## 协议与配置
 
-- 复用 [EXP-005](EXP-005.md) 的 20 个被试 × 视频留出矩形、训练矩形内标准化、整段刺激 DE、固定条件模型与正则、以及 4,999 次双向簇重采样。两臂共用相同 quartet 和重采样权重。仅替换基线校正方式。
+- 复用 [EXP-005](EXP-005_individual_response_discrimination.md) 的 20 个被试 × 视频留出矩形、训练矩形内标准化、整段刺激 DE、固定条件模型与正则、以及 4,999 次双向簇重采样。两臂共用相同 quartet 和重采样权重。仅替换基线校正方式。
 - 本次是 DEAP 探索性敏感性分析。原数据已经用于模型开发和历史评价。
 - 从项目根目录执行 `python -m tools.emotion.deap_baseline_ablation --reference-run runs/exp-005/20261202-183849_conditional-eeg_2933e89e`。有效参数、源配置指纹、种子、设备以 [Run 配置](../../../../runs/exp-033/20261204-150956_deap-baseline-ablation_d6e28f2d/config.json) 为准。
 

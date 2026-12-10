@@ -10,4 +10,4 @@
 | [EXP-004 · EEGMamba 正式基线](../03_Methods_Experiments/emotion/EXP-004_eegmamba_baseline.md#训练与验证-loss) | 四组协议与任务的五种子 Loss 和试次混淆矩阵。 |
 | [EXP-014 · EEGMamba 配对复算](../03_Methods_Experiments/emotion/EXP-014_eegmamba_paired.md#结果) | Macro-F1 配对差值与区间。 |
 | [EXP-015 · 双轴留出校准](../03_Methods_Experiments/emotion/EXP-015_eegmamba_probability.md#结果) | 校准前后的 Brier 分数配对差值与区间。 |
-| [EXP-032 · 位置漂移仿真](../03_Methods_Experiments/emotion/M-009_masked_margin/EXP-032.md#结果) | 零效应的仿真拒绝率。 |
+| [EXP-032 · 位置漂移仿真](../03_Methods_Experiments/emotion/M-009_masked_margin/EXP-032_playback_position_drift_audit.md#结果) | 零效应的仿真拒绝率。 |

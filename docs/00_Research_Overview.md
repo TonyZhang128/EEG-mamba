@@ -67,7 +67,7 @@ RQ-001～RQ-004 经确认研究价值不足，于 2026-12-09 停止，不再补�
 - 2026-12-03：RQ-004 推进缺失、评分链接、条件置信集合与功效分析；DREAMER 本地入口验证，FACED/DENS 仅结构预检。
 - 2026-12-03：RQ-003 正式配对包完成。跨被试 valence +0.0230 的 95% CI 跨零，被试内两项为负；Brier 优势经双轴校准后收窄。 [配对复算](03_Methods_Experiments/emotion/EXP-014_eegmamba_paired.md) · [校准](03_Methods_Experiments/emotion/EXP-015_eegmamba_probability.md)
 - 2026-12-02：RQ-004 推进固定边际、压力测试、精确对照与全局重拟合；DREAMER 未获授权。
-- 2026-12-02：转入实证研究，暂停稿件更新；新增被试×视频双重留出，DE 配置未建立相对 0.5 的增益。 [EXP-005](03_Methods_Experiments/emotion/M-007_conditional_eeg/EXP-005.md)
+- 2026-12-02：转入实证研究，暂停稿件更新；新增被试×视频双重留出，DE 配置未建立相对 0.5 的增益。 [EXP-005](03_Methods_Experiments/emotion/M-007_conditional_eeg/EXP-005_individual_response_discrimination.md)
 - 2026-12-02：RQ-002 固定预测复算与 FAT 选模对照完成，形成 ICML 2027 匿名稿。
 - 2026-12-02：EXP-003 补齐 5 seeds 与 arousal；FAT/Conformer 仍与文献 90% 有差距；全被试合并仅 2/10 折。 [EXP-003](03_Methods_Experiments/emotion/EXP-003_deap_gap_analysis.md)
 - 2026-12-02：DEAP 基准协议 v2.2 接入 EEGMamba；20/20 Run 完成。被试内低于最强基线，跨被试 valence 略高、arousal 略低。 [EXP-004](03_Methods_Experiments/emotion/EXP-004_eegmamba_baseline.md)

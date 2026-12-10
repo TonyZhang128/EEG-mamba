@@ -1,6 +1,6 @@
 # EXP-019 · 独立队列尺寸与冻结尺度的功效规划
 
-状态：本地运行已完成。关联 [M-009](Method.md)、[EXP-011](../M-008_fixed_margin/EXP-011.md)。
+状态：本地运行已完成。关联 [M-009](Method.md)、[EXP-011](../M-008_fixed_margin/EXP-011_dreamer_external_validation.md)。
 
 ## 目标
 

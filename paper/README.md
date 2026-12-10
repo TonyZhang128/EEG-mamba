@@ -2,7 +2,7 @@
 
 **When Scoring Changes the Winner in EEG Emotion Recognition**
 
-2026-12-02 起暂停投稿与写作。此目录保留前一轮评估审计稿件。当前实证工作见 [EXP-005](../docs/03_Methods_Experiments/emotion/M-007_conditional_eeg/EXP-005.md)。
+2026-12-02 起暂停投稿与写作。此目录保留前一轮评估审计稿件。当前实证工作见 [EXP-005](../docs/03_Methods_Experiments/emotion/M-007_conditional_eeg/EXP-005_individual_response_discrimination.md)。
 
 稿件按 ICML 2027 的 **Datasets, Evaluations and Benchmarks** 类别准备。主结果是 DEAP 在固定预测下的评分与排序敏感性审计，论据来自既有的九种配置、两项任务和两种评估协议。EEGMamba 暂无正式结果，稿件没有用 Smoke Test 推断性能。
 

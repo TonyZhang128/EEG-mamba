@@ -1,6 +1,6 @@
 # EXP-031 · FACED 播放分块的样本计划
 
-状态：本地仿真已完成。关联 [EXP-030](EXP-030.md)。
+状态：本地仿真已完成。关联 [EXP-030](EXP-030_external_cohort_structure_audit.md)。
 
 ## 目标
 

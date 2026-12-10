@@ -1,6 +1,6 @@
 # EXP-029 · 便携共通电极方案的同域双重留出
 
-状态：已完成。关联 [EXP-011](../M-008_fixed_margin/EXP-011.md)。
+状态：已完成。关联 [EXP-011](../M-008_fixed_margin/EXP-011_dreamer_external_validation.md)。
 
 ## 目标
 

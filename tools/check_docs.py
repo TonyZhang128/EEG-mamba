@@ -295,6 +295,25 @@ def check_records(root: Path) -> list[str]:
     return errors
 
 
+def check_record_names(root: Path) -> list[str]:
+    """Record files and directories must pair the ID with a short name."""
+    errors = []
+    records = root / "docs/03_Methods_Experiments"
+    if not records.is_dir():
+        return errors
+    exp_name = re.compile(r"EXP-\d{3}_[a-z0-9]+(?:_[a-z0-9]+)*\.md")
+    method_name = re.compile(r"M-\d{3}_[a-z0-9]+(?:_[a-z0-9]+)*")
+    for path in sorted(records.rglob("EXP-*.md")):
+        if not exp_name.fullmatch(path.name):
+            errors.append(f"{_relative(root, path)}: name must be EXP-xxx_<slug>.md")
+    for path in sorted(records.rglob("Method.md")):
+        if not method_name.fullmatch(path.parent.name):
+            errors.append(
+                f"{_relative(root, path.parent)}: name must be M-xxx_<slug>"
+            )
+    return errors
+
+
 def check_results_matrix(root: Path) -> list[str]:
     from tools.build_results_matrix import FIELDS
 
@@ -314,6 +333,7 @@ def run_all(root: Path = ROOT) -> list[str]:
         + check_agent_contract(root)
         + check_templates(root)
         + check_records(root)
+        + check_record_names(root)
         + check_results_matrix(root)
     )
 

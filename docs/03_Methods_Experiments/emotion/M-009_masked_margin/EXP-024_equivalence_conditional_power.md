@@ -1,6 +1,6 @@
 # EXP-024 · 等效性设计的条件功效
 
-状态：本地规划仿真已完成。关联 [EXP-018](EXP-018.md)、[M-009](Method.md)。
+状态：本地规划仿真已完成。关联 [EXP-018](EXP-018_fixed_direction_small_effect.md)、[M-009](Method.md)。
 
 ## 目标
 

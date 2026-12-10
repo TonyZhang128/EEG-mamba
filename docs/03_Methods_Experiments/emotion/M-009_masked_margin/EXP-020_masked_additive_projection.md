@@ -1,6 +1,6 @@
 # EXP-020 · 掩码上的可加投影和尺度敏感性
 
-状态：本地实验已完成。关联 [M-009](Method.md)、[EXP-019](EXP-019.md)。
+状态：本地实验已完成。关联 [M-009](Method.md)、[EXP-019](EXP-019_external_power_frozen_scale.md)。
 
 ## 目标与判定
 
