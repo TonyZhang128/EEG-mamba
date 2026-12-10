@@ -25,14 +25,15 @@ def parse_rows(text: str) -> list[dict]:
         cells = [cell.strip() for cell in line.strip("|").split("|")]
         if len(cells) != 10:
             raise ValueError(f"invalid dataset row: {line}")
-        dataset_id, _, task, unit, channels, rates, windows, store, _, _ = cells
+        dataset_id, _, task, unit, channels, rates, windows, size, _, _ = cells
         task_link = re.fullmatch(r"\[[^]]+\]\((03_\d+_[a-z_]+\.md)\)", task)
         unit_count = re.fullmatch(r"(subject|patient) / (\d+)(?: Primary)?", unit)
         channel_count = re.match(r"\d+", channels)
         rate_pair = re.fullmatch(r"(\d+)→(\d+) Hz", rates)
         window_pair = re.fullmatch(r"(\d+(?:\.\d+)?) / (\d+(?:\.\d+)?)", windows)
-        if not all((task_link, unit_count, channel_count, rate_pair, window_pair)):
-            raise ValueError(f"invalid task, units or signal values for {dataset_id}")
+        size_gb = re.fullmatch(r"\d+\.\d{2}", size)
+        if not all((task_link, unit_count, channel_count, rate_pair, window_pair, size_gb)):
+            raise ValueError(f"invalid task, units, signal values or size for {dataset_id}")
         rows.append(
             {
                 "dataset_id": dataset_id.strip("`"),
@@ -44,7 +45,7 @@ def parse_rows(text: str) -> list[dict]:
                 "sfreq": int(rate_pair[2]),
                 "window_s": float(window_pair[1]),
                 "step_s": float(window_pair[2]),
-                "store_id": store.strip("`"),
+                "size_gb": float(size_gb[0]),
             }
         )
     return rows
@@ -107,13 +108,12 @@ def main() -> int:
                     continue
                 if row[field] != expected:
                     errors.append(f"{dataset_id}.{field}: doc={row[field]} catalog={expected}")
-            for field in ("store_id", "unit"):
-                expected = source.get(field)
-                # The local catalog may label NMT by its 1:1 evaluation recording.
-                if dataset_id == "nmt" and field == "unit" and expected == "recording":
-                    expected = "subject"
-                if row[field] != expected:
-                    errors.append(f"{dataset_id}.{field}: doc={row[field]} catalog={expected}")
+            # The local catalog may label NMT by its 1:1 evaluation recording.
+            expected_unit = source.get("unit")
+            if dataset_id == "nmt" and expected_unit == "recording":
+                expected_unit = "subject"
+            if row["unit"] != expected_unit:
+                errors.append(f"{dataset_id}.unit: doc={row['unit']} catalog={expected_unit}")
 
     if not all(protocol in index for protocol in ("BP-001", "BP-002")):
         errors.append("Benchmark index is missing the BP-001/BP-002 historical mapping")
