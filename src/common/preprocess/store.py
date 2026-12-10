@@ -97,7 +97,10 @@ def _array_sha256(codes: np.ndarray) -> str:
 
 
 def store_sha256(manifest: dict) -> str:
-    body = {k: v for k, v in manifest.items() if k != "store_sha256"}
+    # created_utc is build metadata; the hash must describe store content so a
+    # force rebuild is byte-identical for verification.
+    volatile = {"store_sha256", "created_utc"}
+    body = {k: v for k, v in manifest.items() if k not in volatile}
     return sha256_text(canonical_json(body))
 
 
