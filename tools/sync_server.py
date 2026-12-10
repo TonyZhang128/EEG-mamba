@@ -5,7 +5,7 @@ source code, the lockfile, the processed DEAP cache and the EEGMamba checkpoint.
 Run records come back; weights and tensorboards stay on the server.
 
 The server replica has no `.git`. `up` writes `.source-state.json` with the local
-commit/dirty state, and `src/utils/env.py` reads it when Git is unavailable.
+commit/dirty state, and `src/common/utils/env.py` reads it when Git is unavailable.
 """
 
 from __future__ import annotations

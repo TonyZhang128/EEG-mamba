@@ -6,10 +6,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.dataset.deap import load_deap_cache
-from src.evaluation.margin_sensitivity import observed_interaction
-from src.models.deap_conditional import fit_trial_logit
-from src.utils.env import sha256
+from src.common.utils.env import sha256
+from src.tasks.emotion.dataset.deap import load_deap_cache
+from src.tasks.emotion.evaluation.margin_sensitivity import observed_interaction
+from src.tasks.emotion.models.deap_conditional import fit_trial_logit
 from tools.emotion.deap_diagnostic_run import dump, load, recording, verify
 from tools.emotion.deap_fixed_margin import mean_exp, table_statistics
 from tools.emotion.deap_fixed_margin_sites import subgroup_indices

@@ -70,7 +70,7 @@ DEAP 使用 LibEER 风格的 1 s 窗口、DE/PSD 特征；与六任务的四档�
 
 ```bash
 cd /Users/zinnia/research/EEG-mamba
-uv run --locked python tools/build_results_matrix.py
+uv run --locked python -m tools.build_results_matrix
 ```
 
 新增方法时，在 `tools/build_results_matrix.py` 中增加一个 `method_family` 和对应的指标提取；不要手工改 CSV。

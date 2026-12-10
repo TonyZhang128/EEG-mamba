@@ -9,11 +9,11 @@ import pandas as pd
 import yaml
 from sklearn.preprocessing import StandardScaler
 
-from src.dataset.deap import TASK_TO_INDEX, load_deap_cache
-from src.dataset.deap_benchmark import correct_trial
-from src.dataset.deap_features import extract_features
-from src.models.deap_conditional import difference, fit_trial_logit, quartets
-from src.utils.env import sha256
+from src.common.utils.env import sha256
+from src.tasks.emotion.dataset.deap import TASK_TO_INDEX, load_deap_cache
+from src.tasks.emotion.dataset.deap_benchmark import correct_trial
+from src.tasks.emotion.dataset.deap_features import extract_features
+from src.tasks.emotion.models.deap_conditional import difference, fit_trial_logit, quartets
 from tools.emotion.deap_diagnostic_run import dump, recording
 
 CONFIG = Path("configs/emotion/deap_conditional.yaml")

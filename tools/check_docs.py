@@ -165,7 +165,7 @@ def check_ids(root: Path) -> list[str]:
     seen: dict[str, str] = {}
     for path in tracked_markdown(root):
         rel = _relative(root, path)
-        if _skipped(rel) or _relative(root, path.parent) != "docs/03_Methods_Experiments":
+        if _skipped(rel) or not rel.startswith("docs/03_Methods_Experiments/"):
             continue
         match = re.match(r"EXP-(\d{3})", path.name)
         if not match:
@@ -234,6 +234,7 @@ def check_agent_contract(root: Path) -> list[str]:
         for group in hooks
         for hook in group.get("hooks", [])
         if "guard_runs.py" in hook.get("command", "")
+        or "tools.guard_runs" in hook.get("command", "")
     ]
     if not guard:
         errors.append(".claude/settings.json: guard_runs.py PreToolUse hook missing")

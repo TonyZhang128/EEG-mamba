@@ -10,9 +10,9 @@ import numpy as np
 import pandas as pd
 from scipy.special import expit
 
-from src.evaluation.fixed_margin import MarginFiber
-from src.evaluation.margin_sensitivity import sensitivity_p, support_dimension
-from src.utils.env import sha256
+from src.common.utils.env import sha256
+from src.tasks.emotion.evaluation.fixed_margin import MarginFiber
+from src.tasks.emotion.evaluation.margin_sensitivity import sensitivity_p, support_dimension
 from tools.emotion.deap_diagnostic_run import dump, recording
 
 OUTPUT = Path("runs/exp-013")

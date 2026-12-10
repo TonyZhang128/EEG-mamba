@@ -6,8 +6,8 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from src.dataset.deap_benchmark import correct_trial
-from src.dataset.deap_features import extract_features
+from src.tasks.emotion.dataset.deap_benchmark import correct_trial
+from src.tasks.emotion.dataset.deap_features import extract_features
 
 
 def feature_bank(cache, subjects, kinds, *, seconds=1, include_base=False):

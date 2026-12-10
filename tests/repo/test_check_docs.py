@@ -13,7 +13,7 @@ def agent_root(tmp_path):
         "permissions": {"ask": list(check_docs.REQUIRED_ASKS), "deny": []},
         "hooks": {
             "PreToolUse": [
-                {"matcher": "Write", "hooks": [{"command": "python3 tools/guard_runs.py"}]}
+                {"matcher": "Write", "hooks": [{"command": "python -m tools.guard_runs"}]}
             ]
         },
     }
@@ -114,11 +114,11 @@ def test_new_record_allocates_and_refuses_overwrite(tmp_path):
     )
     (tmp_path / ".agents/templates/Experiment.md").write_text("# EXP-xxx：实验名称\n")
 
-    method = new_record.create_method(tmp_path, "demo", "演示方法")
+    method = new_record.create_method(tmp_path, "emotion", "demo", "演示方法")
     assert method.read_text().startswith("# M-001：演示方法")
-    experiment = new_record.create_experiment(tmp_path, "M-001_demo", "演示实验")
+    experiment = new_record.create_experiment(tmp_path, "M-001_demo", "demo", "演示实验")
     assert experiment.read_text().startswith("# EXP-001：演示实验")
-    assert "| EXP-001 | 演示实验 | [EXP-001](EXP-001.md) |" in method.read_text()
+    assert "| EXP-001 | 演示实验 | [EXP-001](EXP-001_demo.md) |" in method.read_text()
     assert new_record.next_id(tmp_path, "EXP") == "EXP-002"
 
 

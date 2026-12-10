@@ -1,7 +1,7 @@
 """将 DEAP 预处理版 .mat 转换为 float32 numpy 缓存。
 
 用法：
-    uv run --locked python tools/emotion/prepare_deap.py \
+    uv run --locked python -m tools.emotion.prepare_deap \
         --raw-dir data/deapdata --out-dir data/processed/deap
 
 输出：

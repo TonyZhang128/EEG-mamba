@@ -11,9 +11,9 @@ import pandas as pd
 import yaml
 from threadpoolctl import threadpool_limits
 
-from src.dataset.deap import load_deap_cache
-from src.training.deap_classical import fit_model, probabilities
-from src.utils.env import sha256
+from src.common.utils.env import sha256
+from src.tasks.emotion.dataset.deap import load_deap_cache
+from src.tasks.emotion.training.deap_classical import fit_model, probabilities
 from tools.emotion.deap_diagnostic_data import feature_bank, frames
 from tools.emotion.deap_diagnostic_run import dump, indices, load, recording, references
 

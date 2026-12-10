@@ -22,8 +22,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from src.scheduler.artifacts import verify_manifest  # noqa: E402
-from src.scheduler.store import Store  # noqa: E402
+from src.common.scheduler.artifacts import verify_manifest  # noqa: E402
+from src.common.scheduler.store import Store  # noqa: E402
 
 CPU_WORKER = """
 import os, pathlib, time
@@ -95,7 +95,7 @@ def cli(config: Path, state: Path, *args: str) -> subprocess.CompletedProcess:
     command = [
         sys.executable,
         "-m",
-        "src.scheduler",
+        "src.common.scheduler",
         "--config",
         str(config),
         "--state-dir",

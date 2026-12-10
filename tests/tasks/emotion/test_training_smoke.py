@@ -1,8 +1,8 @@
 import numpy as np
 import torch
 
-from src.dataset.deap import FoldTensors
-from src.training.loop import train_and_evaluate
+from src.tasks.emotion.dataset.deap import FoldTensors
+from src.tasks.emotion.training.loop import train_and_evaluate
 
 
 def _synthetic_fold(n_train: int = 8, n_test: int = 4, channels: int = 32, length: int = 256):

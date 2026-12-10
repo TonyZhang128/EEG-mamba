@@ -25,7 +25,7 @@ EEG Conformer 用卷积前端保留局部时域与空间滤波的归纳偏置，
 
 ## 实现细节
 
-- 代码入口：`src/models/deap_baselines.py` 的 `RAW_MODELS["eegconformer"]`。
+- 代码入口：`src/tasks/emotion/models/deap_baselines.py` 的 `RAW_MODELS["eegconformer"]`。
 - 配置：`configs/emotion/deap.yaml` 的 `experiments.eegconformer`；`regularized` 候选降低通道数、深度与学习率。
 - 依赖：Braindecode 1.2.0（已锁定），无新增依赖。
 - 设备：训练与评估沿用 DEAP 基准协议的 `training.device`，本机为 MPS。

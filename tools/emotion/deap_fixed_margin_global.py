@@ -6,9 +6,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.dataset.deap import load_deap_cache
-from src.evaluation.fixed_margin import MarginFiber, interaction
-from src.utils.env import sha256
+from src.common.utils.env import sha256
+from src.tasks.emotion.dataset.deap import load_deap_cache
+from src.tasks.emotion.evaluation.fixed_margin import MarginFiber, interaction
 from tools.emotion.deap_conditional_eeg import extract_trial_views
 from tools.emotion.deap_conditional_peripheral import read_trials
 from tools.emotion.deap_diagnostic_run import dump, load, recording, verify

@@ -9,11 +9,11 @@ import yaml
 from scipy.special import expit
 from sklearn.preprocessing import StandardScaler
 
-from src.dataset.deap import TASK_TO_INDEX, load_deap_cache
-from src.evaluation.fixed_margin import MarginFiber, log_e
-from src.models.deap_conditional import difference, fit_trial_logit, quartets
-from src.models.fixed_margin_probe import fit_tile_probe
-from src.utils.env import sha256
+from src.common.utils.env import sha256
+from src.tasks.emotion.dataset.deap import TASK_TO_INDEX, load_deap_cache
+from src.tasks.emotion.evaluation.fixed_margin import MarginFiber, log_e
+from src.tasks.emotion.models.deap_conditional import difference, fit_trial_logit, quartets
+from src.tasks.emotion.models.fixed_margin_probe import fit_tile_probe
 from tools.emotion.deap_conditional_eeg import CONFIG as CONDITIONAL_CONFIG
 from tools.emotion.deap_conditional_eeg import extract_trial_views
 from tools.emotion.deap_diagnostic_run import dump, load, recording, verify

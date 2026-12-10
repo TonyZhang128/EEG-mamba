@@ -2,21 +2,21 @@ from __future__ import annotations
 
 import numpy as np
 
-from src.baselines.linear_svc import fit_baseline
-from src.features.bandpower import bandpower, flatten_features, hjorth
-from src.features.riemannian import (
+from src.common.baselines.linear_svc import fit_baseline
+from src.common.features.bandpower import bandpower, flatten_features, hjorth
+from src.common.features.riemannian import (
     covariance_names,
     covariance_vectors,
     fit_tangent,
     transform_tangent,
 )
-from src.preprocess.arms import zscore_windows
-from src.preprocess.masks import (
+from src.common.preprocess.arms import zscore_windows
+from src.common.preprocess.masks import (
     all_valid_frame,
     mask_frame,
     window_reasons,
 )
-from src.preprocess.types import Window
+from src.common.preprocess.types import Window
 
 BANDS = {"delta": (0.5, 4.0), "theta": (4.0, 8.0), "alpha": (8.0, 14.0), "beta": (14.0, 30.0), "gamma": (30.0, 45.0)}
 

@@ -3,9 +3,9 @@ from itertools import product
 import numpy as np
 from scipy.special import logsumexp
 
-from src.evaluation.fixed_margin import log_e
-from src.evaluation.margin_confidence import DirectionalBlock, confidence_set
-from src.evaluation.ordinal_margin import OrdinalFiber
+from src.tasks.emotion.evaluation.fixed_margin import log_e
+from src.tasks.emotion.evaluation.margin_confidence import DirectionalBlock, confidence_set
+from src.tasks.emotion.evaluation.ordinal_margin import OrdinalFiber
 
 
 def exact_ordinal_tables(y, mask):

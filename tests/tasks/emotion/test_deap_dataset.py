@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from src.dataset.deap import binarize_labels, load_deap_cache, make_folds
+from src.tasks.emotion.dataset.deap import binarize_labels, load_deap_cache, make_folds
 
 CACHE = Path("data/processed/deap/X_eeg.npy")
 requires_cache = pytest.mark.skipif(not CACHE.is_file(), reason="DEAP cache not available")

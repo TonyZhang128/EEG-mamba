@@ -6,8 +6,11 @@ import numpy as np
 import pandas as pd
 from scipy.special import expit
 
-from src.evaluation.fixed_margin import MarginFiber, interaction
-from src.evaluation.margin_sensitivity import sensitivity_p, sharp_cellwise_oscillation
+from src.tasks.emotion.evaluation.fixed_margin import MarginFiber, interaction
+from src.tasks.emotion.evaluation.margin_sensitivity import (
+    sensitivity_p,
+    sharp_cellwise_oscillation,
+)
 from tools.emotion.deap_diagnostic_run import recording
 
 OUTPUT = Path("runs/exp-027")

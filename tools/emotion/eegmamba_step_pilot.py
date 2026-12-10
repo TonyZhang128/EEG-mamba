@@ -9,13 +9,13 @@ from time import monotonic
 import numpy as np
 import torch
 
-from src.dataset.deap import load_deap_cache
-from src.dataset.deap_benchmark import TrialWindowDataset, classify
-from src.models.deap_baselines import build_baseline
-from src.training.deap_loop import fit_candidate, predict
-from src.training.deap_run import write_csv
-from src.utils.env import sha256
-from src.utils.seed import set_seed
+from src.common.utils.env import sha256
+from src.common.utils.seed import set_seed
+from src.tasks.emotion.dataset.deap import load_deap_cache
+from src.tasks.emotion.dataset.deap_benchmark import TrialWindowDataset, classify
+from src.tasks.emotion.models.deap_baselines import build_baseline
+from src.tasks.emotion.training.deap_loop import fit_candidate, predict
+from src.tasks.emotion.training.deap_run import write_csv
 from tools.emotion.deap_diagnostic_run import dump, indices, load, recording
 
 SUBJECTS = ("s01", "s02", "s23", "s24")

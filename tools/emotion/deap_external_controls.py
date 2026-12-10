@@ -13,10 +13,10 @@ from sklearn.model_selection import KFold
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import StandardScaler
 
-from src.dataset.deap import load_deap_cache
-from src.dataset.deap_benchmark import correct_trial
-from src.training.deap_classical import macro
-from src.utils.env import sha256
+from src.common.utils.env import sha256
+from src.tasks.emotion.dataset.deap import load_deap_cache
+from src.tasks.emotion.dataset.deap_benchmark import correct_trial
+from src.tasks.emotion.training.deap_classical import macro
 from tools.emotion.deap_diagnostic_data import feature_bank
 from tools.emotion.deap_diagnostic_run import dump, load, recording, references
 

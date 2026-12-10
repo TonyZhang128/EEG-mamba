@@ -7,10 +7,10 @@ import yaml
 from scipy.signal import butter, sosfiltfilt
 from sklearn.preprocessing import StandardScaler
 
-from src.dataset.deap import TASK_TO_INDEX, load_deap_cache
-from src.dataset.deap_features import extract_features
-from src.models.deap_conditional import fit_trial_logit
-from src.utils.env import sha256
+from src.common.utils.env import sha256
+from src.tasks.emotion.dataset.deap import TASK_TO_INDEX, load_deap_cache
+from src.tasks.emotion.dataset.deap_features import extract_features
+from src.tasks.emotion.models.deap_conditional import fit_trial_logit
 from tools.emotion.deap_diagnostic_run import dump, recording
 
 CONFIG = Path("configs/emotion/deap_external_locked.yaml")

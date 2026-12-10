@@ -4,7 +4,7 @@ import pytest
 import torch
 import torch.nn.functional as F
 
-from src.models.eegmamba import EEGMamba, EEGMambaClassifier, RMSNormGated, ssd
+from src.common.models.eegmamba import EEGMamba, EEGMambaClassifier, RMSNormGated, ssd
 
 CHECKPOINT = Path("data/pretrained/eegmamba/pretrained_EEGMamba.pth")
 

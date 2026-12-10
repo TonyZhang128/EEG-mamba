@@ -7,8 +7,8 @@ import numpy as np
 import pandas as pd
 from scipy.io import loadmat
 
-from src.evaluation.fixed_margin import MarginFiber, log_e
-from src.utils.env import sha256
+from src.common.utils.env import sha256
+from src.tasks.emotion.evaluation.fixed_margin import MarginFiber, log_e
 from tools.emotion.deap_diagnostic_run import dump, load, recording, verify
 from tools.emotion.deap_fixed_margin import mean_exp
 from tools.emotion.freeze_deap_transfer_probe import CONFIG, trial_features

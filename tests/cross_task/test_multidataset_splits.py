@@ -3,9 +3,15 @@ from __future__ import annotations
 import tempfile
 from pathlib import Path
 
-from src.preprocess.config import dataset_config, load_config
-from src.preprocess.splits import assert_disjoint, build_split, load_split, split_hash, write_split
-from src.preprocess.types import Inventory, UnitInfo
+from src.common.preprocess.config import dataset_config, load_config
+from src.common.preprocess.splits import (
+    assert_disjoint,
+    build_split,
+    load_split,
+    split_hash,
+    write_split,
+)
+from src.common.preprocess.types import Inventory, UnitInfo
 
 
 def _inventory(dataset: str, units: list[UnitInfo]) -> Inventory:

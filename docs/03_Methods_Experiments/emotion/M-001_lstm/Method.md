@@ -35,9 +35,9 @@ h_t = o_t ⊙ tanh(c_t)
 
 ## 实现细节
 
-- 代码入口：`src/models/lstm.py`。
+- 代码入口：`src/common/models/lstm.py`。
 - 配置：`configs/emotion/lstm.yaml`。
-- 训练与评估：`src/training/`、`src/evaluation/`，由 `scripts/emotion/train.sh` 调用。
+- 训练与评估：`src/tasks/emotion/training/`、`src/evaluation/`，由 `scripts/emotion/train.sh` 调用。
 - 数值稳定性：LSTM 使用默认初始化；训练时梯度裁剪阈值 1.0。
 - 资源需求：单被试 32 个训练试次、序列长度 1920，显存/内存需求很低。
 

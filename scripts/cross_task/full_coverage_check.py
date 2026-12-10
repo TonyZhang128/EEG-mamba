@@ -9,12 +9,18 @@ import json
 import numpy as np
 import pandas as pd
 
-from src.preprocess.arms import build_a1
-from src.preprocess.config import dataset_config, load_config, run_dir, with_overrides, write_json
-from src.preprocess.loaders import get_adapter
-from src.preprocess.pipeline import _start_peak_monitor, _write_source_snapshot
-from src.preprocess.splits import build_split, split_hash, write_split
-from src.preprocess.store import resample_clipped, resample_segment
+from src.common.preprocess.arms import build_a1
+from src.common.preprocess.config import (
+    dataset_config,
+    load_config,
+    run_dir,
+    with_overrides,
+    write_json,
+)
+from src.common.preprocess.pipeline import _start_peak_monitor, _write_source_snapshot
+from src.common.preprocess.splits import build_split, split_hash, write_split
+from src.common.preprocess.store import resample_clipped, resample_segment
+from src.registry import get_adapter
 
 
 def _hard_flags(x: np.ndarray, clipped: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:

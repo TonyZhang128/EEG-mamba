@@ -3,14 +3,14 @@ from itertools import product
 import numpy as np
 from scipy.special import logsumexp
 
-from src.evaluation.fixed_margin import MarginFiber, log_e
-from src.evaluation.margin_sensitivity import (
+from src.tasks.emotion.evaluation.fixed_margin import MarginFiber, log_e
+from src.tasks.emotion.evaluation.margin_sensitivity import (
     cellwise_oscillation_bound,
     critical_oscillation,
     sensitivity_p,
     support_dimension,
 )
-from src.models.deap_conditional import quartets
+from src.tasks.emotion.models.deap_conditional import quartets
 from tools.emotion.masked_margin_campaign import prepare_mask
 
 
@@ -86,7 +86,7 @@ def test_missing_geometry_policies_share_an_observation_budget():
 
 
 def test_observation_projection_preserves_normalized_direction_under_additive_shifts():
-    from src.evaluation.margin_sensitivity import observed_interaction
+    from src.tasks.emotion.evaluation.margin_sensitivity import observed_interaction
 
     mask = np.eye(3, dtype=bool) | np.roll(np.eye(3, dtype=bool), 1, axis=1)
     h = np.arange(9).reshape(3, 3) ** 2
@@ -119,7 +119,7 @@ def test_conditionally_weighted_score_mean_and_variance_match_explicit_layouts()
 
 
 def test_weighted_diameter_flow_matches_every_pair_of_masked_layouts():
-    from src.evaluation.margin_sensitivity import sharp_cellwise_oscillation
+    from src.tasks.emotion.evaluation.margin_sensitivity import sharp_cellwise_oscillation
 
     rng = np.random.default_rng(760)
     for _ in range(12):

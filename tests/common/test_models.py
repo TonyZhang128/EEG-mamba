@@ -1,7 +1,7 @@
 import torch
 
-from src.models.lstm import LSTMClassifier
-from src.models.mamba import MambaClassifier
+from src.common.models.lstm import LSTMClassifier
+from src.common.models.mamba import MambaClassifier
 
 
 def _count_parameters(model: torch.nn.Module) -> int:

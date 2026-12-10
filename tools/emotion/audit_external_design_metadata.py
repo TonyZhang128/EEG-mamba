@@ -3,7 +3,7 @@
 from pathlib import Path
 from urllib.request import Request, urlopen
 
-from src.utils.env import sha256
+from src.common.utils.env import sha256
 from tools.emotion.deap_diagnostic_run import dump, recording
 
 OUTPUT = Path("runs/exp-030")

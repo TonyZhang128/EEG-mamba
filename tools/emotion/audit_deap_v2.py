@@ -7,8 +7,8 @@ import pandas as pd
 from scipy.io import loadmat
 from sklearn.metrics import roc_auc_score
 
-from src.dataset.deap import TASK_TO_INDEX, load_deap_cache
-from src.utils.env import sha256
+from src.common.utils.env import sha256
+from src.tasks.emotion.dataset.deap import TASK_TO_INDEX, load_deap_cache
 from tools.emotion.deap_diagnostic_run import CACHE, dump, indices, load, recording, references
 
 KEY = ["subject", "trial_index"]

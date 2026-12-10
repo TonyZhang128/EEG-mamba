@@ -6,8 +6,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.evaluation.margin_confidence import log_mean_exp
-from src.utils.env import sha256
+from src.common.utils.env import sha256
+from src.tasks.emotion.evaluation.margin_confidence import log_mean_exp
 from tools.emotion.deap_diagnostic_run import dump, recording, verify
 from tools.emotion.plan_margin_equivalence import source_templates
 

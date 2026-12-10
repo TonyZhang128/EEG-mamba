@@ -8,10 +8,10 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from src.preprocess.config import load_config, run_dir, write_json
-from src.preprocess.loaders import get_adapter
-from src.preprocess.pipeline import run_pilot
-from src.preprocess.splits import load_split
+from src.common.preprocess.config import load_config, run_dir, write_json
+from src.common.preprocess.pipeline import run_pilot
+from src.common.preprocess.splits import load_split
+from src.registry import get_adapter
 
 
 def audit_chb_montage(cfg: dict) -> dict:
@@ -87,7 +87,7 @@ def main() -> None:
             print(f"[chbmit] montage audit: {audit['n_ok']}/{audit['n_files']} EDFs usable", flush=True)
 
         if cfg["name"] in ("bci2a", "bci2b") and not args.skip_moabb:
-            from src.preprocess.loaders.bci import verify_with_moabb
+            from src.tasks.motor_imagery.loaders.bci import verify_with_moabb
 
             subjects = sorted({rec.unit_id for rec in _pilot_records(cfg, run_path)})
             moabb = verify_with_moabb(cfg, subjects)

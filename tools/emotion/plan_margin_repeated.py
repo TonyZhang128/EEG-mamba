@@ -7,7 +7,7 @@ import pandas as pd
 from scipy.special import expit, logit
 from scipy.stats import binom
 
-from src.evaluation.fixed_margin import MarginFiber, interaction
+from src.tasks.emotion.evaluation.fixed_margin import MarginFiber, interaction
 from tools.emotion.deap_diagnostic_run import recording
 from tools.emotion.simulate_margin_link import rank_p
 

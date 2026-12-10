@@ -78,7 +78,7 @@ Run ID 为 `20261128-155442_lstm_subject-dependent_valence_s42_baseline_formal_4
 启动批次的原始命令如下。单个 Run 对应本节的模型、划分、标签和 seed。
 
 ```bash
-python -m src.training.deap_run --device cuda --experiment eegnet lstm --protocol subject-dependent subject-independent --task valence --seed 42 --variant baseline --output-root /home/yanghao/EEG-Mamba/runs/exp-001-v2-cuda
+python -m src.tasks.emotion.training.deap_run --device cuda --experiment eegnet lstm --protocol subject-dependent subject-independent --task valence --seed 42 --variant baseline --output-root /home/yanghao/EEG-Mamba/runs/exp-001-v2-cuda
 ```
 
 [完整逐 epoch 原值](../../../../../runs/exp-001-v2-cuda/20261128-155442_lstm_subject-dependent_valence_s42_baseline_formal_4052da38/history.csv) · [逐被试指标 JSON](../../../../../runs/exp-001-v2-cuda/20261128-155442_lstm_subject-dependent_valence_s42_baseline_formal_4052da38/summary.json) · [试次预测](../../../../../runs/exp-001-v2-cuda/20261128-155442_lstm_subject-dependent_valence_s42_baseline_formal_4052da38/trial_predictions.csv) · [窗口预测](../../../../../runs/exp-001-v2-cuda/20261128-155442_lstm_subject-dependent_valence_s42_baseline_formal_4052da38/window_predictions.csv) · [各单元 checkpoint 与测试产物](../../../../../runs/exp-001-v2-cuda/20261128-155442_lstm_subject-dependent_valence_s42_baseline_formal_4052da38)
@@ -130,7 +130,7 @@ Run ID 为 `20261128-163949_lstm_subject-dependent_valence_s43_baseline_formal_f
 启动批次的原始命令如下。单个 Run 对应本节的模型、划分、标签和 seed。
 
 ```bash
-python -m src.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn_de_lds lstm cdcn tsception dgcnn_psd acrnn dgcnn_de dgcnn_psd_lds --protocol subject-dependent --task valence --variant baseline --seed 43 --output-root runs/exp-001-v2-cuda
+python -m src.tasks.emotion.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn_de_lds lstm cdcn tsception dgcnn_psd acrnn dgcnn_de dgcnn_psd_lds --protocol subject-dependent --task valence --variant baseline --seed 43 --output-root runs/exp-001-v2-cuda
 ```
 
 [完整逐 epoch 原值](../../../../../runs/exp-001-v2-cuda/20261128-163949_lstm_subject-dependent_valence_s43_baseline_formal_fba9e12f/history.csv) · [逐被试指标 JSON](../../../../../runs/exp-001-v2-cuda/20261128-163949_lstm_subject-dependent_valence_s43_baseline_formal_fba9e12f/summary.json) · [试次预测](../../../../../runs/exp-001-v2-cuda/20261128-163949_lstm_subject-dependent_valence_s43_baseline_formal_fba9e12f/trial_predictions.csv) · [窗口预测](../../../../../runs/exp-001-v2-cuda/20261128-163949_lstm_subject-dependent_valence_s43_baseline_formal_fba9e12f/window_predictions.csv) · [各单元 checkpoint 与测试产物](../../../../../runs/exp-001-v2-cuda/20261128-163949_lstm_subject-dependent_valence_s43_baseline_formal_fba9e12f)
@@ -182,7 +182,7 @@ Run ID 为 `20261128-164847_lstm_subject-dependent_valence_s44_baseline_formal_6
 启动批次的原始命令如下。单个 Run 对应本节的模型、划分、标签和 seed。
 
 ```bash
-python -m src.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn_de_lds lstm cdcn tsception dgcnn_psd acrnn dgcnn_de dgcnn_psd_lds --protocol subject-dependent --task valence --variant baseline --seed 44 --output-root runs/exp-001-v2-cuda
+python -m src.tasks.emotion.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn_de_lds lstm cdcn tsception dgcnn_psd acrnn dgcnn_de dgcnn_psd_lds --protocol subject-dependent --task valence --variant baseline --seed 44 --output-root runs/exp-001-v2-cuda
 ```
 
 [完整逐 epoch 原值](../../../../../runs/exp-001-v2-cuda/20261128-164847_lstm_subject-dependent_valence_s44_baseline_formal_69de2be0/history.csv) · [逐被试指标 JSON](../../../../../runs/exp-001-v2-cuda/20261128-164847_lstm_subject-dependent_valence_s44_baseline_formal_69de2be0/summary.json) · [试次预测](../../../../../runs/exp-001-v2-cuda/20261128-164847_lstm_subject-dependent_valence_s44_baseline_formal_69de2be0/trial_predictions.csv) · [窗口预测](../../../../../runs/exp-001-v2-cuda/20261128-164847_lstm_subject-dependent_valence_s44_baseline_formal_69de2be0/window_predictions.csv) · [各单元 checkpoint 与测试产物](../../../../../runs/exp-001-v2-cuda/20261128-164847_lstm_subject-dependent_valence_s44_baseline_formal_69de2be0)
@@ -234,7 +234,7 @@ Run ID 为 `20261128-165746_lstm_subject-dependent_valence_s45_baseline_formal_3
 启动批次的原始命令如下。单个 Run 对应本节的模型、划分、标签和 seed。
 
 ```bash
-python -m src.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn_de_lds lstm cdcn tsception dgcnn_psd acrnn dgcnn_de dgcnn_psd_lds --protocol subject-dependent --task valence --variant baseline --seed 45 --output-root runs/exp-001-v2-cuda
+python -m src.tasks.emotion.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn_de_lds lstm cdcn tsception dgcnn_psd acrnn dgcnn_de dgcnn_psd_lds --protocol subject-dependent --task valence --variant baseline --seed 45 --output-root runs/exp-001-v2-cuda
 ```
 
 [完整逐 epoch 原值](../../../../../runs/exp-001-v2-cuda/20261128-165746_lstm_subject-dependent_valence_s45_baseline_formal_3a160987/history.csv) · [逐被试指标 JSON](../../../../../runs/exp-001-v2-cuda/20261128-165746_lstm_subject-dependent_valence_s45_baseline_formal_3a160987/summary.json) · [试次预测](../../../../../runs/exp-001-v2-cuda/20261128-165746_lstm_subject-dependent_valence_s45_baseline_formal_3a160987/trial_predictions.csv) · [窗口预测](../../../../../runs/exp-001-v2-cuda/20261128-165746_lstm_subject-dependent_valence_s45_baseline_formal_3a160987/window_predictions.csv) · [各单元 checkpoint 与测试产物](../../../../../runs/exp-001-v2-cuda/20261128-165746_lstm_subject-dependent_valence_s45_baseline_formal_3a160987)
@@ -286,7 +286,7 @@ Run ID 为 `20261128-170645_lstm_subject-dependent_valence_s46_baseline_formal_6
 启动批次的原始命令如下。单个 Run 对应本节的模型、划分、标签和 seed。
 
 ```bash
-python -m src.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn_de_lds lstm cdcn tsception dgcnn_psd acrnn dgcnn_de dgcnn_psd_lds --protocol subject-dependent --task valence --variant baseline --seed 46 --output-root runs/exp-001-v2-cuda
+python -m src.tasks.emotion.training.deap_run --device cuda --jobs 2 --experiment eegnet dgcnn_de_lds lstm cdcn tsception dgcnn_psd acrnn dgcnn_de dgcnn_psd_lds --protocol subject-dependent --task valence --variant baseline --seed 46 --output-root runs/exp-001-v2-cuda
 ```
 
 [完整逐 epoch 原值](../../../../../runs/exp-001-v2-cuda/20261128-170645_lstm_subject-dependent_valence_s46_baseline_formal_62590786/history.csv) · [逐被试指标 JSON](../../../../../runs/exp-001-v2-cuda/20261128-170645_lstm_subject-dependent_valence_s46_baseline_formal_62590786/summary.json) · [试次预测](../../../../../runs/exp-001-v2-cuda/20261128-170645_lstm_subject-dependent_valence_s46_baseline_formal_62590786/trial_predictions.csv) · [窗口预测](../../../../../runs/exp-001-v2-cuda/20261128-170645_lstm_subject-dependent_valence_s46_baseline_formal_62590786/window_predictions.csv) · [各单元 checkpoint 与测试产物](../../../../../runs/exp-001-v2-cuda/20261128-170645_lstm_subject-dependent_valence_s46_baseline_formal_62590786)

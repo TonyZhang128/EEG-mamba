@@ -20,7 +20,7 @@
 
 ### 1.2 训练与评估
 
-DEAP 的入口在 `scripts/emotion/deap.sh`，配置在 `configs/emotion/deap.yaml`；多数据集入口是 `scripts/cross_task/multidataset_*.py`，每个数据集对应 `configs/<task>/<dataset_id>.yaml`（映射见 `src/preprocess/config.py` 的 `DATASET_CONFIGS`）。通用入口为 `scripts/emotion/train.sh` 与 `scripts/evaluate.sh`。所有实验按 [Benchmark Protocol](docs/01_Benchmark_Protocol.md) 的划分与指标运行；每次执行分配新的 Run ID，产物写入 `runs/<run_id>/` 或 `<dataset_id>/runs/<run_id>/`，包含有效配置、数据与源码快照、划分、种子、日志、预测和指标。跨运行汇总写入 `results/`。历史命令与旧协议记录见 [EXP-001](docs/03_Methods_Experiments/emotion/EXP-001_deap_baselines.md) 与 [协议历史](docs/archive/Protocol_History.md)。
+DEAP 的入口在 `scripts/emotion/deap.sh`，配置在 `configs/emotion/deap.yaml`；多数据集入口是 `scripts/cross_task/multidataset_*.py`，每个数据集对应 `configs/<task>/<dataset_id>.yaml`（映射见 `src/common/preprocess/config.py` 的 `DATASET_CONFIGS`）。通用入口为 `scripts/emotion/train.sh` 与 `scripts/evaluate.sh`。所有实验按 [Benchmark Protocol](docs/01_Benchmark_Protocol.md) 的划分与指标运行；每次执行分配新的 Run ID，产物写入 `runs/<run_id>/` 或 `<dataset_id>/runs/<run_id>/`，包含有效配置、数据与源码快照、划分、种子、日志、预测和指标。跨运行汇总写入 `results/`。历史命令与旧协议记录见 [EXP-001](docs/03_Methods_Experiments/emotion/EXP-001_deap_baselines.md) 与 [协议历史](docs/archive/Protocol_History.md)。
 
 ### 1.3 训练设备
 
@@ -28,7 +28,7 @@ DEAP 的入口在 `scripts/emotion/deap.sh`，配置在 `configs/emotion/deap.ya
 
 ### 1.4 同步与调度
 
-本地 Git 是唯一事实源；服务器是临时执行环境，同步由 `scripts/sync_to_server.sh` 完成，回传按 Run ID 与产物白名单校验。完整规则见 [工程化配置与运行手册](docs/05_Engineering_Runbook.md)。AutoDL 实例参数在 `.autodl/autodl.local.md`（换服务器时只改这里，`CLAUDE.md` 导入）；首次在新机器上从 `.agents/autodl.example.md` 复制并填写。单节点调度器入口为 `python -m src.scheduler`，调度参数、产物 manifest 与排障见 [05 §5.2/§9](docs/05_Engineering_Runbook.md#52-调度器)。
+本地 Git 是唯一事实源；服务器是临时执行环境，同步由 `scripts/sync_to_server.sh` 完成，回传按 Run ID 与产物白名单校验。完整规则见 [工程化配置与运行手册](docs/05_Engineering_Runbook.md)。AutoDL 实例参数在 `.autodl/autodl.local.md`（换服务器时只改这里，`CLAUDE.md` 导入）；首次在新机器上从 `.agents/autodl.example.md` 复制并填写。单节点调度器入口为 `python -m src.common.scheduler`，调度参数、产物 manifest 与排障见 [05 §5.2/§9](docs/05_Engineering_Runbook.md#52-调度器)。
 
 ### 1.5 ClaudeEEG 环境（可选）
 
@@ -42,9 +42,11 @@ project/
 ├── pyproject.toml / uv.lock / .python-version
 ├── docs/
 │   ├── 00_Research_Overview.md
-│   ├── 01_Benchmark_Protocol.md      # 数据集目录 + BP-001/BP-002 当前规则
+│   ├── 01_Benchmark_Protocol.md      # 数据集目录 + 按任务组织的 benchmark
 │   ├── 02_Related_Work.md
 │   ├── 03_Methods_Experiments/
+│   │   ├── emotion/                  # DEAP 方法与实验记录
+│   │   └── cross_task/               # 多数据集方法与实验记录
 │   ├── 04_Research_Findings.md
 │   ├── 05_Engineering_Runbook.md     # 服务器、同步、调度
 │   ├── 06_Results_Matrix.md          # 跨数据集结果
@@ -52,27 +54,30 @@ project/
 │   ├── archive/                      # 冻结协议与验证记录
 │   └── figs/
 ├── src/
-│   ├── dataset/deap*.py              # DEAP 读取、特征与基准
-│   ├── preprocess/                   # 多数据集预处理（A0–A3）
-│   ├── features/                     # 频带 / Riemannian 等特征
-│   ├── baselines/                    # 经典与外部基线适配
-│   ├── models/{lstm,mamba,eegmamba,fat}.py
-│   ├── modules/selective_scan.py
-│   ├── scheduler/
-│   ├── training/{loop,run}.py
-│   ├── evaluation/{metrics,summarize}.py
-│   └── utils/{env,seed}.py
+│   ├── common/                       # 共享：preprocess / features / baselines / models / modules / scheduler / utils
+│   ├── tasks/
+│   │   ├── emotion/                  # DEAP dataset / models / training / evaluation
+│   │   ├── seizure/loaders/
+│   │   ├── sleep/loaders/
+│   │   ├── motor_imagery/loaders/
+│   │   └── clinical_binary/loaders/
+│   └── registry.py                   # 数据集 adapter 注册表
 ├── configs/
-│   ├── deap*.yaml / lstm.yaml / mamba.yaml / scheduler.yaml
-│   └── multidataset/<dataset_id>.yaml
+│   ├── emotion/ | seizure/ | sleep/ | motor_imagery/ | clinical_binary/
+│   └── cross_task/ | infra/
 ├── scripts/
-│   ├── deap.sh / train.sh / evaluate.sh / scheduler.sh
-│   └── multidataset_*.py
-├── data/                             # 外部数据目录的符号链接
+│   ├── check.sh / evaluate.sh / scheduler.sh / sync_to_server.sh / tensorboard.sh
+│   ├── emotion/ | seizure/ | sleep/ | motor_imagery/ | clinical_binary/
+│   └── cross_task/
 ├── tools/
+│   ├── check_docs.py / check_benchmark_doc.py / build_dataset_records.py / build_results_matrix.py / new_record.py / guard_runs.py / sync_server.py
+│   ├── emotion/
+│   └── cross_task/
+├── tests/
+│   ├── tasks/emotion/ | cross_task/ | repo/ | infra/ | common/
+├── data/                             # 外部数据目录的符号链接
 ├── runs/                             # 运行产物
 ├── results/                          # 跨运行汇总
-├── tests/unit/
 └── paper/
 ```
 

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from src.scheduler.executor import _expand_scheduler_vars
+from src.common.scheduler.executor import _expand_scheduler_vars
 
 
 def test_expands_only_scheduler_placeholders() -> None:

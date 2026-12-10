@@ -9,9 +9,9 @@ import pandas as pd
 import yaml
 from scipy.special import logsumexp
 
-from src.dataset.deap import TASK_TO_INDEX, load_deap_cache
-from src.evaluation.fixed_margin import MarginFiber, interaction, log_e
-from src.utils.env import sha256
+from src.common.utils.env import sha256
+from src.tasks.emotion.dataset.deap import TASK_TO_INDEX, load_deap_cache
+from src.tasks.emotion.evaluation.fixed_margin import MarginFiber, interaction, log_e
 from tools.emotion.deap_conditional_controls import scores
 from tools.emotion.deap_conditional_eeg import CONFIG as CONDITIONAL_CONFIG
 from tools.emotion.deap_conditional_eeg import extract_trial_views

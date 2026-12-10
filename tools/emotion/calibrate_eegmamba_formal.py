@@ -9,7 +9,7 @@ from scipy.optimize import minimize
 from scipy.special import expit, logit
 from sklearn.metrics import roc_auc_score
 
-from src.utils.env import sha256
+from src.common.utils.env import sha256
 from tools.emotion.deap_aggregation_audit import SUBJECTS, macro_f1, subject_confusion
 from tools.emotion.deap_diagnostic_run import dump, recording, references
 from tools.emotion.pair_eegmamba_formal import (

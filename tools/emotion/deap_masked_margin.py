@@ -7,14 +7,14 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from src.evaluation.fixed_margin import MarginFiber, log_e
-from src.evaluation.margin_sensitivity import (
+from src.common.utils.env import sha256
+from src.tasks.emotion.evaluation.fixed_margin import MarginFiber, log_e
+from src.tasks.emotion.evaluation.margin_sensitivity import (
     cellwise_oscillation_bound,
     critical_oscillation,
     sensitivity_p,
     support_dimension,
 )
-from src.utils.env import sha256
 from tools.emotion.deap_diagnostic_run import dump, load, recording, verify
 from tools.emotion.deap_fixed_margin import mean_exp
 from tools.emotion.deap_fixed_margin_sites import subgroup_indices

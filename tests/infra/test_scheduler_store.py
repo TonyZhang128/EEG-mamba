@@ -3,8 +3,8 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
-from src.scheduler.models import JobSpec
-from src.scheduler.store import Store
+from src.common.scheduler.models import JobSpec
+from src.common.scheduler.store import Store
 
 
 def spec(name: str = "demo") -> JobSpec:

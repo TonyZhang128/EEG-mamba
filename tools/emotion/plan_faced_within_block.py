@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from scipy.special import expit
 
-from src.evaluation.fixed_margin import interaction
+from src.tasks.emotion.evaluation.fixed_margin import interaction
 from tools.emotion.deap_diagnostic_run import recording
 from tools.emotion.plan_faced_temporal_blocks import score
 

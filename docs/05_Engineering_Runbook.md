@@ -97,33 +97,33 @@ bash scripts/sync_to_server.sh verify --scope run --run <run-id>
 
 ```bash
 # 检查 CPU/GPU、MPS、DCGM 与绑核支持
-uv run --locked python -m src.scheduler doctor
+uv run --locked python -m src.common.scheduler doctor
 
 # 入队。-- 之后是实际命令；SCHEDULER_OUTPUT_DIR 由调度器注入
-uv run --locked python -m src.scheduler submit \
+uv run --locked python -m src.common.scheduler submit \
   --name eegmamba-s42 --batch exp-004 \
   --gpu-count 1 --gpu-mem-mb 16000 --cpu-threads 4 --walltime 3600 \
   -- bash scripts/emotion/deap.sh --experiment eegmamba --protocol subject-dependent \
      --task valence --seed 42 --device cuda --output-root '$SCHEDULER_OUTPUT_DIR'
 
 # 常驻调度；或 --drain 处理到队列为空后退出
-uv run --locked python -m src.scheduler run
-uv run --locked python -m src.scheduler run --drain
+uv run --locked python -m src.common.scheduler run
+uv run --locked python -m src.common.scheduler run --drain
 
 # 控制平面：状态、日志、makespan/JCT、工作负载刻画、产物校验
-uv run --locked python -m src.scheduler status --json
-uv run --locked python -m src.scheduler logs <job-id>
-uv run --locked python -m src.scheduler stats --batch exp-004 --json
-uv run --locked python -m src.scheduler report --batch exp-004 --json
-uv run --locked python -m src.scheduler manifest <job-id>
-uv run --locked python -m src.scheduler verify <manifest.json> <root>
+uv run --locked python -m src.common.scheduler status --json
+uv run --locked python -m src.common.scheduler logs <job-id>
+uv run --locked python -m src.common.scheduler stats --batch exp-004 --json
+uv run --locked python -m src.common.scheduler report --batch exp-004 --json
+uv run --locked python -m src.common.scheduler manifest <job-id>
+uv run --locked python -m src.common.scheduler verify <manifest.json> <root>
 ```
 
 命令中的 `$SCHEDULER_*` 占位符由调度器展开，需用单引号包住；MPS 需先启动 `nvidia-cuda-mps-server`。完整约定见 §9.5。
 
 ## 6. 无 `.git` 的 provenance
 
-服务器不接收 `.git`，但 `src/utils/env.py` 的 Run 记录需要 commit 与源码快照：
+服务器不接收 `.git`，但 `src/common/utils/env.py` 的 Run 记录需要 commit 与源码快照：
 
 1. `up` 在本地生成 `.source-state.json`：`commit`、`branch`、`dirty`、`dirty_files`、`source_paths`、`generated_at`、`manifest_sha256`。
 2. 该文件上传到服务器仓库根目录。
@@ -183,7 +183,7 @@ env_setup: cd /root/autodl-tmp/eeg-mamba && source .venv/bin/activate
 
 ### 9.2 模块
 
-职责见 `src/scheduler/` 的模块 docstring 与 `python -m src.scheduler --help`；端到端 smoke 用 `tools/scheduler_smoke.py`。
+职责见 `src/common/scheduler/` 的模块 docstring 与 `python -m src.common.scheduler --help`；端到端 smoke 用 `tools/scheduler_smoke.py`。
 
 ### 9.3 调度策略
 

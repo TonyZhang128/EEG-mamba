@@ -64,9 +64,9 @@ DEAP 仅学术研究 EULA，限制再分发；CHB-MIT 为 ODC-By 1.0；HMC 为 C
 
 ```bash
 cd /Users/zinnia/research/EEG-mamba
-uv run --locked python tools/build_dataset_records.py   # catalog + per-dataset records + data/ links
-uv run --locked python tools/build_results_matrix.py    # docs/06_Results_Matrix.csv
-uv run --locked python tools/check_benchmark_doc.py     # 本文件 §1.1 与 catalog.csv 对账
+uv run --locked python -m tools.build_dataset_records   # catalog + per-dataset records + data/ links
+uv run --locked python -m tools.build_results_matrix    # docs/06_Results_Matrix.csv
+uv run --locked python -m tools.check_benchmark_doc     # 本文件 §1.1 与 catalog.csv 对账
 bash scripts/check.sh                                    # ruff + docs + benchmark 表 + pytest
 ```
 

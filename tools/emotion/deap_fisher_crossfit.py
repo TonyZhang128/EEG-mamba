@@ -7,8 +7,8 @@ import numpy as np
 import pandas as pd
 from scipy.linalg import solve
 
-from src.evaluation.fixed_margin import interaction
-from src.utils.env import sha256
+from src.common.utils.env import sha256
+from src.tasks.emotion.evaluation.fixed_margin import interaction
 from tools.emotion.deap_diagnostic_run import dump, load, recording, verify
 from tools.emotion.deap_fixed_margin_global import (
     MODELS,

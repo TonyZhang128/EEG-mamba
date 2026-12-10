@@ -26,13 +26,14 @@
 
 ## 3. 记录与回传
 
-- 新记录用 `uv run --locked python tools/new_record.py method|experiment ...` 创建；ID 与实验索引由脚本维护。
+- 新记录用 `uv run --locked python -m tools.new_record method --task <task> ...` 或 `... experiment --method <M-xxx> ...` 创建；记录写入 `docs/03_Methods_Experiments/<task>/`，ID 与实验索引由脚本维护。
+- 命名一律「编号 + 简称」：文件/目录名用 `<ID>_<lower_snake_case 简称>`（如 `EXP-037_deap_window_sweep.md`、`M-012_mamba_ablation/`），正文标题与引用用 `<ID> 中文简称`（如 `A3 完整预处理`）；禁止只写裸编号（如 `EXP-034`、`A10`）。配置键、CSV 字段值与 Run ID 保持机器格式。
 - Run 产物与 provenance 由训练入口生成；`runs/` 只增不改（Write/Edit 与直接 `rm`/`mv` 由 hook 拦截）。服务器 Run 按原 ID 回传，默认不同步权重，确需时只保留 best checkpoint；`tools/sync_server.py verify` 校验后再报完成（规范见 docs/05 §4）。
 - 研究目标/假设写 [docs/00](docs/00_Research_Overview.md)，文献写 [docs/02](docs/02_Related_Work.md)，发现/决策写 [docs/04](docs/04_Research_Findings.md)；数据集与矩阵按 [Docs 索引 §5](docs/README.md#5-维护触发条件) 重建。
 
 ## 4. 工程约定
 
-- 先复用现有实现；模型/算法放 `src/`，通用函数放 `src/utils/`，配置放 `configs/`，入口放 `scripts/`，工具放 `tools/`。数据路径、超参数和设备走配置。
+- 先复用现有实现；模型/算法放 `src/`，通用函数放 `src/common/utils/`，配置放 `configs/`，入口放 `scripts/`，工具放 `tools/`。数据路径、超参数和设备走配置。
 - 依赖用 `uv`，保持锁文件一致；新算法注明形状、dtype、device 与数值稳定性；提交前跑 `bash scripts/check.sh`。
 
 ## 5. AutoDL

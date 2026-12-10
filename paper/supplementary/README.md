@@ -18,7 +18,7 @@ This writes `paper/manuscript/results.tex` and `paper/figures/score_sensitivity.
 Apply through the official [DEAP access page](https://www.eecs.qmul.ac.uk/mmv/datasets/deap/download.html). Place the 32 preprocessed MATLAB files in `data/deapdata/`. Follow the provider's terms when handling raw data and predictions.
 
 ~~~bash
-uv run --locked python tools/emotion/prepare_deap.py
+uv run --locked python -m tools.emotion.prepare_deap
 ln -s ../data baseline/data
 git -C baseline init -q
 

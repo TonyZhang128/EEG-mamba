@@ -27,8 +27,8 @@ FAT 用 Fourier Analytic Linear（FAL）替换 Transformer 的 Q/K/V 线性投�
 
 ## 实现细节
 
-- 模型：`src/models/fat.py`，在 `src/models/deap_baselines.py` 注册为 `FEATURE_MODELS["fat"]`。参数量 114,812 与发布模型一致；逐键载入发布模型 state dict 后，eval 模式同输入的 logits 最大绝对差为 0.0。
-- FAT 原生特征：`src/dataset/fat_features.py`。按发布代码取刺激期 60 s，2 s 窗、1 s 步长，逐窗 4 阶 Butterworth 带通后计算 DE：
+- 模型：`src/common/models/fat.py`，在 `src/tasks/emotion/models/deap_baselines.py` 注册为 `FEATURE_MODELS["fat"]`。参数量 114,812 与发布模型一致；逐键载入发布模型 state dict 后，eval 模式同输入的 logits 最大绝对差为 0.0。
+- FAT 原生特征：`src/tasks/emotion/dataset/fat_features.py`。按发布代码取刺激期 60 s，2 s 窗、1 s 步长，逐窗 4 阶 Butterworth 带通后计算 DE：
   `0.5 ln(2πe · var(ddof=1))`；频带为 θ[4,7]、α[8,10]、slow α[8,13]、β[14,29]、γ[30,45] Hz；每个通道/频带沿 59 个窗口做 Kalman RTS 平滑（Q=0.01、R=1、P0=1），与 `pykalman` 的 `smooth` 数值一致到 1e-15。按发布脚本的循环重算 s01 第一条 trial 的特征，与本实现的 59×32×5 数组最大绝对差为 1.5e-7。
 - 复现入口：`tools/emotion/reproduce_fat.py`。支持发布代码的 `repo6_4` 划分（每类 3 训练 + 2 测试 trial）、论文声称的每人 `paper10fold`、以及把全部被试 trial 合并的 `pooled10fold`。训练默认 Adam、lr 1e-3、weight decay 1e-4、batch 32、200 epoch；可开关 Mixup 与频带缩放/正弦扰动。
 - DEAP 基准协议对照：`configs/emotion/deap.yaml` 的 `experiments.fat_de_lds` 把 FAT 接到 DEAP 基准协议 v2.1（BP-001）的 1 s LibEER DE-LDS 特征上，用于同划分、同指标对照。该配置不是 FAT 原生预处理。

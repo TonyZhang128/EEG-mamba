@@ -12,9 +12,9 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 
-from src.dataset.deap import TASK_TO_INDEX, load_deap_cache
-from src.training.deap_classical import macro
-from src.utils.env import sha256
+from src.common.utils.env import sha256
+from src.tasks.emotion.dataset.deap import TASK_TO_INDEX, load_deap_cache
+from src.tasks.emotion.training.deap_classical import macro
 from tools.emotion.deap_diagnostic_data import feature_bank, frames
 from tools.emotion.deap_diagnostic_run import dump, indices, load, recording, references
 

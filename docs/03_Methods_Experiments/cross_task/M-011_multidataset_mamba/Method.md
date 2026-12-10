@@ -30,7 +30,7 @@ h_t  = Ā_t ⊙ h_{t-1} + B̄_t ⊙ x_t
 y_t  = C_t · h_t
 ```
 
-`A = -exp(A_log)` 为对角负实矩阵；`B_t`、`C_t`、`Δ_t` 由输入线性投影得到，`Δ_t = softplus(Linear(x_t) + dt_bias)`。递推沿时间维线性，可由 `src/modules/selective_scan.py` 的分块扫描并行计算。
+`A = -exp(A_log)` 为对角负实矩阵；`B_t`、`C_t`、`Δ_t` 由输入线性投影得到，`Δ_t = softplus(Linear(x_t) + dt_bias)`。递推沿时间维线性，可由 `src/common/modules/selective_scan.py` 的分块扫描并行计算。
 
 本方法不引入新的数学假设；任务差异只通过输入通道数、序列长度和类别数进入模型。
 
@@ -58,10 +58,10 @@ y_t  = C_t · h_t
 
 ## 实现细节
 
-- 代码入口（复用）：`src/models/mamba.py` 的 `MambaClassifier`；扫描：`src/modules/selective_scan.py`。
-- 训练入口（待新增）：`scripts/multidataset_mamba_train.py`。
+- 代码入口（复用）：`src/common/models/mamba.py` 的 `MambaClassifier`；扫描：`src/common/modules/selective_scan.py`。
+- 训练入口（待新增）：`scripts/cross_task/multidataset_mamba_train.py`。
 - 配置（待新增）：`configs/cross_task/mamba.yaml`；数据集路径、通道、窗长与标签仍来自 `configs/<task>/<dataset>.yaml`。
-- 数据读取：`src/preprocess/store.py` 读取格式基线波形；按窗口键切窗后，在训练/评价时按完整预处理定义逐窗口、逐通道 z-score（分母 `max(std, 1e-6)`，不落盘），并用 `masks/A3.parquet` 过滤有效窗口。
+- 数据读取：`src/common/preprocess/store.py` 读取格式基线波形；按窗口键切窗后，在训练/评价时按完整预处理定义逐窗口、逐通道 z-score（分母 `max(std, 1e-6)`，不落盘），并用 `masks/A3.parquet` 过滤有效窗口。
 - 训练：按训练集类别频率加权的交叉熵；AdamW，lr `1e-3`，weight decay `1e-4`，梯度裁剪 1.0；最多 50 epoch，验证 macro-F1 连续 10 epoch 不提升则早停。权重只由训练单元计算。
 - 验证：HMC/CUCOVID/NMT 用多数据集基准协议的 val split；BCI 2a/2b 的 LOSO 每折留 1 名验证被试、7 名训练被试、1 名测试被试，并在同一 7/1/1 划分上重跑完整预处理 LinearSVC 作配对控制。test 只在最终评价使用。
 - 依赖：只依赖 PyTorch/NumPy/pandas/pyarrow/zarr；不引入 `mamba-ssm`。数值稳定性由分块长度自适应与 `A` 负值约束保证，复用 M-002 的单元测试。

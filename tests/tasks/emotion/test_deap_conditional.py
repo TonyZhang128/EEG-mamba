@@ -3,7 +3,7 @@ from itertools import product
 import numpy as np
 from scipy.special import expit
 
-from src.models.deap_conditional import difference, quartets
+from src.tasks.emotion.models.deap_conditional import difference, quartets
 from tools.emotion.deap_conditional_eeg import folds, two_way_draws
 
 

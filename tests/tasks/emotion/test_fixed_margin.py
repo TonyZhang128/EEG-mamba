@@ -3,7 +3,7 @@ from itertools import product
 import numpy as np
 from scipy.special import expit, logsumexp
 
-from src.evaluation.fixed_margin import MarginFiber, log_e
+from src.tasks.emotion.evaluation.fixed_margin import MarginFiber, log_e
 
 
 def enumerate_tables(labels):
@@ -75,7 +75,7 @@ def test_exact_null_cell_means_match_enumeration():
 def test_exact_tile_loss_normalization_gradient_and_additive_invariance():
     from scipy.optimize import check_grad
 
-    from src.models.fixed_margin_probe import objective, tile_design
+    from src.tasks.emotion.models.fixed_margin_probe import objective, tile_design
 
     y = np.indices((4, 4)).sum(axis=0) % 2
     rng = np.random.default_rng(44)

@@ -10,10 +10,10 @@ from pathlib import Path
 import pandas as pd
 import zarr
 
-from src.preprocess.splits import split_hash
-from src.preprocess.store import _array_sha256, store_sha256
+from src.common.preprocess.splits import split_hash
+from src.common.preprocess.store import _array_sha256, store_sha256
 
-PROJECT = Path(__file__).resolve().parents[1]
+PROJECT = Path(__file__).resolve().parents[2]
 
 
 def main() -> None:

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from src.scheduler.config import load_config
+from src.common.scheduler.config import load_config
 
 
 def write_config(tmp_path: Path, body: str) -> Path:

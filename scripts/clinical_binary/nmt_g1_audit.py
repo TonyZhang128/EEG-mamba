@@ -9,7 +9,7 @@ record sampling-rate, channel and duration coverage.
 
 Usage:
     PYTHONPATH=. uv run --locked --group multidataset \
-      python scripts/clinical_binary/nmt_g1_audit.py \
+      python -m scripts.clinical_binary.nmt_g1_audit \
         --bids-root /Volumes/EAGET/NMT \
         --labels-csv /Users/zinnia/research/dataset/nmt_source/zenodo-10909103/Labels.csv \
         --out docs/03_Methods_Experiments/cross_task/EXP-035_evidence/nmt_g1_audit.json \

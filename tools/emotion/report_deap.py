@@ -8,8 +8,8 @@ import os
 from collections import defaultdict
 from pathlib import Path
 
-from src.evaluation.deap_metrics import describe
-from src.evaluation.deap_plots import plot_comparison
+from src.tasks.emotion.evaluation.deap_metrics import describe
+from src.tasks.emotion.evaluation.deap_plots import plot_comparison
 
 
 def main() -> None:

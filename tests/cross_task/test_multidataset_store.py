@@ -5,14 +5,14 @@ from pathlib import Path
 
 import numpy as np
 
-from src.preprocess.store import (
+from src.common.preprocess.store import (
     build_or_open_store,
     open_store,
     read_clipped,
     read_segment,
     store_sha256,
 )
-from src.preprocess.types import RecordingInfo, SegmentData
+from src.common.preprocess.types import RecordingInfo, SegmentData
 
 
 def _cfg(tmp: str) -> dict:

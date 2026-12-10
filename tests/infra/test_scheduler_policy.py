@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from src.scheduler.models import GpuSpec, Job, JobSpec, MigSpec, Resources
-from src.scheduler.policy import plan
+from src.common.scheduler.models import GpuSpec, Job, JobSpec, MigSpec, Resources
+from src.common.scheduler.policy import plan
 
 
 def job(

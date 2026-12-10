@@ -10,9 +10,8 @@ from datetime import datetime
 
 import pandas as pd
 
-from src.preprocess.config import load_config, run_dir, with_overrides, write_json
-from src.preprocess.loaders import get_adapter
-from src.preprocess.pipeline import (
+from src.common.preprocess.config import load_config, run_dir, with_overrides, write_json
+from src.common.preprocess.pipeline import (
     _class_coverage,
     _mask_summary,
     _start_peak_monitor,
@@ -21,8 +20,9 @@ from src.preprocess.pipeline import (
     extract_features,
     windows_for_recordings,
 )
-from src.preprocess.splits import build_split, split_hash, write_split
-from src.preprocess.store import build_or_open_store
+from src.common.preprocess.splits import build_split, split_hash, write_split
+from src.common.preprocess.store import build_or_open_store
+from src.registry import get_adapter
 
 
 def main() -> None:

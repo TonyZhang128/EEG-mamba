@@ -35,14 +35,14 @@ from sklearn.model_selection import StratifiedKFold
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
-from src.dataset.deap import load_deap_cache
-from src.dataset.deap_benchmark import classify
-from src.dataset.fat_features import build_cache, load_cache
-from src.evaluation.deap_metrics import binary_metrics
-from src.models.fat import FAT
-from src.utils.device import resolve_device
-from src.utils.env import collect_env, sha256, snapshot_source
-from src.utils.seed import set_seed
+from src.common.models.fat import FAT
+from src.common.utils.device import resolve_device
+from src.common.utils.env import collect_env, sha256, snapshot_source
+from src.common.utils.seed import set_seed
+from src.tasks.emotion.dataset.deap import load_deap_cache
+from src.tasks.emotion.dataset.deap_benchmark import classify
+from src.tasks.emotion.dataset.fat_features import build_cache, load_cache
+from src.tasks.emotion.evaluation.deap_metrics import binary_metrics
 
 logger = logging.getLogger(__name__)
 PROTOCOLS = ("repo6_4", "paper10fold", "pooled10fold", "bp")

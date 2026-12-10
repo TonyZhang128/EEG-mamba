@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from src.scheduler.telemetry import GpuSample, parse_dcgm, parse_nvidia_smi, summarize
+from src.common.scheduler.telemetry import GpuSample, parse_dcgm, parse_nvidia_smi, summarize
 
 
 def test_parse_nvidia_smi() -> None:

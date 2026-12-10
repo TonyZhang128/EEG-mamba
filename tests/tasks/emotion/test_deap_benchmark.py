@@ -2,10 +2,15 @@ from collections import Counter
 
 import numpy as np
 
-from src.dataset.deap import DEAPCache
-from src.dataset.deap_benchmark import TrialWindowDataset, classify, correct_trial, make_splits
-from src.dataset.deap_features import extract_features, windows
-from src.evaluation.deap_metrics import aggregate_trials, binary_metrics
+from src.tasks.emotion.dataset.deap import DEAPCache
+from src.tasks.emotion.dataset.deap_benchmark import (
+    TrialWindowDataset,
+    classify,
+    correct_trial,
+    make_splits,
+)
+from src.tasks.emotion.dataset.deap_features import extract_features, windows
+from src.tasks.emotion.evaluation.deap_metrics import aggregate_trials, binary_metrics
 
 
 def test_inclusive_label_bounds():

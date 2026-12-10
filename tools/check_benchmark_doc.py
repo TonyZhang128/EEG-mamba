@@ -6,7 +6,7 @@ The authoritative per-dataset records live outside the repository
 internal consistency is checked and the external comparison is skipped.
 
 Run via `scripts/check.sh` or directly:
-    uv run --locked python tools/check_benchmark_doc.py
+    uv run --locked python -m tools.check_benchmark_doc
 """
 
 from __future__ import annotations

@@ -12,7 +12,7 @@ from importlib.metadata import version
 from pathlib import Path
 from uuid import uuid4
 
-from src.utils.env import collect_env, sha256, snapshot_source
+from src.common.utils.env import collect_env, sha256, snapshot_source
 
 ARCHIVE = Path("runs/exp-001-v2-cuda")
 CACHE = Path("data/processed/deap")

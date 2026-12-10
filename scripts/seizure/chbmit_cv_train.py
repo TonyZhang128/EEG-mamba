@@ -12,10 +12,10 @@ import pandas as pd
 from sklearn.metrics import balanced_accuracy_score, f1_score
 from sklearn.model_selection import StratifiedKFold
 
-from src.baselines.linear_svc import fit_baseline, predict_baseline
-from src.preprocess.config import load_config, run_dir, write_json
-from src.preprocess.loaders import get_adapter
-from src.preprocess.pipeline import _write_source_snapshot
+from src.common.baselines.linear_svc import fit_baseline, predict_baseline
+from src.common.preprocess.config import load_config, run_dir, write_json
+from src.common.preprocess.pipeline import _write_source_snapshot
+from src.registry import get_adapter
 
 META = {"window_id", "recording_id", "segment_id", "subject_id", "start", "end", "label", "label_name"}
 ARMS = ("A0", "A1", "A2", "A3")

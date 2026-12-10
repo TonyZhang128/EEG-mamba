@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from src.preprocess.loaders import bci, chbmit, cucovid, hmc, nmt
-from src.preprocess.types import RecordingInfo
-from src.preprocess.windows import chb_label, grid_starts
+from src.common.preprocess.types import RecordingInfo
+from src.common.preprocess.windows import chb_label, grid_starts
+from src.registry import bci, chbmit, cucovid, hmc, nmt
 
 
 def test_chb_summary_parses_both_seizure_formats() -> None:

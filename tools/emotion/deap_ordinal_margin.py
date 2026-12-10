@@ -6,10 +6,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.dataset.deap import TASK_TO_INDEX, load_deap_cache
-from src.evaluation.fixed_margin import MarginFiber, log_e
-from src.evaluation.ordinal_margin import OrdinalFiber
-from src.utils.env import sha256
+from src.common.utils.env import sha256
+from src.tasks.emotion.dataset.deap import TASK_TO_INDEX, load_deap_cache
+from src.tasks.emotion.evaluation.fixed_margin import MarginFiber, log_e
+from src.tasks.emotion.evaluation.ordinal_margin import OrdinalFiber
 from tools.emotion.deap_diagnostic_run import dump, load, recording, verify
 from tools.emotion.deap_fixed_margin import mean_exp
 from tools.emotion.deap_fixed_margin_sites import subgroup_indices

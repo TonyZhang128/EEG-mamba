@@ -8,8 +8,8 @@ import pandas as pd
 from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 
-from src.dataset.deap import TASK_TO_INDEX, load_deap_cache
-from src.training.deap_classical import classifier, macro, probabilities
+from src.tasks.emotion.dataset.deap import TASK_TO_INDEX, load_deap_cache
+from src.tasks.emotion.training.deap_classical import classifier, macro, probabilities
 from tools.emotion.deap_diagnostic_data import feature_bank, frames
 from tools.emotion.deap_diagnostic_run import dump, indices, load, recording, references
 

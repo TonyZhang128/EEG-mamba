@@ -16,10 +16,10 @@ from matplotlib import pyplot as plt
 from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
-from src.evaluation.deap_metrics import binary_metrics
-from src.models.deap_baselines import build_baseline
-from src.utils.env import collect_env, sha256, snapshot_source
-from src.utils.seed import set_seed
+from src.common.utils.env import collect_env, sha256, snapshot_source
+from src.common.utils.seed import set_seed
+from src.tasks.emotion.evaluation.deap_metrics import binary_metrics
+from src.tasks.emotion.models.deap_baselines import build_baseline
 
 DATASET_URL = "https://physionet.org/files/eegmmidb/1.0.0"
 SUBJECTS = {"train": ("S001", "S002"), "test": ("S003",)}

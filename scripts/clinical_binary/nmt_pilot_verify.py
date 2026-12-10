@@ -8,7 +8,7 @@ candidate window set.
 
 Usage:
     PYTHONPATH=. uv run --locked --group multidataset \
-      python scripts/clinical_binary/nmt_pilot_verify.py \
+      python -m scripts.clinical_binary.nmt_pilot_verify \
         --config configs/clinical_binary/nmt.yaml \
         --run-dir /Users/zinnia/research/EEG-mamba/runs/<run_id> \
         --out docs/03_Methods_Experiments/cross_task/EXP-035_evidence/nmt_pilot_verify.json
@@ -22,8 +22,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.preprocess.config import load_config
-from src.preprocess.loaders.nmt import load_label_rows
+from src.common.preprocess.config import load_config
+from src.tasks.clinical_binary.loaders.nmt import load_label_rows
 
 
 def verify(cfg: dict, run_dir: Path) -> dict:

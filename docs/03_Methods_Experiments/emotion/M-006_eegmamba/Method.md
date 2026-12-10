@@ -27,7 +27,7 @@ EEGMamba 是在大规模多数据集 EEG 上预训练的 Mamba2 基础模型。�
 
 ## 实现细节
 
-- 模型：`src/models/eegmamba.py`，在 `src/models/deap_baselines.py` 注册为 `RAW_MODELS["eegmamba"]`。Mamba2、RMSNorm、SSD 均为纯 PyTorch 实现，不依赖 `mamba_ssm` 的 CUDA/Triton kernel，因此可在 CUDA、MPS 和 CPU 上运行。上游许可见 `src/third_party/EEGMamba.LICENSE`。
+- 模型：`src/common/models/eegmamba.py`，在 `src/tasks/emotion/models/deap_baselines.py` 注册为 `RAW_MODELS["eegmamba"]`。Mamba2、RMSNorm、SSD 均为纯 PyTorch 实现，不依赖 `mamba_ssm` 的 CUDA/Triton kernel，因此可在 CUDA、MPS 和 CPU 上运行。上游许可见 `src/third_party/EEGMamba.LICENSE`。
 - 权重：`tools/cross_task/fetch_eegmamba_weights.py` 从 Hugging Face 下载并校验 SHA-256 `b452bb29…916f4fe`，默认保存到 `data/pretrained/eegmamba/pretrained_EEGMamba.pth`（Git 忽略）。`EEGModuleMixin` 包装后以 `strict=True` 载入 117 个张量；发布 `proj_out` 在微调时按上游做法替换为 `Identity`。
 - 训练：复用 DEAP 基准协议的 `fit_candidate`。实验级配置为 AdamW、统一 lr 1e-4、weight decay 5e-2、batch 8、梯度裁剪 1.0、30 epoch 上限。与发布微调脚本的差异：发布脚本对 backbone 与分类头使用 1:5 的学习率、CosineAnnealingLR、label smoothing 0.1 和 50 epoch；本实现使用统一学习率、无调度、无 label smoothing，epoch 上限受 DEAP 基准协议约束。这些差异需在解释结果时保留。
 - 数值核对：`tests/tasks/emotion/test_eegmamba.py` 将 chunked SSD 与逐时刻递推比较（最大绝对误差 ≤ 6e-8），并验证不同 chunk 长度输出一致；发布 checkpoint 可严格载入并前向；冻结 backbone 时只有分类头获得梯度。开发中发现最初的 gated RMSNorm 顺序与 `mamba_ssm` 相反（应为先乘 `silu(z)` 再做 RMSNorm），已修正并由单元测试覆盖；修正前的 Smoke Run 保留在 EXP-004 审计记录中。

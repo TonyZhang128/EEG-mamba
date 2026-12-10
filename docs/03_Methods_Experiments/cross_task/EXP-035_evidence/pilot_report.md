@@ -272,7 +272,7 @@ CUCOVID、HMC、BCI 2a/2b、NMT 的完整预处理−格式基线配对 bootstra
 ```bash
 for ds in chbmit hmc cucovid bci2a bci2b nmt; do
   PYTHONPATH=. uv run --locked --group multidataset \
-    python scripts/cross_task/multidataset_pilot.py --config configs/<task>/$ds.yaml
+    python -m scripts.cross_task.multidataset_pilot --config configs/<task>/$ds.yaml
 done
 ```
 
@@ -287,23 +287,23 @@ uv run --locked --group multidataset pytest -q \
 
 for ds in chbmit hmc cucovid bci2a bci2b; do
   PYTHONPATH=. uv run --locked --group multidataset \
-    python scripts/cross_task/check_multidataset_artifacts.py \
+    python -m scripts.cross_task.check_multidataset_artifacts \
     --dataset-dir /Users/zinnia/research/dataset/$ds \
     --run-id 20261208-174014_multidataset-pilot-rev1-fold0_$ds
 done
 
 PYTHONPATH=. uv run --locked --group multidataset \
-  python scripts/cross_task/check_multidataset_artifacts.py \
+  python -m scripts.cross_task.check_multidataset_artifacts \
   --dataset-dir /Users/zinnia/research/dataset/nmt \
   --run-id 20261208-nmt-g1-pilot-rev1-fold0
 
 PYTHONPATH=. uv run --locked --group multidataset \
-  python scripts/clinical_binary/nmt_pilot_verify.py \
+  python -m scripts.clinical_binary.nmt_pilot_verify \
   --config configs/clinical_binary/nmt.yaml \
   --run-dir /Users/zinnia/research/dataset/nmt/runs/20261208-nmt-g1-pilot-rev1-fold0
 
 PYTHONPATH=. uv run --locked --group multidataset \
-  python scripts/cross_task/full_coverage_check.py --dataset nmt --run-id 20261208-nmt-coverage
+  python -m scripts.cross_task.full_coverage_check --dataset nmt --run-id 20261208-nmt-coverage
 ```
 
 ## 未执行与待决

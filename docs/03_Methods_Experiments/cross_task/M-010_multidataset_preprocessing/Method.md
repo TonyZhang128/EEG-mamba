@@ -104,7 +104,7 @@ B3（Riemannian，仅 BCI）：
 
 ## 实现细节
 
-- 代码：`src/preprocess/`、`src/features/`、`src/baselines/`；入口 `scripts/`。
+- 代码：`src/common/preprocess/`、`src/common/features/`、`src/common/baselines/`；入口 `scripts/`。
 - 配置：`configs/<task>/<dataset>.yaml`。
 - 试点复用现有 `scikit-learn` 与 `claude-eeg` 依赖组。持久化使用 `zarr` 和 `pyarrow`，新增依赖需授权并纳入 `uv.lock`。
 - 数值：log floor `1e-30`；Hjorth 分母加 `1e-12`；协方差收缩。

@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from scipy.special import expit
 
-from src.evaluation.fixed_margin import MarginFiber, interaction, log_e
+from src.tasks.emotion.evaluation.fixed_margin import MarginFiber, interaction, log_e
 from tools.emotion.deap_diagnostic_run import recording
 from tools.emotion.deap_fixed_margin import mean_exp
 

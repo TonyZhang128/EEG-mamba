@@ -8,10 +8,10 @@ import numpy as np
 import pandas as pd
 from scipy.special import expit
 
-from src.dataset.deap import load_deap_cache
-from src.evaluation.fixed_margin import MarginFiber, log_e
-from src.evaluation.margin_sensitivity import observed_interaction
-from src.utils.env import sha256
+from src.common.utils.env import sha256
+from src.tasks.emotion.dataset.deap import load_deap_cache
+from src.tasks.emotion.evaluation.fixed_margin import MarginFiber, log_e
+from src.tasks.emotion.evaluation.margin_sensitivity import observed_interaction
 from tools.emotion.deap_diagnostic_run import dump, load, recording, verify
 from tools.emotion.deap_fixed_margin import mean_exp
 from tools.emotion.evaluate_dreamer_locked import run_scores

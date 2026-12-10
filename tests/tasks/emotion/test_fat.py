@@ -1,9 +1,9 @@
 import numpy as np
 import torch
 
-from src.dataset.fat_features import FAT_BANDS_HZ, extract_trial_features, rts_smooth
-from src.models.deap_baselines import build_baseline
-from src.models.fat import FAT
+from src.common.models.fat import FAT
+from src.tasks.emotion.dataset.fat_features import FAT_BANDS_HZ, extract_trial_features, rts_smooth
+from src.tasks.emotion.models.deap_baselines import build_baseline
 
 
 def test_rts_smoother_keeps_constant_series():

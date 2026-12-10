@@ -17,10 +17,10 @@ from sklearn.metrics import accuracy_score, f1_score
 from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 
-from src.dataset.deap import load_deap_cache
-from src.dataset.deap_benchmark import correct_trial
-from src.dataset.deap_features import extract_features
-from src.training.deap_classical import classifier, probabilities
+from src.tasks.emotion.dataset.deap import load_deap_cache
+from src.tasks.emotion.dataset.deap_benchmark import correct_trial
+from src.tasks.emotion.dataset.deap_features import extract_features
+from src.tasks.emotion.training.deap_classical import classifier, probabilities
 from tools.emotion.deap_diagnostic_run import dump, load, recording, references
 
 COMMIT = "dddff9776dbdae21195fe320dff0a5ba61628a18"

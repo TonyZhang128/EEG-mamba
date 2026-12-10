@@ -7,9 +7,9 @@ import yaml
 from scipy.special import logit
 from sklearn.preprocessing import StandardScaler
 
-from src.dataset.deap import TASK_TO_INDEX, load_deap_cache
-from src.models.deap_conditional import difference, fit_trial_logit, quartets
-from src.utils.env import sha256
+from src.common.utils.env import sha256
+from src.tasks.emotion.dataset.deap import TASK_TO_INDEX, load_deap_cache
+from src.tasks.emotion.models.deap_conditional import difference, fit_trial_logit, quartets
 from tools.emotion.deap_conditional_eeg import (
     CONFIG,
     OUTPUT,

@@ -7,8 +7,8 @@ import json
 
 import pandas as pd
 
-from src.preprocess.config import load_config, run_dir, write_json
-from src.preprocess.loaders import get_adapter
+from src.common.preprocess.config import load_config, run_dir, write_json
+from src.registry import get_adapter
 
 
 def main() -> None:

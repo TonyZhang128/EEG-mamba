@@ -1,7 +1,7 @@
 import pytest
 import torch
 
-from src.modules.selective_scan import selective_scan
+from src.common.modules.selective_scan import selective_scan
 
 
 def _reference(x, dt, A, B, C, D=None):

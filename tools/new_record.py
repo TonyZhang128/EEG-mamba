@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 RECORDS = Path("docs/03_Methods_Experiments")
 TEMPLATES = Path(".agents/templates")
+TASKS = ("emotion", "seizure", "sleep", "motor_imagery", "clinical_binary", "cross_task")
 
 
 def next_id(root: Path, prefix: str) -> str:
@@ -25,11 +26,13 @@ def next_id(root: Path, prefix: str) -> str:
     return f"{prefix}-{max(numbers, default=0) + 1:03d}"
 
 
-def create_method(root: Path, slug: str, title: str) -> Path:
+def create_method(root: Path, task: str, slug: str, title: str) -> Path:
+    if task not in TASKS:
+        raise SystemExit(f"unknown task {task!r}; choose from {TASKS}")
     if not re.fullmatch(r"[a-z0-9]+(?:_[a-z0-9]+)*", slug):
         raise SystemExit("method slug must be lower_snake_case")
     record_id = next_id(root, "M")
-    target = root / RECORDS / f"{record_id}_{slug}"
+    target = root / RECORDS / task / f"{record_id}_{slug}"
     if target.exists():
         raise SystemExit(f"refuse to overwrite {target}")
     text = (root / TEMPLATES / "Method.md").read_text(encoding="utf-8")
@@ -39,12 +42,20 @@ def create_method(root: Path, slug: str, title: str) -> Path:
     return target / "Method.md"
 
 
-def create_experiment(root: Path, method: str, title: str) -> Path:
-    method_dir = root / RECORDS / method
-    if not (method_dir / "Method.md").is_file():
-        raise SystemExit(f"method record not found: {method_dir / 'Method.md'}")
+def create_experiment(root: Path, method: str, slug: str, title: str) -> Path:
+    if not re.fullmatch(r"[a-z0-9]+(?:_[a-z0-9]+)*", slug):
+        raise SystemExit("experiment slug must be lower_snake_case")
+    matches = [
+        path.parent
+        for path in (root / RECORDS).rglob("Method.md")
+        if path.parent.name == method
+    ]
+    if len(matches) != 1:
+        raise SystemExit(f"method record {method!r} matched {len(matches)} directories")
+    method_dir = matches[0]
     record_id = next_id(root, "EXP")
-    target = method_dir / f"{record_id}.md"
+    filename = f"{record_id}_{slug}.md"
+    target = method_dir / filename
     if target.exists():
         raise SystemExit(f"refuse to overwrite {target}")
     text = (root / TEMPLATES / "Experiment.md").read_text(encoding="utf-8")
@@ -62,7 +73,7 @@ def create_experiment(root: Path, method: str, title: str) -> Path:
     last_row = max(
         (i for i in range(start, end) if lines[i].startswith("|")), default=start + 1
     )
-    lines.insert(last_row + 1, f"| {record_id} | {title} | [{record_id}]({record_id}.md) |")
+    lines.insert(last_row + 1, f"| {record_id} | {title} | [{record_id}]({filename}) |")
     index.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return target
 
@@ -73,18 +84,20 @@ def main() -> int:
     commands = parser.add_subparsers(dest="command", required=True)
 
     method = commands.add_parser("method")
+    method.add_argument("--task", required=True, choices=TASKS)
     method.add_argument("slug")
     method.add_argument("title")
 
     experiment = commands.add_parser("experiment")
     experiment.add_argument("--method", required=True)
+    experiment.add_argument("slug")
     experiment.add_argument("title")
 
     args = parser.parse_args()
     if args.command == "method":
-        path = create_method(args.root, args.slug, args.title)
+        path = create_method(args.root, args.task, args.slug, args.title)
     else:
-        path = create_experiment(args.root, args.method, args.title)
+        path = create_experiment(args.root, args.method, args.slug, args.title)
     print(path.relative_to(args.root))
     return 0
 

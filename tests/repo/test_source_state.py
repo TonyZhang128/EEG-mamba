@@ -1,7 +1,7 @@
 import json
 import tarfile
 
-from src.utils import env
+from src.common.utils import env
 
 
 def test_git_state_falls_back_to_source_state(tmp_path, monkeypatch):

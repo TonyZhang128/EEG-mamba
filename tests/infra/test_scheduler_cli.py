@@ -6,9 +6,9 @@ import sys
 import time
 from pathlib import Path
 
-from src.scheduler.artifacts import verify_manifest
-from src.scheduler.cli import main
-from src.scheduler.store import Store
+from src.common.scheduler.artifacts import verify_manifest
+from src.common.scheduler.cli import main
+from src.common.scheduler.store import Store
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -173,7 +173,7 @@ def start_daemon(config: Path, state: Path) -> subprocess.Popen:
         [
             sys.executable,
             "-m",
-            "src.scheduler",
+            "src.common.scheduler",
             "--config",
             str(config),
             "--state-dir",

@@ -9,11 +9,11 @@ import torch
 import torch.nn.functional as F
 import yaml
 
-from src.dataset.deap import load_deap_cache
-from src.dataset.deap_benchmark import correct_trial
-from src.models.eegmamba import EEGMambaClassifier
-from src.utils.device import resolve_device
-from src.utils.env import sha256
+from src.common.models.eegmamba import EEGMambaClassifier
+from src.common.utils.device import resolve_device
+from src.common.utils.env import sha256
+from src.tasks.emotion.dataset.deap import load_deap_cache
+from src.tasks.emotion.dataset.deap_benchmark import correct_trial
 from tools.emotion.deap_conditional_eeg import CONFIG, OUTPUT, predict, summarize
 from tools.emotion.deap_diagnostic_run import dump, recording
 

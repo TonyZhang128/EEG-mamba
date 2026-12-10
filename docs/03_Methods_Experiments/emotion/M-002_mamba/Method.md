@@ -45,7 +45,7 @@ y_t  = C_t · h_t
 
 ## 实现细节
 
-- 代码入口：`src/models/mamba.py`；selective scan：`src/modules/selective_scan.py`。
+- 代码入口：`src/common/models/mamba.py`；selective scan：`src/common/modules/selective_scan.py`。
 - 配置：`configs/emotion/mamba.yaml`。
 - 实现方式：纯 PyTorch **chunked selective scan**。官方 `mamba-ssm` 依赖 CUDA/triton，在 macOS 上不可用，因此不使用官方 kernel。
 - 扫描策略：将时间维切成 chunk（默认上限 32），chunk 内用 log 空间累积和并行计算，chunk 间传递隐状态；测试中与逐时刻朴素递推对比数值一致性。

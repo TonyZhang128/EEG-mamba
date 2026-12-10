@@ -15,8 +15,8 @@ from scipy.special import expit
 from threadpoolctl import threadpool_limits
 
 from scripts.emotion.evaluate_deap_baselines import analyze, macro
-from src.dataset.deap import load_deap_cache
-from src.utils.env import sha256
+from src.common.utils.env import sha256
+from src.tasks.emotion.dataset.deap import load_deap_cache
 from tools.emotion.deap_diagnostic_data import feature_bank, frames
 from tools.emotion.deap_diagnostic_run import dump, indices, load, recording, references
 from tools.emotion.deap_libeer_parity import COMMIT

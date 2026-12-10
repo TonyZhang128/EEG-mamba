@@ -3,7 +3,7 @@ import json
 import numpy as np
 import pytest
 
-from src.evaluation.summarize import _holm, summarize
+from src.common.evaluation.summarize import _holm, summarize
 
 
 def _write_summary(root, run_id, model, task, seed, subjects, offset=0.0):

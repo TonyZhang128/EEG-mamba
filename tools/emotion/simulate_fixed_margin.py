@@ -8,9 +8,9 @@ import pandas as pd
 import yaml
 from scipy.special import log_expit
 
-from src.evaluation.fixed_margin import MarginFiber, interaction
-from src.models.deap_conditional import difference
-from src.utils.env import sha256
+from src.common.utils.env import sha256
+from src.tasks.emotion.evaluation.fixed_margin import MarginFiber, interaction
+from src.tasks.emotion.models.deap_conditional import difference
 from tools.emotion.deap_diagnostic_run import recording
 from tools.emotion.deap_fixed_margin import CONFIG, OUTPUT, mean_exp
 

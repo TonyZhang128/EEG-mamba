@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from src.utils.env import sha256
+from src.common.utils.env import sha256
 from tools.emotion.deap_diagnostic_run import load, recording
 
 KEY = ["subject", "fold"]

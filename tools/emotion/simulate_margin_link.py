@@ -7,8 +7,8 @@ import numpy as np
 import pandas as pd
 from scipy.special import expit, log_ndtr, logit
 
-from src.evaluation.fixed_margin import MarginFiber, interaction
-from src.evaluation.margin_sensitivity import sensitivity_p
+from src.tasks.emotion.evaluation.fixed_margin import MarginFiber, interaction
+from src.tasks.emotion.evaluation.margin_sensitivity import sensitivity_p
 from tools.emotion.deap_diagnostic_run import recording
 from tools.emotion.deap_fixed_margin_power import wilson
 

@@ -6,7 +6,7 @@ from sklearn.metrics import f1_score
 from sklearn.preprocessing import StandardScaler
 
 from scripts.emotion.evaluate_deap_baselines import macro
-from src.training.deap_classical import classifier, fit_model, probabilities
+from src.tasks.emotion.training.deap_classical import classifier, fit_model, probabilities
 
 
 def test_conditional_null_has_same_mass_as_trial_label_permutations():

@@ -10,9 +10,9 @@ import yaml
 from scipy.optimize import brentq
 from scipy.special import expit
 
-from src.dataset.deap import TASK_TO_INDEX, load_deap_cache
-from src.models.deap_conditional import difference, quartets
-from src.utils.env import sha256
+from src.common.utils.env import sha256
+from src.tasks.emotion.dataset.deap import TASK_TO_INDEX, load_deap_cache
+from src.tasks.emotion.models.deap_conditional import difference, quartets
 from tools.emotion.deap_conditional_controls import loss, scores
 from tools.emotion.deap_conditional_eeg import CONFIG, OUTPUT, extract_trial_views, two_way_draws
 from tools.emotion.deap_conditional_peripheral import read_trials

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from src.scheduler.artifacts import build_manifest, verify_manifest, write_manifest
+from src.common.scheduler.artifacts import build_manifest, verify_manifest, write_manifest
 
 
 def test_manifest_roundtrip_and_verification(tmp_path: Path) -> None:

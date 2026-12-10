@@ -105,7 +105,7 @@ K = 不可约判断；P = 指针；E = 可执行检查；R = 研究记录。
 
 ```bash
 bash scripts/check.sh          # uv lock + ruff + 文档完整性 + 149 tests
-uv run --locked python tools/check_docs.py
+uv run --locked python -m tools.check_docs
 ```
 
 评测脚本与原始 transcript 在 `/tmp/.eeg-meta-gfPJRD/`（临时目录，不随仓库提交）。

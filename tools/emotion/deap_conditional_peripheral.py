@@ -6,8 +6,8 @@ import numpy as np
 import scipy.io
 import yaml
 
-from src.dataset.deap import load_deap_cache
-from src.utils.env import sha256
+from src.common.utils.env import sha256
+from src.tasks.emotion.dataset.deap import load_deap_cache
 from tools.emotion.deap_conditional_eeg import CONFIG, OUTPUT, predict, summarize
 from tools.emotion.deap_diagnostic_run import dump, load, recording
 from tools.emotion.prepare_deap import BASELINE_SAMPLES, PERIPHERAL_CHANNELS, SAMPLE_RATE

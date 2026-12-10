@@ -300,7 +300,7 @@ def write_description(spec: dict) -> None:
         "GeneratedBy": {
             "Name": "EEG-mamba preprocessing",
             "Method": "M-010 multidataset preprocessing",
-            "Code": "src/preprocess/, scripts/cross_task/multidataset_pilot.py",
+            "Code": "src/common/preprocess/, scripts/cross_task/multidataset_pilot.py",
         },
         "Manifest": "manifest.csv",
         "README": "README.md",

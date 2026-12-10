@@ -36,14 +36,14 @@
 | `paper10fold` | 每名被试 10 折，约 36/4 训练/测试 trial | 训练+测试合并 | 每 epoch 测试集选最佳 | 窗口准确率 | 论文 §3.1 的 “10-fold” |
 | `pooled10fold` | 全被试 trial 合并后 10 折 | 每被试训练+测试合并 | 每 epoch 测试集选最佳 | 窗口准确率 | 论文 §2.4 “训练和测试集都包含来自全部被试的数据”的读法 |
 
-- 特征：`src/dataset/fat_features.py`，2 s 窗、1 s 步长、θ/α/slow α/β/γ 五频带、逐窗 `filtfilt`、自然对数 DE、逐通道/频带 Kalman RTS 平滑。
+- 特征：`src/tasks/emotion/dataset/fat_features.py`，2 s 窗、1 s 步长、θ/α/slow α/β/γ 五频带、逐窗 `filtfilt`、自然对数 DE、逐通道/频带 Kalman RTS 平滑。
 - 训练：Adam、lr 1e-3、weight decay 1e-4、batch 32、200 epoch；诊断运行可缩短 epoch 并显式记录。Mixup 与频带缩放/正弦扰动作为开关。
 - 运行入口：`python -m tools.emotion.reproduce_fat --protocol ... --task ...`。
 - 全部运行在本机 MPS 上执行；不涉及 CUDA。
 
 ### 可追溯信息
 
-- 代码：`src/models/fat.py`、`src/dataset/fat_features.py`、`tools/emotion/reproduce_fat.py`、`src/models/deap_baselines.py`、`configs/emotion/deap.yaml`。
+- 代码：`src/common/models/fat.py`、`src/tasks/emotion/dataset/fat_features.py`、`tools/emotion/reproduce_fat.py`、`src/tasks/emotion/models/deap_baselines.py`、`configs/emotion/deap.yaml`。
 - FAT 外部源码：`YanhaoHuang23/FAT`，检出 `3f70685`。
 - 每次 Run 保存 `config.json`、`env.json`、`data.json`、`source.tar.gz`、`splits.json`、`per_fold.csv`、`per_subject.csv`、`history.csv`、`trial_predictions.csv`、`summary.json` 与 `sha256.json`。
 - 移植核对：本仓库 FAT 的参数量为 114,812，与发布模型 `FAT(emb_size=40, depth=6, n_classes=2, num_channels=32, num_freq_bands=5, num_heads=8, use_dynamic_graph=True)` 的参数计数完全一致。把发布模型的 state dict 逐键映射到本仓库实现后，在 eval 模式下对同一随机输入 `(4,32,5)` 的 logits 最大绝对差为 **0.0**。Kalman RTS 平滑与 `pykalman.KalmanFilter(transition_matrices=1, observation_matrices=1, initial_state_mean=y[0], initial_state_covariance=1, observation_covariance=1, transition_covariance=0.01).smooth(y)` 在 n=2/5/59 上的最大绝对差 ≤ 1.8e-15。按发布脚本的循环逐窗重算 s01 第一条 trial 的 59×32×5 特征，与 `extract_trial_features` 的最大绝对差为 **1.5e-7**。
