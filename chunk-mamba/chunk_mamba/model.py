@@ -8,6 +8,13 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
+from .common import (
+    ChannelAttentionPool,
+    PatchEmbedding,
+    TemporalAttentionPool,
+    build_classifier,
+    normalize_eeg_input,
+)
 from .mamba import GlobalMambaBlock, LocalMambaBlock
 
 
@@ -26,12 +33,20 @@ class ChunkMambaConfig:
         d_conv: Causal depthwise convolution kernel size.
         expand: Expansion ratio of the Mamba inner width.
         dt_rank: Low-rank timestep width; ``None`` uses ``ceil(d_model / 16)``.
-        temporal_kernel: Kernel size of the causal temporal CNN.
-        temporal_stride: Temporal downsampling stride ``s``.
+        adjacency_dim: Query/key width ``d_a`` for dynamic adjacency.
+        delta_groups: Number of shared groups in the multiplicative Delta factors.
+        normalize_input: Apply per-window, per-channel z-score before CNN coding.
+        input_clip: Symmetric clipping bound after input normalization.
         dropout: Dropout in the patch embedding and classifier.
         classifier_hidden_dim: Hidden width of the classifier MLP.
         use_parallel_scan: Use the differentiable parallel scan; ``False`` is
             intended only for reference and numerical tests.
+        architecture: ``"chunked"`` for hierarchical Chunk-Mamba or
+            ``"flat_channel_mamba"`` for per-channel Mamba over all patches.
+        temporal_pooling: Time pooling for ``"flat_channel_mamba"``: ``"mean"``
+            is ordinary arithmetic mean pooling and ``"attention"`` uses
+            content-adaptive softmax attention over patches. The chunked
+            architecture always uses attention pooling and ignores this value.
     """
 
     num_channels: int
@@ -44,11 +59,15 @@ class ChunkMambaConfig:
     d_conv: int = 4
     expand: int = 2
     dt_rank: int | None = None
-    temporal_kernel: int = 4
-    temporal_stride: int = 2
+    adjacency_dim: int = 32
+    delta_groups: int = 8
+    normalize_input: bool = True
+    input_clip: float = 8.0
     dropout: float = 0.1
     classifier_hidden_dim: int = 64
     use_parallel_scan: bool = True
+    architecture: str = "chunked"
+    temporal_pooling: str = "mean"
 
     def __post_init__(self) -> None:
         positive_ints = {
@@ -61,8 +80,8 @@ class ChunkMambaConfig:
             "d_state": self.d_state,
             "d_conv": self.d_conv,
             "expand": self.expand,
-            "temporal_kernel": self.temporal_kernel,
-            "temporal_stride": self.temporal_stride,
+            "adjacency_dim": self.adjacency_dim,
+            "delta_groups": self.delta_groups,
             "classifier_hidden_dim": self.classifier_hidden_dim,
         }
         for name, value in positive_ints.items():
@@ -74,6 +93,31 @@ class ChunkMambaConfig:
             raise ValueError(f"dt_rank must be a positive integer or None, got {self.dt_rank!r}")
         if not 0.0 <= self.dropout < 1.0:
             raise ValueError(f"dropout must be in [0, 1), got {self.dropout!r}")
+        if not isinstance(self.normalize_input, bool):
+            raise TypeError(
+                f"normalize_input must be a bool, got {self.normalize_input!r}"
+            )
+        if not isinstance(self.input_clip, (int, float)) or self.input_clip <= 0:
+            raise ValueError(
+                f"input_clip must be a positive number, got {self.input_clip!r}"
+            )
+        if self.architecture not in ("chunked", "flat_channel_mamba"):
+            raise ValueError(
+                "architecture must be 'chunked' or 'flat_channel_mamba', "
+                f"got {self.architecture!r}"
+            )
+        if self.temporal_pooling not in ("mean", "attention"):
+            raise ValueError(
+                "temporal_pooling must be 'mean' or 'attention', "
+                f"got {self.temporal_pooling!r}"
+            )
+        if self.architecture == "chunked":
+            d_inner = self.expand * self.d_model
+            if d_inner % self.delta_groups:
+                raise ValueError(
+                    f"global d_inner={d_inner} must be divisible by "
+                    f"delta_groups={self.delta_groups}"
+                )
 
 
 @dataclass
@@ -86,6 +130,20 @@ class ChunkMambaAux:
     spatial_delta_factor: torch.Tensor
     chunk_representation: torch.Tensor
     channel_representation: torch.Tensor
+    channel_attention_weights: torch.Tensor
+    classifier_embedding: torch.Tensor
+    local_patch_attention_weights: torch.Tensor
+    global_chunk_attention_weights: torch.Tensor
+
+
+@dataclass
+class ChannelMambaAux:
+    """Intermediate tensors for the flat per-channel Mamba baseline."""
+
+    channel_representation: torch.Tensor
+    channel_attention_weights: torch.Tensor
+    classifier_embedding: torch.Tensor
+    temporal_attention_weights: torch.Tensor | None = None
 
 
 @dataclass
@@ -96,79 +154,6 @@ class _DeltaModulation:
     spatial_factor: torch.Tensor
 
 
-class PatchEmbedding(nn.Module):
-    """Per-channel CNN tokenizer: ``[B, C, T] -> [B, C, N, d_model]``."""
-
-    def __init__(
-        self,
-        d_model: int,
-        patch_length: int,
-        patch_stride: int,
-        dropout: float,
-    ) -> None:
-        super().__init__()
-        self.patch_length = patch_length
-        self.patch_stride = patch_stride
-        self.proj = nn.Conv1d(
-            1,
-            d_model,
-            kernel_size=patch_length,
-            stride=patch_stride,
-        )
-        self.dropout = nn.Dropout(dropout)
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        if x.ndim != 3:
-            raise ValueError(f"PatchEmbedding expects (B, C, T), got {tuple(x.shape)}")
-        batch, channels, time = x.shape
-        if time < 1:
-            raise ValueError("input must contain at least one time sample")
-
-        num_tokens = (time + self.patch_stride - 1) // self.patch_stride
-        required_length = self.patch_length + (num_tokens - 1) * self.patch_stride
-        pad = max(0, required_length - time)
-
-        # Conv1d expects (batch, input_channels, time); one input channel per EEG lead.
-        flat = x.reshape(batch * channels, 1, time)
-        if pad:
-            flat = F.pad(flat, (0, pad), mode="replicate")
-        tokens = self.proj(flat).transpose(1, 2)
-        tokens = tokens.reshape(batch, channels, num_tokens, -1)
-        return self.dropout(tokens)
-
-
-class CausalTemporalCNN(nn.Module):
-    """Causal depthwise downsampler with output ``ceil(L / stride)``."""
-
-    def __init__(self, d_model: int, kernel_size: int, stride: int) -> None:
-        super().__init__()
-        self.kernel_size = kernel_size
-        self.stride = stride
-        self.depthwise = nn.Conv1d(
-            d_model,
-            d_model,
-            kernel_size=kernel_size,
-            stride=stride,
-            groups=d_model,
-            bias=True,
-        )
-        self.activation = nn.GELU()
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        if x.ndim < 3:
-            raise ValueError("CausalTemporalCNN expects (..., length, channels)")
-        leading = x.shape[:-2]
-        length, dim = x.shape[-2:]
-        flat = x.reshape(-1, length, dim).transpose(1, 2)
-        left_padding = self.kernel_size - 1
-        if left_padding:
-            flat = F.pad(flat, (left_padding, 0))
-        flat = self.activation(self.depthwise(flat))
-        out_len = (length + self.stride - 1) // self.stride
-        flat = flat[..., :out_len]
-        return flat.transpose(1, 2).reshape(*leading, out_len, dim)
-
-
 class MultiplicativeDeltaModulator(nn.Module):
     """Generate adjacency and multiply the temporal/spatial timestep factors."""
 
@@ -177,21 +162,35 @@ class MultiplicativeDeltaModulator(nn.Module):
         num_channels: int,
         chunk_feature_dim: int,
         delta_dim: int,
+        adjacency_dim: int,
+        num_groups: int,
     ) -> None:
         super().__init__()
+        if delta_dim % num_groups:
+            raise ValueError(
+                f"delta_dim={delta_dim} must be divisible by num_groups={num_groups}"
+            )
         self.num_channels = num_channels
-        self.adjacency_scale = chunk_feature_dim**-0.5
-        self.temporal_factor = nn.Linear(chunk_feature_dim, delta_dim)
-        self.spatial_factor = nn.Linear(num_channels, delta_dim)
+        self.adjacency_dim = adjacency_dim
+        self.delta_dim = delta_dim
+        self.num_groups = num_groups
+        self.group_size = delta_dim // num_groups
+        self.adjacency_scale = adjacency_dim**-0.5
+        self.query = nn.Linear(chunk_feature_dim, adjacency_dim, bias=False)
+        self.key = nn.Linear(chunk_feature_dim, adjacency_dim, bias=False)
+        self.temporal_factor = nn.Linear(chunk_feature_dim, num_groups)
+        self.spatial_factor = nn.Linear(num_channels, num_groups)
 
     def forward(self, features: torch.Tensor) -> _DeltaModulation:
         # features: (batch, chunks, channels, chunk_feature_dim)
-        logits = torch.matmul(features, features.transpose(-1, -2)) * self.adjacency_scale
+        query = self.query(features)
+        key = self.key(features)
+        logits = torch.matmul(query, key.transpose(-1, -2)) * self.adjacency_scale
         adjacency = torch.softmax(logits, dim=-1)
 
         temporal = F.softplus(self.temporal_factor(features))
         spatial = F.softplus(self.spatial_factor(adjacency))
-        delta = temporal * spatial
+        delta = (temporal * spatial).repeat_interleave(self.group_size, dim=-1)
         return _DeltaModulation(
             delta=delta,
             adjacency=adjacency,
@@ -212,10 +211,7 @@ class ChunkMamba(nn.Module):
             raise TypeError("pass either config or keyword arguments, not both")
         self.config = config if config is not None else ChunkMambaConfig(**kwargs)
         cfg = self.config
-        self.downsampled_length = (
-            cfg.chunk_size + cfg.temporal_stride - 1
-        ) // cfg.temporal_stride
-        self.chunk_feature_dim = self.downsampled_length * cfg.d_model
+        self.chunk_feature_dim = cfg.d_model
         self.d_inner = cfg.expand * self.chunk_feature_dim
 
         self.patch_embedding = PatchEmbedding(
@@ -224,67 +220,57 @@ class ChunkMamba(nn.Module):
             cfg.patch_stride,
             cfg.dropout,
         )
-        self.local_mamba = LocalMambaBlock(
-            cfg.d_model,
-            d_state=cfg.d_state,
-            d_conv=cfg.d_conv,
-            expand=cfg.expand,
-            dt_rank=cfg.dt_rank,
-            use_parallel_scan=cfg.use_parallel_scan,
-        )
-        self.temporal_cnn = CausalTemporalCNN(
-            cfg.d_model, cfg.temporal_kernel, cfg.temporal_stride
-        )
-        self.delta_modulator = MultiplicativeDeltaModulator(
-            cfg.num_channels,
-            self.chunk_feature_dim,
-            self.d_inner,
-        )
-        self.global_mamba = GlobalMambaBlock(
-            self.chunk_feature_dim,
-            d_state=cfg.d_state,
-            d_conv=cfg.d_conv,
-            expand=cfg.expand,
-            use_parallel_scan=cfg.use_parallel_scan,
-        )
+        if cfg.architecture == "chunked":
+            self.local_mamba = LocalMambaBlock(
+                cfg.d_model,
+                d_state=cfg.d_state,
+                d_conv=cfg.d_conv,
+                expand=cfg.expand,
+                dt_rank=cfg.dt_rank,
+                use_parallel_scan=cfg.use_parallel_scan,
+            )
+            self.local_patch_pool = TemporalAttentionPool(cfg.d_model)
+            self.delta_modulator = MultiplicativeDeltaModulator(
+                cfg.num_channels,
+                self.chunk_feature_dim,
+                self.d_inner,
+                cfg.adjacency_dim,
+                cfg.delta_groups,
+            )
+            self.global_mamba = GlobalMambaBlock(
+                self.chunk_feature_dim,
+                d_state=cfg.d_state,
+                d_conv=cfg.d_conv,
+                expand=cfg.expand,
+                use_parallel_scan=cfg.use_parallel_scan,
+            )
+            self.global_chunk_pool = TemporalAttentionPool(cfg.d_model)
+        else:
+            self.channel_mamba = LocalMambaBlock(
+                cfg.d_model,
+                d_state=cfg.d_state,
+                d_conv=cfg.d_conv,
+                expand=cfg.expand,
+                dt_rank=cfg.dt_rank,
+                use_parallel_scan=cfg.use_parallel_scan,
+            )
+            if cfg.temporal_pooling == "attention":
+                self.temporal_pool = TemporalAttentionPool(cfg.d_model)
+        self.channel_pool = ChannelAttentionPool(self.chunk_feature_dim)
         self.final_norm = nn.LayerNorm(self.chunk_feature_dim)
-        self.classifier = nn.Sequential(
-            nn.Dropout(cfg.dropout),
-            nn.Linear(self.chunk_feature_dim, cfg.classifier_hidden_dim),
-            nn.GELU(),
-            nn.Dropout(cfg.dropout),
-            nn.Linear(cfg.classifier_hidden_dim, cfg.num_classes),
+        self.classifier = build_classifier(
+            self.chunk_feature_dim,
+            cfg.classifier_hidden_dim,
+            cfg.num_classes,
+            cfg.dropout,
         )
-
-    def _concatenate_chunk_tokens(
-        self,
-        z: torch.Tensor,
-        *,
-        valid_last_length: int,
-    ) -> torch.Tensor:
-        """Zero invalid tail positions, then concatenate all remaining tokens."""
-        batch, chunks, channels, down_length, dim = z.shape
-        cfg = self.config
-        valid_lengths = torch.full(
-            (chunks,),
-            cfg.chunk_size,
-            dtype=torch.long,
-            device=z.device,
-        )
-        valid_lengths[-1] = valid_last_length
-        valid_down = (valid_lengths + cfg.temporal_stride - 1) // cfg.temporal_stride
-        positions = torch.arange(down_length, device=z.device)
-        mask = positions.unsqueeze(0) < valid_down.unsqueeze(1)
-        mask = mask.to(dtype=z.dtype).view(1, chunks, 1, down_length, 1)
-        z = z * mask
-        return z.reshape(batch, chunks, channels, down_length * dim)
 
     def forward(
         self,
         x: torch.Tensor,
         *,
         return_aux: bool = False,
-    ) -> torch.Tensor | tuple[torch.Tensor, ChunkMambaAux]:
+    ) -> torch.Tensor | tuple[torch.Tensor, ChunkMambaAux | ChannelMambaAux]:
         cfg = self.config
         if x.ndim != 3:
             raise ValueError(f"expected input (B, C, T), got {tuple(x.shape)}")
@@ -295,9 +281,32 @@ class ChunkMamba(nn.Module):
             )
         if time < 1:
             raise ValueError("input must contain at least one time sample")
+        if cfg.normalize_input:
+            x = normalize_eeg_input(x, input_clip=cfg.input_clip)
 
-        # Stage 1: CNN patch embedding and chunk partition.
+        # Stage 1: input normalization, CNN patch embedding and chunk partition.
         embedded = self.patch_embedding(x)  # (B, C, N, d)
+        if cfg.architecture == "flat_channel_mamba":
+            channel_sequence = self.channel_mamba(embedded)  # (B, C, N, d)
+            temporal_weights = None
+            if cfg.temporal_pooling == "attention":
+                channel_representation, temporal_weights = self.temporal_pool(
+                    channel_sequence
+                )
+            else:
+                channel_representation = channel_sequence.mean(dim=2)
+            pooled, channel_weights = self.channel_pool(channel_representation)
+            classifier_embedding = self.final_norm(pooled)
+            logits = self.classifier(classifier_embedding)
+            if not return_aux:
+                return logits
+            return logits, ChannelMambaAux(
+                channel_representation=channel_representation,
+                channel_attention_weights=channel_weights,
+                classifier_embedding=classifier_embedding,
+                temporal_attention_weights=temporal_weights,
+            )
+
         patches = embedded.size(2)
         remainder = patches % cfg.chunk_size
         valid_last = cfg.chunk_size if remainder == 0 else remainder
@@ -308,14 +317,26 @@ class ChunkMamba(nn.Module):
             batch, channels, chunks, cfg.chunk_size, cfg.d_model
         ).permute(0, 2, 1, 3, 4)
 
-        # Stage 2: independent local Mamba, temporal CNN and token concatenation.
+        # Stage 2: independent local Mamba and patch-level attention pooling.
         local = self.local_mamba(embedded)
-        downsampled = self.temporal_cnn(local)
-        chunk_representation = self._concatenate_chunk_tokens(
-            downsampled, valid_last_length=valid_last
-        )  # (B, K, C, L' * d)
+        valid_lengths = torch.full(
+            (chunks,),
+            cfg.chunk_size,
+            dtype=torch.long,
+            device=local.device,
+        )
+        valid_lengths[-1] = valid_last
+        positions = torch.arange(cfg.chunk_size, device=local.device)
+        patch_mask = positions.unsqueeze(0) < valid_lengths.unsqueeze(1)
+        patch_mask = patch_mask.view(1, chunks, 1, cfg.chunk_size).expand(
+            batch, chunks, channels, cfg.chunk_size
+        )
+        chunk_representation, local_weights = self.local_patch_pool(
+            local,
+            mask=patch_mask,
+        )  # (B, K, C, d), (B, K, C, L)
 
-        # Stage 3/4a: projection-free adjacency and multiplicative Delta factors.
+        # Stage 3/4a: projected adjacency and multiplicative Delta factors.
         modulation = self.delta_modulator(chunk_representation)
         delta = modulation.delta
         adjacency = modulation.adjacency
@@ -333,10 +354,15 @@ class ChunkMamba(nn.Module):
         )
         global_output = global_output.permute(0, 2, 1, 3)  # (B, K, C, F)
 
-        # Stage 5: chunk pooling -> channel pooling -> classifier.
-        channel_representation = global_output.mean(dim=1)  # (B, C, F)
-        pooled = channel_representation.mean(dim=1)  # (B, L' * d)
-        logits = self.classifier(self.final_norm(pooled))
+        # Stage 5: per-channel chunk attention -> channel attention -> classifier.
+        channel_representation, global_weights = self.global_chunk_pool(
+            global_output.permute(0, 2, 1, 3)
+        )  # (B, C, F), (B, C, K)
+        pooled, channel_weights = self.channel_pool(
+            channel_representation
+        )  # (B, F), (B, C)
+        classifier_embedding = self.final_norm(pooled)
+        logits = self.classifier(classifier_embedding)
 
         if not return_aux:
             return logits
@@ -347,4 +373,8 @@ class ChunkMamba(nn.Module):
             spatial_delta_factor=modulation.spatial_factor,
             chunk_representation=chunk_representation,
             channel_representation=channel_representation,
+            channel_attention_weights=channel_weights,
+            classifier_embedding=classifier_embedding,
+            local_patch_attention_weights=local_weights,
+            global_chunk_attention_weights=global_weights,
         )
